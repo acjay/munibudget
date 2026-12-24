@@ -1,40 +1,63 @@
 /**
- * Figures worked out from a town's facts (see `src/data/townFacts.ts`) for the page: what share of
- * the tax the average home pays, how much of the town's budget residential property tax pays, and
- * which sources a group of figures came from.
+ * Figures worked out from a town's facts (see `src/data/townFacts.ts`) for the page: how property tax
+ * on housing splits between homes and apartment buildings, next to where residents live; and which
+ * sources a group of figures came from.
  *
  * Each function names the years it combines, because a town's facts can come from different years.
  */
 
 import type { SourcedFigure, TownFacts } from '../data/townFacts.ts';
 
-/**
- * The fraction of a town-wide property tax levy that the average home pays: its assessed value over
- * the town's net taxable value. Both are from the typical-home year and the net taxable value's
- * year, which the caller should check match. Throws if the town has no taxable value.
- */
-export function averageHomeShareOfLevy(facts: TownFacts): number {
-  if (facts.netTaxableValue.value <= 0) {
-    throw new Error(`${facts.townName} has no net taxable value to share a levy over.`);
-  }
-
-  return facts.typicalHome.averageAssessment.value / facts.netTaxableValue.value;
-}
-
 /** The fraction of taxable value that is housing: homes and apartment buildings. */
 export function residentialShareOfTaxBase(facts: TownFacts): number {
   return facts.taxBaseShares.homes + facts.taxBaseShares.apartments;
 }
 
-/**
- * The fraction of the town's own budget paid by property tax on housing: the part raised by taxes,
- * times housing's share of taxable value, over the whole budget. It combines the budget's year with
- * the tax base shares' year.
- */
-export function residentialShareOfTownBudget(facts: TownFacts): number {
-  const budget = facts.municipalBudget;
+/** How property tax on housing splits between homes and apartment buildings, and where residents live. */
+export type ResidentialTaxFigures = {
+  /** All property tax paid on housing, to every body: the town, the schools and the county. */
+  residentialTax: number;
 
-  return (budget.raisedByTaxes * residentialShareOfTaxBase(facts)) / budget.total;
+  /** The fractions of that tax paid on homes and on apartment buildings. */
+  homesShareOfTax: number;
+  apartmentsShareOfTax: number;
+
+  /** The fractions of residents in homes or apartments who live in each. */
+  homesShareOfResidents: number;
+  apartmentsShareOfResidents: number;
+
+  /** Property tax on homes per resident of a home, and on apartment buildings per resident of one. */
+  homesTaxPerResident: number;
+  apartmentsTaxPerResident: number;
+};
+
+/**
+ * How property tax on housing splits between homes and apartment buildings, next to how residents
+ * split between them. It combines the levy's year, the tax base shares' year and the Census years.
+ * Throws if no residents live in either, as no share or figure per resident can be worked out.
+ */
+export function residentialTaxFigures(facts: TownFacts): ResidentialTaxFigures {
+  const { homes, apartments } = facts.taxBaseShares;
+  const inHomes = facts.residents.inHomes.estimate;
+  const inApartments = facts.residents.inApartments.estimate;
+  if (inHomes <= 0 || inApartments < 0) {
+    throw new Error(`${facts.place} has no Census count of residents in homes to divide its tax by.`);
+  }
+
+  const homesTax = facts.levy.total * homes;
+  const apartmentsTax = facts.levy.total * apartments;
+  const residentialTax = homesTax + apartmentsTax;
+  const residentsInHousing = inHomes + inApartments;
+
+  return {
+    residentialTax,
+    homesShareOfTax: homesTax / residentialTax,
+    apartmentsShareOfTax: apartmentsTax / residentialTax,
+    homesShareOfResidents: inHomes / residentsInHousing,
+    apartmentsShareOfResidents: inApartments / residentsInHousing,
+    homesTaxPerResident: homesTax / inHomes,
+    apartmentsTaxPerResident: inApartments > 0 ? apartmentsTax / inApartments : 0,
+  };
 }
 
 /** A source written as a pointer to the one before it, such as "same Taxation file". */

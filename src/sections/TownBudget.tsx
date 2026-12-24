@@ -1,14 +1,14 @@
 /**
- * The town's own budget: its total, what that comes to per resident, and how much of it property
- * tax raises, with the part paid by property tax on housing. What the budget spends on, and where
- * its other revenue comes from, are marked as not collected yet.
+ * The town's own budget, per resident, in detail: every category of its revenues and spending, drawn
+ * as a flow, with the bands of property tax on housing lit. The main diagram above groups these
+ * categories; this one shows them all.
  */
 
-import type { ReactElement } from 'react';
+import { useId, useState, type ReactElement } from 'react';
 
-import { formatMoney, formatMoneyCompact, formatPercent, formatPercentPrecise } from '../budget/labels.ts';
-import { residentialShareOfTaxBase, residentialShareOfTownBudget } from '../budget/townFigures.ts';
-import { SegmentedBar } from '../charts/SegmentedBar.tsx';
+import { BUDGET_ID, buildBudgetFlow, residentialShareOf } from '../budget/flows.ts';
+import { formatMoney, formatMoneyCompact, formatPercent } from '../budget/labels.ts';
+import { FlowDiagram } from '../charts/FlowDiagram.tsx';
 import type { TownFacts } from '../data/townFacts.ts';
 import { NotCollected, SourceLine } from './notes.tsx';
 
@@ -17,47 +17,57 @@ type TownBudgetProps = {
 };
 
 export function TownBudget({ facts }: TownBudgetProps): ReactElement {
-  const budget = facts.municipalBudget;
-  const otherRevenue = budget.total - budget.raisedByTaxes;
+  const residentialToggleId = useId();
+  const [shouldHighlightResidential, setShouldHighlightResidential] = useState(true);
+  const budget = facts.budget;
+
+  if (!budget) {
+    return (
+      <section>
+        <h2>Inside the town’s budget</h2>
+        <NotCollected what={`${facts.place}’s budget line by line, which this section shows per resident`} />
+      </section>
+    );
+  }
+
+  const graph = buildBudgetFlow(budget, facts.taxBaseShares, facts.population.value);
+  const propertyTax = budget.revenues.find((line) => line.category === 'propertyTax')?.amount ?? 0;
 
   return (
     <section>
-      <h2>The town’s own budget</h2>
-      <p className="hero-label">Adopted budget, {budget.year}</p>
-      <p className="hero">{formatMoneyCompact(budget.total)}</p>
+      <h2>Inside the town’s budget: {formatMoney(graph.totalPerResident)} per resident</h2>
       <p className="lede">
-        That is {formatMoney(budget.total / facts.population.value)} per resident. Property tax raises{' '}
-        {formatPercentPrecise(budget.raisedByTaxes / budget.total)} of it; the rest comes from money left from past
-        years, state aid, fees, grants and other revenue. Property tax on homes and apartment buildings pays about{' '}
-        <strong>{formatPercent(residentialShareOfTownBudget(facts))}</strong> of the budget.
+        This is the town’s part of the diagram above, in full: its {budget.year} budget of{' '}
+        {formatMoneyCompact(budget.total)}, divided by its {facts.population.value.toLocaleString('en-US')} residents,
+        with every category of revenue and spending. Property tax raises{' '}
+        {formatMoney(propertyTax / facts.population.value)} of it per resident, and property tax on homes and apartment
+        buildings pays <strong>{formatPercent(residentialShareOf(graph, BUDGET_ID))}</strong> of the town’s budget.
       </p>
 
-      <SegmentedBar
-        label={`Where the town’s ${budget.year} budget comes from`}
-        parts={[
-          {
-            key: 'propertyTax',
-            name: 'Property tax',
-            amount: budget.raisedByTaxes,
-            description: 'The town’s property tax levy, including the library’s.',
-          },
-          {
-            key: 'otherRevenue',
-            name: 'Everything else',
-            amount: otherRevenue,
-            description: 'Surplus, state aid, fees, grants and other revenue, not yet broken down.',
-          },
-        ]}
-        formatAmount={formatMoneyCompact}
+      <div className="toggle">
+        <input
+          id={residentialToggleId}
+          type="checkbox"
+          checked={shouldHighlightResidential}
+          onChange={(event) => setShouldHighlightResidential(event.target.checked)}
+        />
+        <label htmlFor={residentialToggleId}>Highlight property tax on homes and apartments</label>
+      </div>
+      <FlowDiagram
+        graph={graph}
+        label={`${facts.place}’s ${budget.year} budget per resident`}
+        shouldHighlightResidential={shouldHighlightResidential}
       />
-      <p className="note">
-        The share paid by housing applies {facts.taxBaseShares.year}’s shares of taxable value (
-        {formatPercentPrecise(residentialShareOfTaxBase(facts))} housing) to the {budget.year} budget. The town’s levy
-        here includes the library’s.
-      </p>
 
-      <NotCollected what="what the budget spends on, by department, and where its other revenue comes from" />
-      <SourceLine year={budget.year} sources={[budget.source]} />
+      <p className="note">
+        The town’s property tax is split by each kind of property’s share of taxable value in {facts.taxBaseShares.year}
+        , and includes the library’s levy. The schools and the county have budgets of their own, paid mostly by property
+        tax too; they are not in this diagram.
+      </p>
+      <SourceLine
+        year={budget.year}
+        sources={[budget.source, facts.taxBaseShares.source, `${facts.population.source}, ${facts.population.years}`]}
+      />
     </section>
   );
 }

@@ -5,8 +5,8 @@
  *
  * ## Design
  *
- * Color shows which body the money belongs to, in the same order as the tax bill chart: schools,
- * town, county, library, open space. Sources are gray, as they feed several bodies. Bands are a light
+ * Color shows which body the money belongs to, in the same order as the property tax chart: schools,
+ * town, county, library. Sources are gray, as they can feed several bodies. Bands are a light
  * wash of their body's color; pointing at a node or band darkens the bands it touches and fades the
  * rest. With `shouldHighlightResidential`, the bands of property tax on homes and apartments are lit
  * while nothing is pointed at, and the rest muted, so the reader sees what residents pay through
@@ -28,17 +28,18 @@ import {
   type FlowLink,
   type FlowNode,
 } from '../budget/flows.ts';
-import { formatMoney, formatPercent } from '../budget/labels.ts';
-import type { LevyComponent } from '../data/types.ts';
+import { formatMoney, formatPercent, LEVY_BODY_ORDER, type LevyBody } from '../budget/labels.ts';
 import { DataTable } from './DataTable.tsx';
 import { useTooltip } from './tooltip.tsx';
 
-/** The categorical color slot of each body, matching the tax bill chart's order. */
-const BODY_SLOTS: Record<LevyComponent, number> = { school: 1, municipal: 2, county: 3, library: 4, openSpace: 5 };
-
 /** The narrowest the diagram is drawn, in pixels, so its labels fit; narrower screens scroll. */
 const MIN_WIDTH = 760;
-const HEIGHT = 720;
+
+/** The shortest the diagram is drawn, in pixels. */
+const MIN_HEIGHT = 560;
+
+/** The height the diagram allows for each node in its fullest column, in pixels, so labels do not crowd. */
+const ROW_HEIGHT = 42;
 
 /** Room above the top node and below the bottom one, in pixels, for half a label's height and more. */
 const VERTICAL_MARGIN = 12;
@@ -79,8 +80,8 @@ function linkKey(link: FlowLink): string {
 }
 
 /** The fill of a node or band: its body's color, or the neutral color for sources. */
-function colorOf(body: LevyComponent | null): string {
-  return body ? `var(--series-${BODY_SLOTS[body]})` : 'var(--flow-source)';
+function colorOf(body: LevyBody | null): string {
+  return body ? `var(--series-${LEVY_BODY_ORDER.indexOf(body) + 1})` : 'var(--flow-source)';
 }
 
 export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDiagramProps): ReactElement {
@@ -89,6 +90,12 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
   const [highlight, setHighlight] = useState<Highlight>(null);
   const tooltip = useTooltip();
   const width = Math.max(containerWidth, MIN_WIDTH);
+  const fullestColumn = Math.max(
+    ...(['source', 'body', 'use'] as const).map(
+      (column) => graph.nodes.filter((node) => node.column === column).length,
+    ),
+  );
+  const height = Math.max(MIN_HEIGHT, fullestColumn * ROW_HEIGHT + 2 * VERTICAL_MARGIN);
 
   // Fit the diagram to its container's width, down to the narrowest it can be drawn.
   useLayoutEffect(() => {
@@ -112,7 +119,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
       .linkSort(null)
       .extent([
         [LEFT_LABEL_ROOM, VERTICAL_MARGIN],
-        [width - RIGHT_LABEL_ROOM, HEIGHT - VERTICAL_MARGIN],
+        [width - RIGHT_LABEL_ROOM, height - VERTICAL_MARGIN],
       ]);
 
     return generator({
@@ -124,7 +131,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
         value: link.perResident,
       })),
     });
-  }, [graph, width]);
+  }, [graph, width, height]);
 
   const nodeName = (node: string | number | LaidOutNode): string => (typeof node === 'object' ? node.name : '');
   const drawLink = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
@@ -158,7 +165,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
         </p>
       )}
       <div className="flow-scroll" ref={containerRef}>
-        <svg width={width} height={HEIGHT} role="img" aria-label={label} className="flow-svg">
+        <svg width={width} height={height} role="img" aria-label={label} className="flow-svg">
           <g className="flow-links">
             {layout.links.map((link) => {
               const key = linkKey(link);

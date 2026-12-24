@@ -1,36 +1,26 @@
 /**
- * The flow of a town's money, per resident, for the Sankey diagram: from where it comes from, through
- * the bodies that spend it, to what they spend it on.
+ * The flow of a town's own budget, per resident, for the Sankey diagram: from where the money comes
+ * from, through the town's budget, to what it is spent on.
  *
  * The diagram has three columns:
  *
  * 1. Sources: property tax, split by who pays it (homes, apartments, businesses, other property), then
- *    state and federal aid, grants, fees, payments in lieu of taxes, surplus and other revenue.
- * 2. Bodies: the schools, the town, the county, the library and open space.
- * 3. Uses: what each body spends its money on. The county is one node, as the town pays only its
- *    share of the county's budget, which serves the whole county.
+ *    surplus, state aid, fees, grants, payments in lieu of taxes and other revenue.
+ * 2. The town's budget, as one node.
+ * 3. Uses: what the budget spends on, largest first.
  *
  * Every amount is divided by the town's population, so towns of different sizes can be compared.
  *
  * ## How property tax is split by who pays it
  *
- * Every class of property in a town pays the same rate, so each class pays every body the same share
- * of its levy: the class's share of the town's taxable value. Property tax paid on homes is what the
+ * Every class of property in a town pays the same rate, so each class pays the same share of the
+ * town's levy: the class's share of the town's taxable value. Property tax paid on homes is what the
  * town's homeowners pay directly. Tax on apartments is paid by their owners, and some of it reaches
  * tenants through their rent.
  */
 
-import type {
-  LevyComponent,
-  PropertyClass,
-  RevenueSource,
-  SchoolRevenueSource,
-  SchoolSpendingFunction,
-  SpendingFunction,
-  TownYear,
-} from '../data/types.ts';
-import { totalOf } from './derive.ts';
-import { LEVY_LABELS, type CategoryLabel } from './labels.ts';
+import type { MunicipalBudget, TaxBaseShares } from '../data/townFacts.ts';
+import { APPROPRIATION_LABELS, REVENUE_LABELS, type CategoryLabel, type LevyBody } from './labels.ts';
 
 /** Which column of the diagram a node sits in. */
 export type FlowColumn = 'source' | 'body' | 'use';
@@ -41,7 +31,7 @@ export type FlowNode = CategoryLabel & {
   column: FlowColumn;
 
   /** The body a body or use node belongs to, which sets its color. Sources belong to no body. */
-  body: LevyComponent | null;
+  body: LevyBody | null;
 };
 
 /** One flow of money between two nodes, in dollars per resident per year. */
@@ -51,37 +41,26 @@ export type FlowLink = {
   perResident: number;
 
   /** The body the money flows into or out of, which sets the link's color. */
-  body: LevyComponent;
+  body: LevyBody;
 };
 
-/** The whole diagram, and the figures its headline needs. */
+/** The whole diagram, and the figure its headline needs. */
 export type FlowGraph = {
   nodes: FlowNode[];
   links: FlowLink[];
 
-  /** All the money that flows through the town's local governments, per resident. */
+  /** All the money that flows through the budget, per resident. */
   totalPerResident: number;
-
-  /** The property tax paid on homes, per resident. */
-  homesTaxPerResident: number;
-
-  /** The property tax paid on apartment buildings, per resident. */
-  apartmentsTaxPerResident: number;
 };
 
 /** Who pays property tax, as the diagram groups the classes of property. */
-type TaxPayer = 'homes' | 'apartments' | 'businesses' | 'otherProperty';
+export type TaxPayer = 'homes' | 'apartments' | 'businesses' | 'otherProperty';
 
-const TAX_PAYER_BY_CLASS: Record<PropertyClass, TaxPayer> = {
-  homes: 'homes',
-  apartments: 'apartments',
-  commercial: 'businesses',
-  industrial: 'businesses',
-  other: 'otherProperty',
-};
-
-const TAX_PAYER_LABELS: Record<TaxPayer, CategoryLabel> = {
-  homes: { name: 'Tax on homes', description: 'Property tax on houses with one to four families.' },
+export const TAX_PAYER_LABELS: Record<TaxPayer, CategoryLabel> = {
+  homes: {
+    name: 'Tax on homes',
+    description: 'Property tax on houses with one to four families, and on condominium units.',
+  },
   apartments: {
     name: 'Tax on apartments',
     description: 'Property tax on buildings with five or more apartments. Some of it reaches tenants through rent.',
@@ -90,103 +69,15 @@ const TAX_PAYER_LABELS: Record<TaxPayer, CategoryLabel> = {
   otherProperty: { name: 'Tax on other property', description: 'Property tax on vacant land and farms.' },
 };
 
-/** The sources other than property tax, shared by the town's and the schools' budgets. */
-type OtherSource = 'stateAid' | 'federalAid' | 'grants' | 'fees' | 'pilots' | 'surplus' | 'otherRevenue';
+/** The town's budget, the one body this diagram shows. */
+const TOWN: LevyBody = 'town';
 
-const OTHER_SOURCE_LABELS: Record<OtherSource, CategoryLabel> = {
-  stateAid: { name: 'State aid', description: 'Formula aid from the state, to the town and to the schools.' },
-  federalAid: { name: 'Federal aid', description: 'Federal aid to the schools, such as for special education.' },
-  grants: { name: 'Grants', description: 'Grants to the town for specific programs.' },
-  fees: { name: 'Fees and permits', description: 'Fees, permits, fines, court costs and interest.' },
-  pilots: {
-    name: 'Payments in lieu of taxes',
-    description: 'Paid by developments with tax exemptions, instead of property tax.',
-  },
-  surplus: { name: 'Surplus used', description: 'Money left over from past years, spent this year.' },
-  otherRevenue: { name: 'Other revenue', description: 'Tuition, shared-service payments and other revenue.' },
-};
+/** Node ids for a source, the budget and a use. */
+export const sourceId = (source: string): string => `source:${source}`;
 
-const TOWN_SOURCES: Record<Exclude<RevenueSource, 'propertyTax'>, OtherSource> = {
-  surplus: 'surplus',
-  localRevenues: 'fees',
-  stateAid: 'stateAid',
-  pilots: 'pilots',
-  grants: 'grants',
-  otherRevenue: 'otherRevenue',
-};
-
-const SCHOOL_SOURCES: Record<Exclude<SchoolRevenueSource, 'propertyTax'>, OtherSource> = {
-  stateAid: 'stateAid',
-  federalAid: 'federalAid',
-  otherRevenue: 'otherRevenue',
-};
-
-/** The town's spending, grouped into fewer, broader uses so the diagram stays readable. */
-type TownUse =
-  | 'publicSafety'
-  | 'publicWorks'
-  | 'parksAndRecreation'
-  | 'government'
-  | 'benefits'
-  | 'debtAndCapital'
-  | 'grantPrograms';
-
-const TOWN_USE_BY_FUNCTION: Record<SpendingFunction, TownUse> = {
-  police: 'publicSafety',
-  fireAndEms: 'publicSafety',
-  publicWorks: 'publicWorks',
-  parksAndRecreation: 'parksAndRecreation',
-  generalGovernment: 'government',
-  utilities: 'government',
-  uncollectedTaxReserve: 'government',
-  insurance: 'benefits',
-  pensions: 'benefits',
-  debtService: 'debtAndCapital',
-  capital: 'debtAndCapital',
-  grantFundedPrograms: 'grantPrograms',
-};
-
-const TOWN_USE_LABELS: Record<TownUse, CategoryLabel> = {
-  publicSafety: { name: 'Police, fire and EMS', description: 'The police department, fire protection and EMS.' },
-  publicWorks: { name: 'Public works', description: 'Streets, trash and recycling, buildings and grounds.' },
-  parksAndRecreation: { name: 'Parks and recreation', description: 'Parks, fields and recreation programs.' },
-  government: {
-    name: 'Town government',
-    description: 'Administration, finance, the clerk, legal, utilities and the reserve for uncollected taxes.',
-  },
-  benefits: { name: 'Town benefits', description: 'Employee health insurance, pensions and Social Security.' },
-  debtAndCapital: {
-    name: 'Town debt and projects',
-    description: 'Payments on past borrowing, and projects paid in cash.',
-  },
-  grantPrograms: { name: 'Grant programs', description: 'Programs paid for by grants.' },
-};
-
-const SCHOOL_USE_LABELS: Record<SchoolSpendingFunction, CategoryLabel> = {
-  classroomInstruction: { name: 'Classroom instruction', description: 'Teachers, aides and classroom supplies.' },
-  specialEducation: { name: 'Special education', description: 'Special education, in district and out.' },
-  studentSupport: {
-    name: 'Student support',
-    description: 'Counseling, health, libraries, technology and teacher training.',
-  },
-  operations: { name: 'School buildings', description: 'Running and maintaining the school buildings.' },
-  administration: { name: 'School administration', description: 'The district and school offices.' },
-  debtService: { name: 'School debt', description: 'Payments on bonds for past school projects.' },
-  transportation: { name: 'Busing', description: 'Getting students to and from school.' },
-  otherSchoolSpending: { name: 'Other school costs', description: 'Other school spending.' },
-};
-
-/** The uses of the bodies whose spending is not broken down here, one node each. */
-const SINGLE_USE_LABELS: Record<'county' | 'library' | 'openSpace', CategoryLabel> = {
-  county: { name: 'County services', description: 'The town’s share of the county budget: courts, roads, parks.' },
-  library: { name: 'Library services', description: 'The public library.' },
-  openSpace: { name: 'Open space', description: 'Buying and keeping up parks and open land.' },
-};
-
-/** A node id for a source, a body or a use. */
-const sourceId = (source: TaxPayer | OtherSource): string => `source:${source}`;
-const bodyId = (body: LevyComponent): string => `body:${body}`;
-const spendingId = (body: LevyComponent, use: string): string => `use:${body}:${use}`;
+/** The id of the budget node, for asking what share of it residential property tax pays. */
+export const BUDGET_ID = `body:${TOWN}`;
+const spendingId = (use: string): string => `use:${use}`;
 
 /** The sources that are property tax on housing: homes, and apartment buildings. */
 const RESIDENTIAL_SOURCE_IDS = new Set([sourceId('homes'), sourceId('apartments')]);
@@ -202,8 +93,8 @@ export function isResidentialSource(nodeId: string): boolean {
 }
 
 /**
- * The fraction of the money flowing into a node that is property tax on housing. For a body, this
- * is the share of its budget that residential property tax pays. Zero for a node nothing flows into.
+ * The fraction of the money flowing into a node that is property tax on housing. For the budget, this
+ * is the share of it that residential property tax pays. Zero for a node nothing flows into.
  */
 export function residentialShareOf(graph: FlowGraph, nodeId: string): number {
   const incoming = graph.links.filter((link) => link.targetId === nodeId);
@@ -216,151 +107,102 @@ export function residentialShareOf(graph: FlowGraph, nodeId: string): number {
 }
 
 /**
- * Builds the diagram for one town and year: its nodes in display order, top to bottom within each
- * column, and its links in dollars per resident. Throws if the town has no residents or no taxable
- * value, as no figure per resident or split by payer can be worked out.
+ * A property tax levy split by who pays it, in the diagram's order. Every class of property pays the
+ * same rate, so each pays its share of the town's taxable value; the shares are scaled to add up to
+ * one, as published percentages are rounded.
  */
-export function buildFlowGraph(town: TownYear): FlowGraph {
-  if (town.population <= 0) {
-    throw new Error(`${town.townName} ${town.year} has no population to divide its budget by.`);
+export function propertyTaxByPayer(levy: number, shares: TaxBaseShares): [TaxPayer, number][] {
+  const payerShares: [TaxPayer, number][] = [
+    ['homes', shares.homes],
+    ['apartments', shares.apartments],
+    ['businesses', shares.businesses],
+    ['otherProperty', shares.vacantLand + shares.farms],
+  ];
+  const totalShare = payerShares.reduce((sum, [, share]) => sum + share, 0);
+
+  return payerShares.map(([payer, share]) => [payer, (levy * share) / totalShare]);
+}
+
+/** A category's description, with its largest lines named, so a reader can see what it holds. */
+export function describeWithLines(label: CategoryLabel, lines: { label: string }[]): string {
+  if (lines.length === 0) {
+    return label.description;
   }
 
-  const totalAssessedValue = totalOf(town.assessedValueByClass);
-  if (totalAssessedValue <= 0) {
-    throw new Error(`${town.townName} ${town.year} has no taxable value to split its property tax by.`);
+  return `${label.description} Largest lines: ${lines.map((line) => line.label).join('; ')}.`;
+}
+
+/**
+ * Builds the diagram for a town's budget: its nodes in display order, top to bottom within each
+ * column, and its links in dollars per resident. Takes the budget, the town's tax base shares (to
+ * split its property tax by who pays it) and its population. Throws if the population is not
+ * positive, as no figure per resident can be worked out.
+ */
+export function buildBudgetFlow(budget: MunicipalBudget, shares: TaxBaseShares, population: number): FlowGraph {
+  if (population <= 0) {
+    throw new Error(`A town's ${budget.year} budget cannot be divided by a population of ${population}.`);
   }
 
-  const perResident = (amount: number): number => amount / town.population;
-  const links = new Map<string, FlowLink>();
+  const perResident = (amount: number): number => amount / population;
+  const nodes: FlowNode[] = [];
+  const links: FlowLink[] = [];
 
-  /** Adds money to the link between two nodes, creating it if it is new. */
-  function addFlow(fromId: string, toId: string, amount: number, body: LevyComponent): void {
+  /** Adds a source node and its flow into the budget. */
+  function addSource(id: string, label: CategoryLabel, amount: number): void {
     if (amount <= 0) {
       return;
     }
 
-    const key = `${fromId}>${toId}`;
-    const existing = links.get(key);
-    if (existing) {
-      existing.perResident += perResident(amount);
-
-      return;
-    }
-
-    links.set(key, { sourceId: fromId, targetId: toId, perResident: perResident(amount), body });
+    nodes.push({ id, column: 'source', body: null, ...label });
+    links.push({ sourceId: id, targetId: BUDGET_ID, perResident: perResident(amount), body: TOWN });
   }
 
-  /** Splits a body's property tax among the payers, by their share of taxable value. */
-  function addPropertyTax(body: LevyComponent, levy: number): void {
-    for (const propertyClass of town.assessedValueByClass) {
-      const share = propertyClass.amount / totalAssessedValue;
-      addFlow(sourceId(TAX_PAYER_BY_CLASS[propertyClass.category]), bodyId(body), levy * share, body);
-    }
+  // Property tax first, split by who pays it, then the other revenues, largest first.
+  const propertyTax = budget.revenues.find((line) => line.category === 'propertyTax')?.amount ?? 0;
+  for (const [payer, amount] of propertyTaxByPayer(propertyTax, shares)) {
+    addSource(sourceId(payer), TAX_PAYER_LABELS[payer], amount);
   }
 
-  const levyOf = (body: LevyComponent): number => town.levies.find((levy) => levy.category === body)?.amount ?? 0;
-
-  // Into the schools and the town: their property tax, then their other revenues.
-  addPropertyTax('school', levyOf('school'));
-  for (const line of town.schoolRevenues) {
+  for (const line of budget.revenues) {
     if (line.category !== 'propertyTax') {
-      addFlow(sourceId(SCHOOL_SOURCES[line.category]), bodyId('school'), line.amount, 'school');
+      const label = REVENUE_LABELS[line.category];
+      addSource(
+        sourceId(line.category),
+        { name: label.name, description: describeWithLines(label, line.largestLines) },
+        line.amount,
+      );
     }
   }
 
-  addPropertyTax('municipal', levyOf('municipal'));
-  for (const line of town.municipalRevenues) {
-    if (line.category !== 'propertyTax') {
-      addFlow(sourceId(TOWN_SOURCES[line.category]), bodyId('municipal'), line.amount, 'municipal');
+  nodes.push({
+    id: BUDGET_ID,
+    column: 'body',
+    body: TOWN,
+    name: 'Town budget',
+    description: `The town’s own adopted budget for ${budget.year}.`,
+  });
+
+  // The uses, largest first, as the budget's categories already come.
+  for (const line of budget.appropriations) {
+    if (line.amount <= 0) {
+      continue;
     }
+
+    const label = APPROPRIATION_LABELS[line.category];
+    nodes.push({
+      id: spendingId(line.category),
+      column: 'use',
+      body: TOWN,
+      name: label.name,
+      description: describeWithLines(label, line.largestLines),
+    });
+    links.push({
+      sourceId: BUDGET_ID,
+      targetId: spendingId(line.category),
+      perResident: perResident(line.amount),
+      body: TOWN,
+    });
   }
 
-  // The county, library and open space are paid only by property tax here, and each has one use.
-  for (const body of ['county', 'library', 'openSpace'] as const) {
-    addPropertyTax(body, levyOf(body));
-    addFlow(bodyId(body), spendingId(body, body), levyOf(body), body);
-  }
-
-  // Out of the schools and the town, to what they spend on.
-  for (const line of town.schoolSpending) {
-    addFlow(bodyId('school'), spendingId('school', line.category), line.amount, 'school');
-  }
-
-  for (const line of town.municipalSpending) {
-    addFlow(
-      bodyId('municipal'),
-      spendingId('municipal', TOWN_USE_BY_FUNCTION[line.category]),
-      line.amount,
-      'municipal',
-    );
-  }
-
-  const nodes = orderedNodes(town);
-  const linkedIds = new Set([...links.values()].flatMap((link) => [link.sourceId, link.targetId]));
-  const allLinks = [...links.values()];
-  const flowFrom = (fromId: string): number =>
-    allLinks.filter((link) => link.sourceId === fromId).reduce((total, link) => total + link.perResident, 0);
-  const totalPerResident = allLinks
-    .filter((link) => link.sourceId.startsWith('source:'))
-    .reduce((total, link) => total + link.perResident, 0);
-
-  return {
-    nodes: nodes.filter((node) => linkedIds.has(node.id)),
-    links: allLinks,
-    totalPerResident,
-    homesTaxPerResident: flowFrom(sourceId('homes')),
-    apartmentsTaxPerResident: flowFrom(sourceId('apartments')),
-  };
-}
-
-/** Every node the diagram can have, in display order within each column. */
-function orderedNodes(town: TownYear): FlowNode[] {
-  const bodies: LevyComponent[] = ['school', 'municipal', 'county', 'library', 'openSpace'];
-  const payers: TaxPayer[] = ['homes', 'apartments', 'businesses', 'otherProperty'];
-  const otherSources: OtherSource[] = ['stateAid', 'federalAid', 'grants', 'fees', 'pilots', 'surplus', 'otherRevenue'];
-
-  // The town's uses, largest first, as the school's spending lines already come.
-  const townUseTotals = new Map<TownUse, number>();
-  for (const line of town.municipalSpending) {
-    const use = TOWN_USE_BY_FUNCTION[line.category];
-    townUseTotals.set(use, (townUseTotals.get(use) ?? 0) + line.amount);
-  }
-
-  const townUses = [...townUseTotals.entries()].sort(([, first], [, second]) => second - first).map(([use]) => use);
-
-  return [
-    ...payers.map((payer) => ({
-      id: sourceId(payer),
-      column: 'source' as const,
-      body: null,
-      ...TAX_PAYER_LABELS[payer],
-    })),
-    ...otherSources.map((source) => ({
-      id: sourceId(source),
-      column: 'source' as const,
-      body: null,
-      ...OTHER_SOURCE_LABELS[source],
-    })),
-    ...bodies.map((body) => ({ id: bodyId(body), column: 'body' as const, body, ...LEVY_LABELS[body] })),
-    ...[...town.schoolSpending]
-      .sort((first, second) => second.amount - first.amount)
-      .map((line) => ({
-        id: spendingId('school', line.category),
-        column: 'use' as const,
-        body: 'school' as const,
-        ...SCHOOL_USE_LABELS[line.category],
-      })),
-    ...townUses.map((use) => ({
-      id: spendingId('municipal', use),
-      column: 'use' as const,
-      body: 'municipal' as const,
-      ...TOWN_USE_LABELS[use],
-    })),
-    ...(['county', 'library', 'openSpace'] as const).map((body) => ({
-      id: spendingId(body, body),
-      column: 'use' as const,
-      body,
-      ...SINGLE_USE_LABELS[body],
-    })),
-  ];
+  return { nodes, links, totalPerResident: perResident(budget.total) };
 }

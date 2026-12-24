@@ -1,67 +1,205 @@
-/** Tests for reading a town's summary file, and the figures worked out from it, on Metuchen's. */
+/** Tests for the town data: reading the collected file, and the figures worked out from it. */
+
+import { readFileSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  averageHomeShareOfLevy,
-  distinctSources,
-  residentialShareOfTaxBase,
-  residentialShareOfTownBudget,
-} from '../src/budget/townFigures.ts';
-import { parseTownFacts } from '../src/data/townFacts.ts';
-import metuchenSummary from '../src/data/towns/metuchen.json';
+import { BUDGET_ID, buildBudgetFlow, residentialShareOf } from '../src/budget/flows.ts';
+import { bodyId, bodyPerResident, buildLocalFlow } from '../src/budget/localFlow.ts';
+import { distinctSources, residentialShareOfTaxBase, residentialTaxFigures } from '../src/budget/townFigures.ts';
+import { townFactsFromCollected } from '../src/data/collected.ts';
+import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
+import townsJson from '../src/data/towns.json';
 
-const facts = parseTownFacts(metuchenSummary);
+const collected: unknown = JSON.parse(readFileSync('data/collected/tier1-2025.json', 'utf8'));
+const towns = parseTowns(townsJson);
 
 /** How far apart two dollar figures may be and still agree, allowing for rounding in the sources. */
 const DOLLAR_TOLERANCE = 1;
 
-describe('Metuchen’s summary file', () => {
-  it('reads, with percentages turned into fractions', () => {
-    expect(facts.townName).toBe('Metuchen Borough');
-    expect(facts.taxBaseShares.homes).toBeCloseTo(0.796);
-    expect(facts.typicalHome.effectiveRate.value).toBeCloseTo(0.02462);
+/** The town with a key, failing the test if there is none. */
+function townWithKey(key: string): TownFacts {
+  const town = towns.find((candidate) => candidate.key === key);
+  if (!town) {
+    throw new Error(`No town with key ${key}.`);
+  }
+
+  return town;
+}
+
+const metuchen = townWithKey('metuchen');
+
+describe('the site’s town data', () => {
+  it('matches what the build script makes from the collected file', () => {
+    const rebuilt = townFactsFromCollected(collected).sort((first, second) => first.place.localeCompare(second.place));
+
+    expect(towns).toEqual(rebuilt);
   });
 
-  it('has tax base shares that add up to the whole, to the rounding of its percentages', () => {
-    const shares = facts.taxBaseShares;
-    const total = shares.homes + shares.apartments + shares.businesses + shares.vacantLand + shares.farms;
-
-    expect(Math.abs(total - 1)).toBeLessThan(0.002);
+  it('has the six Tier 1 towns, each with a name split into place and kind', () => {
+    expect(towns.map((town) => `${town.place} ${town.kind}`)).toEqual([
+      'Edison township',
+      'Highland Park borough',
+      'Metuchen borough',
+      'Piscataway township',
+      'South Plainfield borough',
+      'Woodbridge township',
+    ]);
   });
 
-  it('agrees with itself: the average bill is the average assessment times the tax rate', () => {
-    const home = facts.typicalHome;
-    const bill = (home.averageAssessment.value * home.taxRatePer100.value) / 100;
+  it('gives each body’s levy, adding up to the total levy', () => {
+    for (const town of towns) {
+      const levy = town.levy;
 
-    expect(Math.abs(bill - home.averageBill.value)).toBeLessThan(DOLLAR_TOLERANCE);
+      expect(Math.abs(levy.schools + levy.county + levy.town + levy.library - levy.total), town.place).toBeLessThan(
+        DOLLAR_TOLERANCE,
+      );
+    }
   });
 
-  it('gives the years each measure comes from, oldest first', () => {
-    expect(facts.equalizedValuePerResident.map((figure) => figure.year)).toEqual([2022, 2024, 2025]);
+  it('gives budgets whose revenues and spending each add up to the total', () => {
+    for (const town of towns.filter((candidate) => candidate.budget !== null)) {
+      const budget = town.budget!;
+      const revenues = budget.revenues.reduce((total, line) => total + line.amount, 0);
+      const appropriations = budget.appropriations.reduce((total, line) => total + line.amount, 0);
+
+      expect(Math.abs(revenues - budget.total), town.place).toBeLessThan(DOLLAR_TOLERANCE);
+      expect(Math.abs(appropriations - budget.total), town.place).toBeLessThan(DOLLAR_TOLERANCE);
+    }
   });
 
-  it('refuses a file with a missing field, and names the field', () => {
-    const { town, ...withoutTown } = metuchenSummary;
+  it('falls back to the nearest year with a budget, and leaves out towns with none', () => {
+    expect(metuchen.budget?.year).toBe(2025);
+    expect(townWithKey('piscataway').budget?.year).toBe(2026);
+    expect(townWithKey('woodbridge').budget).toBeNull();
+  });
 
-    expect(town).toBeDefined();
-    expect(() => parseTownFacts(withoutTown)).toThrow(/town/);
+  it('refuses a collected file with a missing field, and names the field', () => {
+    expect(() => townFactsFromCollected({ prepared: '2026-12-24', municipalities: [{}] })).toThrow(/town/);
   });
 });
 
-describe('figures worked out from a town’s facts', () => {
-  it('gives the average home’s share of a levy as its assessment over all taxable value', () => {
-    expect(averageHomeShareOfLevy(facts)).toBeCloseTo(189_842 / 1_096_817_600);
+describe('school budgets', () => {
+  it('match each district’s printed total, net of transfers between funds', () => {
+    // Totals as printed on each district's 2025–26 budget summary.
+    const printedTotals: Record<string, number> = {
+      edison: 378_167_002,
+      'highland-park': 49_399_462,
+      metuchen: 61_222_057,
+      piscataway: 162_126_846,
+      'south-plainfield': 87_943_071,
+      woodbridge: 378_539_753,
+    };
+
+    for (const town of towns) {
+      const spending = town.schools.spending.reduce((total, line) => total + line.amount, 0);
+      const revenues = Object.values(town.schools.revenues).reduce((total, amount) => total + amount, 0);
+
+      expect(Math.abs(town.schools.total - printedTotals[town.key]), town.place).toBeLessThan(DOLLAR_TOLERANCE);
+      expect(Math.abs(spending - town.schools.total), town.place).toBeLessThan(DOLLAR_TOLERANCE);
+      expect(Math.abs(revenues - town.schools.total), town.place).toBeLessThan(DOLLAR_TOLERANCE);
+    }
   });
+
+  it('counts the debt service levy with the operating levy', () => {
+    expect(metuchen.schools.revenues.propertyTax).toBe(45_573_917 + 4_173_380);
+  });
+});
+
+describe('the main flow, of all local spending', () => {
+  const graph = buildLocalFlow(metuchen);
+  const population = metuchen.population.value;
+
+  it('adds up the schools’, the town’s and the county’s money, per resident', () => {
+    expect(bodyPerResident(graph, 'schools')).toBeCloseTo(metuchen.schools.total / population);
+    expect(bodyPerResident(graph, 'town')).toBeCloseTo(metuchen.budget!.total / population);
+    expect(bodyPerResident(graph, 'county')).toBeCloseTo(metuchen.levy.county / population);
+    expect(graph.totalPerResident).toBeCloseTo(
+      (metuchen.schools.total + metuchen.budget!.total + metuchen.levy.county) / population,
+    );
+  });
+
+  it('has each body spend what it takes in', () => {
+    for (const body of ['schools', 'town', 'county'] as const) {
+      const outOf = graph.links
+        .filter((link) => link.sourceId === bodyId(body))
+        .reduce((total, link) => total + link.perResident, 0);
+
+      expect(outOf, body).toBeCloseTo(bodyPerResident(graph, body));
+    }
+  });
+
+  it('shows a town without a budget by its property tax alone', () => {
+    const woodbridge = townWithKey('woodbridge');
+    const woodbridgeGraph = buildLocalFlow(woodbridge);
+
+    expect(bodyPerResident(woodbridgeGraph, 'town')).toBeCloseTo(
+      (woodbridge.levy.town + woodbridge.levy.library) / woodbridge.population.value,
+    );
+    expect(woodbridgeGraph.nodes.find((node) => node.id === 'use:town:notBrokenDown')).toBeDefined();
+  });
+});
+
+describe('residential tax figures', () => {
+  const figures = residentialTaxFigures(metuchen);
 
   it('counts homes and apartments as housing', () => {
-    expect(residentialShareOfTaxBase(facts)).toBeCloseTo(0.852);
+    expect(residentialShareOfTaxBase(metuchen)).toBeCloseTo(0.852);
   });
 
-  it('gives the town budget’s share paid by housing as its levy times housing’s share, over the budget', () => {
-    expect(residentialShareOfTownBudget(facts)).toBeCloseTo((19_661_931.19 * 0.852) / 31_139_702.52);
+  it('splits the tax on housing by each kind’s share of taxable value', () => {
+    expect(figures.homesShareOfTax).toBeCloseTo(0.796 / 0.852);
+    expect(figures.homesShareOfTax + figures.apartmentsShareOfTax).toBeCloseTo(1);
   });
 
+  it('splits residents by the Census counts in homes and in apartment buildings', () => {
+    expect(figures.homesShareOfResidents).toBeCloseTo(13_504 / (13_504 + 1_633));
+  });
+
+  it('gives each kind’s tax per resident: all levies times its share, over its residents', () => {
+    expect(figures.homesTaxPerResident).toBeCloseTo((metuchen.levy.total * 0.796) / 13_504);
+    expect(figures.apartmentsTaxPerResident).toBeCloseTo((metuchen.levy.total * 0.056) / 1_633);
+  });
+});
+
+describe('the budget flow', () => {
+  const budget = metuchen.budget!;
+  const graph = buildBudgetFlow(budget, metuchen.taxBaseShares, metuchen.population.value);
+
+  /** The money per resident flowing into, and out of, a node. */
+  function flowsAt(nodeId: string): { into: number; outOf: number } {
+    const sum = (links: typeof graph.links): number => links.reduce((total, link) => total + link.perResident, 0);
+
+    return {
+      into: sum(graph.links.filter((link) => link.targetId === nodeId)),
+      outOf: sum(graph.links.filter((link) => link.sourceId === nodeId)),
+    };
+  }
+
+  it('spends what the budget takes in, all of it per resident', () => {
+    const atBudget = flowsAt(BUDGET_ID);
+
+    expect(atBudget.into).toBeCloseTo(budget.total / metuchen.population.value);
+    expect(atBudget.outOf).toBeCloseTo(atBudget.into);
+    expect(graph.totalPerResident).toBeCloseTo(atBudget.into);
+  });
+
+  it('gives the share paid by housing as the town’s property tax times housing’s share of value', () => {
+    const propertyTax = budget.revenues.find((line) => line.category === 'propertyTax')!.amount;
+    const shares = metuchen.taxBaseShares;
+    const allShares = shares.homes + shares.apartments + shares.businesses + shares.vacantLand + shares.farms;
+
+    expect(residentialShareOf(graph, BUDGET_ID)).toBeCloseTo(
+      (propertyTax * (shares.homes + shares.apartments)) / allShares / budget.total,
+    );
+  });
+
+  it('refuses a town with no residents', () => {
+    expect(() => buildBudgetFlow(budget, metuchen.taxBaseShares, 0)).toThrow(/population/);
+  });
+});
+
+describe('distinct sources', () => {
   it('lists each source once, leaving out ones that point back to an earlier source', () => {
     const figure = { value: 1, year: 2024 };
 
