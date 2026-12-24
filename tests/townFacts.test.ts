@@ -5,8 +5,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { BUDGET_ID, buildBudgetFlow, residentialShareOf } from '../src/budget/flows.ts';
-import { bodyId, bodyPerResident, buildLocalFlow } from '../src/budget/localFlow.ts';
-import { distinctSources, residentialShareOfTaxBase, residentialTaxFigures } from '../src/budget/townFigures.ts';
+import { bodyPerResident, buildLocalFlow, propertyTaxPerResident } from '../src/budget/localFlow.ts';
+import {
+  distinctSources,
+  groupByStateCost,
+  residentialShareOfTaxBase,
+  residentialTaxFigures,
+} from '../src/budget/townFigures.ts';
 import { townFactsFromCollected } from '../src/data/collected.ts';
 import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
@@ -80,6 +85,26 @@ describe('the site’s town data', () => {
 });
 
 describe('school budgets', () => {
+  it('splits each district into costs the state counts and the rest, close to the state’s own figure', () => {
+    for (const town of towns) {
+      const { schools } = town;
+      const groups = groupByStateCost(schools.spending);
+      const sum = (lines: { amount: number }[]): number => lines.reduce((total, line) => total + line.amount, 0);
+
+      // The two groups hold every category once.
+      expect(groups.countedByState.length + groups.leftOutByState.length).toBe(schools.spending.length);
+      expect(sum(groups.countedByState) + sum(groups.leftOutByState)).toBeCloseTo(schools.total, 0);
+
+      if (!schools.enrolled || !schools.costPerPupil) {
+        continue;
+      }
+
+      // The state's figure uses its own student count and accounts, so allow it to differ by up to 10%.
+      const countedPerStudent = sum(groups.countedByState) / schools.enrolled;
+      expect(Math.abs(countedPerStudent - schools.costPerPupil.value) / schools.costPerPupil.value).toBeLessThan(0.1);
+    }
+  });
+
   it('match each district’s printed total, net of transfers between funds', () => {
     // Totals as printed on each district's 2025–26 budget summary.
     const printedTotals: Record<string, number> = {
@@ -119,14 +144,28 @@ describe('the main flow, of all local spending', () => {
     );
   });
 
-  it('has each body spend what it takes in', () => {
-    for (const body of ['schools', 'town', 'county'] as const) {
-      const outOf = graph.links
-        .filter((link) => link.sourceId === bodyId(body))
-        .reduce((total, link) => total + link.perResident, 0);
+  it('splits property tax into homes and apartments, and businesses and land', () => {
+    const shares = metuchen.taxBaseShares;
+    const allShares = shares.homes + shares.apartments + shares.businesses + shares.vacantLand + shares.farms;
+    const propertyTax =
+      metuchen.schools.revenues.propertyTax +
+      metuchen.budget!.revenues.find((line) => line.category === 'propertyTax')!.amount +
+      metuchen.levy.county;
+    const residential = graph.links
+      .filter((link) => link.sourceId === 'source:residential')
+      .reduce((total, link) => total + link.perResident, 0);
 
-      expect(outOf, body).toBeCloseTo(bodyPerResident(graph, body));
-    }
+    expect(propertyTaxPerResident(graph)).toBeCloseTo(propertyTax / population);
+    expect(residential).toBeCloseTo((propertyTax * (shares.homes + shares.apartments)) / allShares / population);
+  });
+
+  it('shows only sources and the three bodies', () => {
+    expect(new Set(graph.nodes.map((node) => node.column))).toEqual(new Set(['source', 'body']));
+    expect(graph.nodes.filter((node) => node.column === 'body').map((node) => node.name)).toEqual([
+      'Schools',
+      'Town',
+      'County',
+    ]);
   });
 
   it('shows a town without a budget by its property tax alone', () => {
@@ -136,7 +175,6 @@ describe('the main flow, of all local spending', () => {
     expect(bodyPerResident(woodbridgeGraph, 'town')).toBeCloseTo(
       (woodbridge.levy.town + woodbridge.levy.library) / woodbridge.population.value,
     );
-    expect(woodbridgeGraph.nodes.find((node) => node.id === 'use:town:notBrokenDown')).toBeDefined();
   });
 });
 

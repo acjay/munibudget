@@ -1,86 +1,64 @@
 /**
  * The flow of all the money local government spends on a town's residents, per resident, for the
- * page's main diagram: from where it comes from, through the school district, the town and the county,
- * to what each spends it on.
+ * page's main diagram: from where it comes from to the school district, the town and the county.
  *
- * The diagram has three columns:
+ * The diagram has two columns, kept simple so it reads at a glance:
  *
- * 1. Sources: property tax, split by who pays it (homes, apartments, businesses, other property), then
- *    state aid, surplus and reserves, fees, grants, payments in lieu of taxes and other revenue. A source
- *    can feed several bodies; property tax feeds all three.
+ * 1. Sources: property tax on homes and apartments, property tax on businesses and other property,
+ *    then state aid, surplus and reserves, fees, grants, payments in lieu of taxes and other revenue.
+ *    A source can feed several bodies; property tax feeds all three.
  * 2. The bodies: the school district, the town (with its library) and the county.
- * 3. What each body spends on, grouped so the column stays readable: nine groups for the schools, seven
- *    for the town, and one box for the county.
+ *
+ * What each body spends its money on is shown below the diagram, in a card for each body, rather
+ * than in the diagram.
  *
  * ## What each body counts
  *
  * - The schools: the district's whole budget for the school year (operating, grants and debt), from
  *   `SchoolBudget`.
  * - The town: its adopted budget, which includes the library. A town whose budget was not readable
- *   shows only its property tax, going to one box marked as not broken down yet.
- * - The county: only the town's share of county property tax. The county's other revenue, and what it
- *   spends on, are not collected yet.
+ *   shows only its property tax.
+ * - The county: only the town's share of county property tax. The county's other revenue is not
+ *   collected yet.
  *
  * The three cover different years (a school year, and the town's and county's calendar years), which
  * the page says beside the diagram.
  */
 
-import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '../data/townFacts.ts';
-import {
-  propertyTaxByPayer,
-  sourceId,
-  TAX_PAYER_LABELS,
-  type FlowGraph,
-  type FlowLink,
-  type FlowNode,
-} from './flows.ts';
-import {
-  APPROPRIATION_LABELS,
-  formatMoney,
-  REVENUE_LABELS,
-  SCHOOL_SPENDING_LABELS,
-  type CategoryLabel,
-  type LevyBody,
-} from './labels.ts';
+import type { TownFacts } from '../data/townFacts.ts';
+import { propertyTaxByPayer, sourceId, type FlowGraph, type FlowLink, type FlowNode, type TaxPayer } from './flows.ts';
+import { REVENUE_LABELS, type CategoryLabel, type LevyBody } from './labels.ts';
 
 /** The bodies the main diagram shows, top to bottom. The library is part of the town's budget. */
 export type SpendingBody = Exclude<LevyBody, 'library'>;
 
-const SPENDING_BODIES: SpendingBody[] = ['schools', 'town', 'county'];
+export const SPENDING_BODIES: SpendingBody[] = ['schools', 'town', 'county'];
 
-/** A group of spending categories that the diagram shows as one box. */
-type UseGroup<Category extends string> = { key: string; name: string; categories: Category[] };
+/** The sources the main diagram shows: property tax in two groups, then the other revenues. */
+type Source =
+  'residential' | 'nonResidential' | 'stateAid' | 'surplus' | 'localRevenues' | 'grants' | 'pilots' | 'otherRevenue';
 
-const SCHOOL_USE_GROUPS: UseGroup<SchoolSpendingCategory>[] = [
-  { key: 'instruction', name: 'Classroom instruction', categories: ['instruction'] },
-  { key: 'specialEducation', name: 'Special education', categories: ['specialEducation'] },
-  { key: 'benefits', name: 'Employee benefits', categories: ['benefits'] },
-  { key: 'studentSupport', name: 'Student support', categories: ['studentSupport'] },
-  { key: 'administration', name: 'Administration and other', categories: ['administration', 'other'] },
-  { key: 'buildings', name: 'Buildings', categories: ['buildings'] },
-  { key: 'transportation', name: 'Buses', categories: ['transportation'] },
-  { key: 'debtAndCapital', name: 'Debt and building projects', categories: ['debtService', 'capital'] },
-  { key: 'grantPrograms', name: 'Grant programs', categories: ['grantPrograms'] },
-];
+/** The property tax sources, which come first, in this order. */
+const PROPERTY_TAX_SOURCES: Source[] = ['residential', 'nonResidential'];
 
-const TOWN_USE_GROUPS: UseGroup<AppropriationCategory>[] = [
-  { key: 'publicSafety', name: 'Police, fire and EMS', categories: ['police', 'fireAndEms'] },
-  { key: 'publicWorks', name: 'Public works and utilities', categories: ['publicWorks', 'utilities'] },
-  { key: 'parksAndLibrary', name: 'Parks, recreation and library', categories: ['parksAndRecreation', 'library'] },
-  { key: 'benefits', name: 'Benefits and insurance', categories: ['insurance', 'pensions'] },
-  { key: 'debtAndCapital', name: 'Debt and projects', categories: ['debtService', 'capital'] },
-  {
-    key: 'administration',
-    name: 'Administration and other',
-    categories: ['generalGovernment', 'uncollectedTaxReserve', 'other'],
+/** Which of the two property tax sources each kind of property pays into. */
+const SOURCE_OF_PAYER: Record<TaxPayer, Source> = {
+  homes: 'residential',
+  apartments: 'residential',
+  businesses: 'nonResidential',
+  otherProperty: 'nonResidential',
+};
+
+const SOURCE_LABELS: Record<Source, CategoryLabel> = {
+  residential: {
+    name: 'Tax on homes and apartments',
+    description:
+      'Property tax on houses, condominiums and apartment buildings. Apartment owners pay theirs, and some of it reaches tenants through rent.',
   },
-  { key: 'grantPrograms', name: 'Grant programs', categories: ['grantFundedPrograms'] },
-];
-
-/** The sources other than property tax, as the main diagram names them across all three bodies. */
-type OtherSource = 'stateAid' | 'surplus' | 'localRevenues' | 'grants' | 'pilots' | 'otherRevenue';
-
-const OTHER_SOURCE_LABELS: Record<OtherSource, CategoryLabel> = {
+  nonResidential: {
+    name: 'Tax on businesses and land',
+    description: 'Property tax on commercial and industrial property, vacant land and farms.',
+  },
   stateAid: {
     name: 'State aid',
     description:
@@ -100,37 +78,10 @@ const OTHER_SOURCE_LABELS: Record<OtherSource, CategoryLabel> = {
   },
 };
 
+const BODY_NAMES: Record<SpendingBody, string> = { schools: 'Schools', town: 'Town', county: 'County' };
+
 /** The id of a body's node. */
 export const bodyId = (body: SpendingBody): string => `body:${body}`;
-
-/** The id of one of a body's uses. */
-const spendingId = (body: SpendingBody, use: string): string => `use:${body}:${use}`;
-
-/** One box of spending, with the categories it groups and their amounts, before it is divided per resident. */
-type Use = { key: string; name: string; parts: { name: string; description: string; amount: number }[] };
-
-/** Category totals gathered into the diagram's groups, largest group first, leaving out empty ones. */
-function groupUses<Category extends string>(
-  totals: { category: Category; amount: number }[],
-  groups: UseGroup<Category>[],
-  labels: Record<Category, CategoryLabel>,
-): Use[] {
-  return groups
-    .map((group) => ({
-      key: group.key,
-      name: group.name,
-      parts: totals
-        .filter((total) => group.categories.includes(total.category) && total.amount > 0)
-        .map((total) => ({ ...labels[total.category], amount: total.amount })),
-    }))
-    .filter((use) => use.parts.length > 0)
-    .sort((first, second) => total(second.parts) - total(first.parts));
-}
-
-/** The sum of some amounts. */
-function total(parts: { amount: number }[]): number {
-  return parts.reduce((sum, part) => sum + part.amount, 0);
-}
 
 /**
  * Builds the main diagram for a town: its nodes in display order, top to bottom within each column, and
@@ -143,25 +94,23 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
   }
 
   const perResident = (amount: number): number => amount / population;
-  const shares = facts.taxBaseShares;
   const schools = facts.schools;
   const budget = facts.budget;
 
-  // Each body's money in, by source, and its uses.
-  const sourcesByBody = new Map<SpendingBody, Map<string, number>>();
-  const usesByBody = new Map<SpendingBody, Use[]>();
+  // Each body's money in, by source.
+  const sourcesByBody = new Map<SpendingBody, Map<Source, number>>();
 
   /** Adds money from a source into a body. */
-  function addIncome(body: SpendingBody, source: string, amount: number): void {
-    const sources = sourcesByBody.get(body) ?? new Map<string, number>();
+  function addIncome(body: SpendingBody, source: Source, amount: number): void {
+    const sources = sourcesByBody.get(body) ?? new Map<Source, number>();
     sources.set(source, (sources.get(source) ?? 0) + amount);
     sourcesByBody.set(body, sources);
   }
 
-  /** Adds a body's property tax, split by who pays it. */
+  /** Adds a body's property tax, split between the two property tax sources. */
   function addPropertyTax(body: SpendingBody, levy: number): void {
-    for (const [payer, amount] of propertyTaxByPayer(levy, shares)) {
-      addIncome(body, payer, amount);
+    for (const [payer, amount] of propertyTaxByPayer(levy, facts.taxBaseShares)) {
+      addIncome(body, SOURCE_OF_PAYER[payer], amount);
     }
   }
 
@@ -169,7 +118,6 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
   addIncome('schools', 'stateAid', schools.revenues.stateAid);
   addIncome('schools', 'surplus', schools.revenues.reserves);
   addIncome('schools', 'otherRevenue', schools.revenues.other);
-  usesByBody.set('schools', groupUses(schools.spending, SCHOOL_USE_GROUPS, SCHOOL_SPENDING_LABELS));
 
   if (budget) {
     for (const line of budget.revenues) {
@@ -179,79 +127,42 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
         addIncome('town', line.category, line.amount);
       }
     }
-    usesByBody.set('town', groupUses(budget.appropriations, TOWN_USE_GROUPS, APPROPRIATION_LABELS));
   } else {
-    const levy = facts.levy.town + facts.levy.library;
-    addPropertyTax('town', levy);
-    usesByBody.set('town', [
-      {
-        key: 'notBrokenDown',
-        name: 'Not broken down yet',
-        parts: [
-          {
-            name: 'Property tax only',
-            description: 'The town’s budget line by line is not collected yet, so its spending cannot be shown.',
-            amount: levy,
-          },
-        ],
-      },
-    ]);
+    addPropertyTax('town', facts.levy.town + facts.levy.library);
   }
 
   addPropertyTax('county', facts.levy.county);
-  usesByBody.set('county', [
-    {
-      key: 'county',
-      name: `${facts.county} County`,
-      parts: [
-        {
-          name: 'Share of county tax',
-          description:
-            'What the county spends this on (roads, parks, courts, social services and more) is not collected yet.',
-          amount: facts.levy.county,
-        },
-      ],
-    },
-  ]);
 
-  // The sources: property tax by payer first, then the others, largest first.
-  const sourceTotals = new Map<string, number>();
+  // The sources: property tax first, then the others, largest first.
+  const sourceTotals = new Map<Source, number>();
   for (const sources of sourcesByBody.values()) {
     for (const [source, amount] of sources) {
       sourceTotals.set(source, (sourceTotals.get(source) ?? 0) + amount);
     }
   }
 
-  const payerOrder = Object.keys(TAX_PAYER_LABELS);
   const orderedSources = [...sourceTotals.entries()]
     .filter(([, amount]) => amount > 0)
     .sort(([firstSource, firstAmount], [secondSource, secondAmount]) => {
-      const firstPayer = payerOrder.indexOf(firstSource);
-      const secondPayer = payerOrder.indexOf(secondSource);
-      if (firstPayer >= 0 || secondPayer >= 0) {
-        return (firstPayer < 0 ? payerOrder.length : firstPayer) - (secondPayer < 0 ? payerOrder.length : secondPayer);
+      const firstRank = PROPERTY_TAX_SOURCES.indexOf(firstSource);
+      const secondRank = PROPERTY_TAX_SOURCES.indexOf(secondSource);
+      if (firstRank >= 0 || secondRank >= 0) {
+        const unranked = PROPERTY_TAX_SOURCES.length;
+
+        return (firstRank < 0 ? unranked : firstRank) - (secondRank < 0 ? unranked : secondRank);
       }
 
       return secondAmount - firstAmount;
-    });
+    })
+    .map(([source]) => source);
 
-  const nodes: FlowNode[] = orderedSources.map(([source]) => ({
+  const nodes: FlowNode[] = orderedSources.map((source) => ({
     id: sourceId(source),
     column: 'source',
     body: null,
-    ...(TAX_PAYER_LABELS[source as keyof typeof TAX_PAYER_LABELS] ?? OTHER_SOURCE_LABELS[source as OtherSource]),
+    ...SOURCE_LABELS[source],
   }));
   const links: FlowLink[] = [];
-
-  for (const body of SPENDING_BODIES) {
-    const sources = sourcesByBody.get(body) ?? new Map<string, number>();
-    for (const [source] of orderedSources) {
-      const amount = sources.get(source) ?? 0;
-      if (amount > 0) {
-        links.push({ sourceId: sourceId(source), targetId: bodyId(body), perResident: perResident(amount), body });
-      }
-    }
-  }
 
   const bodyDescriptions: Record<SpendingBody, string> = {
     schools: `${schools.district}’s budget for the ${schools.schoolYear} school year.`,
@@ -260,36 +171,20 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
       : `The town’s ${facts.levy.year} property tax, with its library’s. Its other revenue is not collected yet.`,
     county: `${facts.place}’s share of ${facts.county} County’s property tax in ${facts.levy.year}. The county’s other revenue is not counted.`,
   };
-  const bodyNames: Record<SpendingBody, string> = { schools: 'Schools', town: 'Town', county: 'County' };
-  for (const body of SPENDING_BODIES) {
-    nodes.push({ id: bodyId(body), column: 'body', body, name: bodyNames[body], description: bodyDescriptions[body] });
-  }
 
   for (const body of SPENDING_BODIES) {
-    for (const use of usesByBody.get(body) ?? []) {
-      const amount = total(use.parts);
-      nodes.push({
-        id: spendingId(body, use.key),
-        column: 'use',
-        body,
-        name: use.name,
-        description:
-          use.parts.length > 1
-            ? use.parts.map((part) => `${part.name}: ${formatMoney(perResident(part.amount))}`).join('. ') + '.'
-            : use.parts[0].description,
-      });
-      links.push({
-        sourceId: bodyId(body),
-        targetId: spendingId(body, use.key),
-        perResident: perResident(amount),
-        body,
-      });
+    nodes.push({ id: bodyId(body), column: 'body', body, name: BODY_NAMES[body], description: bodyDescriptions[body] });
+
+    const sources = sourcesByBody.get(body) ?? new Map<Source, number>();
+    for (const source of orderedSources) {
+      const amount = sources.get(source) ?? 0;
+      if (amount > 0) {
+        links.push({ sourceId: sourceId(source), targetId: bodyId(body), perResident: perResident(amount), body });
+      }
     }
   }
 
-  const totalPerResident = links
-    .filter((link) => link.targetId.startsWith('body:'))
-    .reduce((sum, link) => sum + link.perResident, 0);
+  const totalPerResident = links.reduce((sum, link) => sum + link.perResident, 0);
 
   return { nodes, links, totalPerResident };
 }
@@ -297,4 +192,13 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
 /** The money per resident flowing into one body of the main diagram. */
 export function bodyPerResident(graph: FlowGraph, body: SpendingBody): number {
   return graph.links.filter((link) => link.targetId === bodyId(body)).reduce((sum, link) => sum + link.perResident, 0);
+}
+
+/** The money per resident from property tax, of both kinds, across all bodies. */
+export function propertyTaxPerResident(graph: FlowGraph): number {
+  const propertyTaxIds = new Set(PROPERTY_TAX_SOURCES.map(sourceId));
+
+  return graph.links
+    .filter((link) => propertyTaxIds.has(link.sourceId))
+    .reduce((sum, link) => sum + link.perResident, 0);
 }

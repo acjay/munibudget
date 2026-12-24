@@ -38,10 +38,11 @@ const SPENDING_CATEGORY_BY_ACCOUNT_PREFIX: [string, SchoolSpendingCategory][] = 
   ['12-', 'capital'],
   ['10-60', 'capital'],
   ['11-XXX-XXX-2XX', 'benefits'],
-  // Special education classes, tuition for students placed elsewhere (mostly special education),
-  // therapy, aides and the child study teams.
+  // Tuition paid to other schools for students placed there, mostly for special education. The state
+  // leaves it out of its cost per pupil, so the site keeps it apart.
+  ['11-000-100', 'tuition'],
+  // Special education classes, therapy, aides and the child study teams.
   ['11-2XX-100', 'specialEducation'],
-  ['11-000-100', 'specialEducation'],
   ['11-000-216', 'specialEducation'],
   ['11-000-217', 'specialEducation'],
   ['11-000-219', 'specialEducation'],

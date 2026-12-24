@@ -32,8 +32,8 @@ import { formatMoney, formatPercent, LEVY_BODY_ORDER, type LevyBody } from '../b
 import { DataTable } from './DataTable.tsx';
 import { useTooltip } from './tooltip.tsx';
 
-/** The narrowest the diagram is drawn, in pixels, so its labels fit; narrower screens scroll. */
-const MIN_WIDTH = 760;
+/** The narrowest the diagram is drawn by default, in pixels, so its labels fit; narrower screens scroll. */
+const DEFAULT_MIN_WIDTH = 760;
 
 /** The shortest the diagram is drawn, in pixels. */
 const MIN_HEIGHT = 560;
@@ -44,9 +44,9 @@ const ROW_HEIGHT = 42;
 /** Room above the top node and below the bottom one, in pixels, for half a label's height and more. */
 const VERTICAL_MARGIN = 12;
 
-/** Room for the labels left of the sources and right of the uses, in pixels. */
-const LEFT_LABEL_ROOM = 190;
-const RIGHT_LABEL_ROOM = 210;
+/** Room for the labels left of the sources and right of the last column, in pixels, by default. */
+const DEFAULT_LEFT_LABEL_ROOM = 190;
+const DEFAULT_RIGHT_LABEL_ROOM = 210;
 
 const NODE_WIDTH = 12;
 
@@ -72,6 +72,16 @@ type FlowDiagramProps = {
 
   /** Whether to light the bands of property tax on housing while nothing is pointed at. */
   shouldHighlightResidential: boolean;
+
+  /** The narrowest the diagram is drawn, in pixels; a diagram with two columns needs less room than three. */
+  minWidth?: number;
+
+  /** Room for the labels left of the first column and right of the last, in pixels. */
+  leftLabelRoom?: number;
+  rightLabelRoom?: number;
+
+  /** Whether each label also shows its node's share of all the money in the diagram, e.g. "69%". */
+  shouldShowShares?: boolean;
 };
 
 /** A link's identity, from the ids of the nodes it joins. */
@@ -84,12 +94,20 @@ function colorOf(body: LevyBody | null): string {
   return body ? `var(--series-${LEVY_BODY_ORDER.indexOf(body) + 1})` : 'var(--flow-source)';
 }
 
-export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDiagramProps): ReactElement {
+export function FlowDiagram({
+  graph,
+  label,
+  shouldHighlightResidential,
+  minWidth = DEFAULT_MIN_WIDTH,
+  leftLabelRoom = DEFAULT_LEFT_LABEL_ROOM,
+  rightLabelRoom = DEFAULT_RIGHT_LABEL_ROOM,
+  shouldShowShares = false,
+}: FlowDiagramProps): ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [containerWidth, setContainerWidth] = useState(MIN_WIDTH);
+  const [containerWidth, setContainerWidth] = useState(minWidth);
   const [highlight, setHighlight] = useState<Highlight>(null);
   const tooltip = useTooltip();
-  const width = Math.max(containerWidth, MIN_WIDTH);
+  const width = Math.max(containerWidth, minWidth);
   const fullestColumn = Math.max(
     ...(['source', 'body', 'use'] as const).map(
       (column) => graph.nodes.filter((node) => node.column === column).length,
@@ -118,8 +136,8 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
       .nodeSort(null)
       .linkSort(null)
       .extent([
-        [LEFT_LABEL_ROOM, VERTICAL_MARGIN],
-        [width - RIGHT_LABEL_ROOM, height - VERTICAL_MARGIN],
+        [leftLabelRoom, VERTICAL_MARGIN],
+        [width - rightLabelRoom, height - VERTICAL_MARGIN],
       ]);
 
     return generator({
@@ -131,7 +149,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
         value: link.perResident,
       })),
     });
-  }, [graph, width, height]);
+  }, [graph, width, height, leftLabelRoom, rightLabelRoom]);
 
   const nodeName = (node: string | number | LaidOutNode): string => (typeof node === 'object' ? node.name : '');
   const drawLink = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
@@ -159,7 +177,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
 
   return (
     <figure className="flow">
-      {containerWidth < MIN_WIDTH && (
+      {containerWidth < minWidth && (
         <p className="flow-scroll-hint" aria-hidden="true">
           Scroll sideways to follow the money →
         </p>
@@ -204,8 +222,11 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
               const amount = node.value ?? 0;
               const isSource = node.column === 'source';
               const labelX = isSource ? x0 - LABEL_GAP : x1 + LABEL_GAP;
+              const share = graph.totalPerResident > 0 ? amount / graph.totalPerResident : 0;
               const handlers = tooltip.handlersFor({
-                value: `${formatMoney(amount)} per resident`,
+                value: shouldShowShares
+                  ? `${formatMoney(amount)} per resident, ${formatPercent(share)} of the total`
+                  : `${formatMoney(amount)} per resident`,
                 name: node.name,
                 details:
                   node.column === 'body'
@@ -225,7 +246,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
                     shouldHighlightResidential && isResidentialSource(node.id) ? 'is-residential' : '',
                   ].join(' ')}
                   tabIndex={0}
-                  aria-label={`${node.name}: ${formatMoney(amount)} per resident`}
+                  aria-label={`${node.name}: ${formatMoney(amount)} per resident${shouldShowShares ? `, ${formatPercent(share)} of the total` : ''}`}
                   onPointerMove={(event) => {
                     setHighlight({ kind: 'node', id: node.id });
                     handlers.onPointerMove(event);
@@ -249,6 +270,11 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
                     <tspan className="flow-label-amount" dx={6}>
                       {formatMoney(amount)}
                     </tspan>
+                    {shouldShowShares && (
+                      <tspan className="flow-label-share" dx={6}>
+                        {formatPercent(share)}
+                      </tspan>
+                    )}
                   </text>
                 </g>
               );

@@ -177,6 +177,7 @@ export type Debt = {
 export type SchoolSpendingCategory =
   | 'instruction'
   | 'specialEducation'
+  | 'tuition'
   | 'studentSupport'
   | 'administration'
   | 'buildings'
@@ -283,6 +284,7 @@ const appropriationCategorySchema = z.enum([
 const schoolSpendingCategorySchema = z.enum([
   'instruction',
   'specialEducation',
+  'tuition',
   'studentSupport',
   'administration',
   'buildings',

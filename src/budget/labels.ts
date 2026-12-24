@@ -65,8 +65,11 @@ export const SCHOOL_SPENDING_LABELS: Record<SchoolSpendingCategory, CategoryLabe
   },
   specialEducation: {
     name: 'Special education',
-    description:
-      'Special education classes and aides, therapy, child study teams, and tuition for students placed elsewhere.',
+    description: 'Special education classes and aides, therapy and the child study teams.',
+  },
+  tuition: {
+    name: 'Tuition for students placed elsewhere',
+    description: 'Tuition paid to other schools for students the district places there, mostly for special education.',
   },
   studentSupport: {
     name: 'Student support',

@@ -79,8 +79,11 @@ export const sourceId = (source: string): string => `source:${source}`;
 export const BUDGET_ID = `body:${TOWN}`;
 const spendingId = (use: string): string => `use:${use}`;
 
-/** The sources that are property tax on housing: homes, and apartment buildings. */
-const RESIDENTIAL_SOURCE_IDS = new Set([sourceId('homes'), sourceId('apartments')]);
+/**
+ * The sources that are property tax on housing: homes and apartment buildings separately, as the town's
+ * detailed diagram shows them, or together, as the main diagram does.
+ */
+const RESIDENTIAL_SOURCE_IDS = new Set([sourceId('homes'), sourceId('apartments'), sourceId('residential')]);
 
 /** Whether a link carries property tax on housing, from homes or apartment buildings. */
 export function isResidentialLink(link: FlowLink): boolean {
