@@ -13,7 +13,7 @@ description: Compare two builds of a web app pixel by pixel, at phone and deskto
      ```js
      module.exports = {
        menu: async (page) => page.getByRole('button', { name: /menu/i }).first().click(),
-     };
+     }
      ```
 3. **Run the diff:**
    ```bash

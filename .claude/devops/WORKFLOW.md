@@ -76,7 +76,7 @@ Run the project's formatter, type checker and tests before every commit.
 ### Formatting
 
 - **Format with Prettier** (`npm run format`, which runs `prettier --write .`), and check it with `npm run format:check` before every commit.
-- **The shared settings** are single quotes and lines up to 120 characters wide (`.prettierrc.json`).
+- **The shared settings** are single quotes, no semicolons at the ends of statements, and lines up to 120 characters wide (`.prettierrc.json`).
 - **Leave generated files and lockfiles out** with `.prettierignore`, e.g. `dist/` and `package-lock.json`.
 - **A project in a language Prettier doesn't cover** uses that language's standard formatter, named in its Project settings.
 

@@ -77,7 +77,8 @@ These apply to every project, new or existing, that's missing them (see Code sty
    - Add the scripts to `package.json`: `"format": "prettier --write ."` and `"format:check": "prettier --check ."`.
    - Run `npm run format` once, in a commit of its own, so later diffs show only real changes.
 2. **The regex helpers**, for a TypeScript project:
-   - Copy `src/regex.ts`, and `tests/regex-examples.test.ts`.
+   - Copy `src/regex.ts`, and `tests/regex-examples.test-template.ts` as `tests/regex-examples.test.ts`.
+     - The template's name keeps it out of test runs: every project gets a copy of these templates in `.claude/skills/`, where Vitest would otherwise find it and fail.
    - The test uses Vitest, and looks for patterns in `src/` and `scripts/`; adjust those folders to the project's.
    - Run the tests. The test checks it finds at least one pattern with examples, so it fails until the project has one.
    - **If the project has no patterns yet,** add the files with the first one. Note in the pull request that the helpers come with it.
