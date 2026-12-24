@@ -5,7 +5,7 @@
  * amount and description; a table view below lists every value.
  */
 
-import type { ReactElement } from 'react';
+import type { KeyboardEvent, ReactElement } from 'react';
 
 import { DataTable } from './DataTable.tsx';
 import { useTooltip } from './tooltip.tsx';
@@ -22,10 +22,35 @@ type BarListProps = {
 
   /** Extra lines for a row's tooltip, e.g. what it comes to per home. */
   extraDetails?: (row: ChartPart) => string[];
+
+  /**
+   * Called when a row is tapped, clicked, or chosen with Enter or Space, with the row's key and its
+   * element. Without it, rows are not selectable.
+   */
+  onSelectRow?: (key: string, element: HTMLElement) => void;
+
+  /** The key of the row shown as selected, if any. */
+  selectedKey?: string | null;
 };
 
-export function BarList({ label, rows, scaleMax, formatAmount, extraDetails }: BarListProps): ReactElement {
+export function BarList({
+  label,
+  rows,
+  scaleMax,
+  formatAmount,
+  extraDetails,
+  onSelectRow,
+  selectedKey = null,
+}: BarListProps): ReactElement {
   const tooltip = useTooltip();
+
+  /** Chooses a row with Enter or Space, as a button does. */
+  function handleRowKeyDown(event: KeyboardEvent<HTMLLIElement>, key: string): void {
+    if (onSelectRow && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      onSelectRow(key, event.currentTarget);
+    }
+  }
 
   return (
     <figure className="bar-list">
@@ -33,14 +58,25 @@ export function BarList({ label, rows, scaleMax, formatAmount, extraDetails }: B
         {rows.map((row) => (
           <li
             key={row.key}
-            className="bar-row"
+            className={[
+              'bar-row',
+              onSelectRow ? 'is-selectable' : '',
+              selectedKey === row.key ? 'is-selected' : '',
+            ].join(' ')}
             tabIndex={0}
+            role={onSelectRow ? 'button' : undefined}
+            aria-pressed={onSelectRow ? selectedKey === row.key : undefined}
+            onClick={onSelectRow ? (event) => onSelectRow(row.key, event.currentTarget) : undefined}
+            onKeyDown={(event) => handleRowKeyDown(event, row.key)}
             aria-label={`${row.name}: ${formatAmount(row.amount)}`}
-            {...tooltip.handlersFor({
-              value: formatAmount(row.amount),
-              name: row.name,
-              details: [row.description, ...(extraDetails?.(row) ?? [])],
-            })}
+            {...tooltip.handlersFor(
+              {
+                value: formatAmount(row.amount),
+                name: row.name,
+                details: [row.description, ...(extraDetails?.(row) ?? [])],
+              },
+              { isSelectable: onSelectRow !== undefined },
+            )}
           >
             <span className="bar-name">{row.name}</span>
             <span className="bar-track">

@@ -14,14 +14,24 @@
  * 6. What a new cost would come to on the average home's bill.
  * 7. Where the figures came from, and what is missing.
  *
- * The chosen town is kept in the address (`?town=metuchen`), so a link opens the same town.
+ * The chosen town is the focal town. Under its name, the reader chooses up to five other towns to
+ * compare it with. Every underlined number on the page can be tapped: it opens a drawer at the bottom
+ * of the screen with what the number means, and the compared towns' values (see `MetricDrawer`).
+ *
+ * The focal town and the compared towns are kept in the address (`?town=metuchen&compare=edison,woodbridge`),
+ * so a link opens the same view.
  */
 
-import { useEffect, useId, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement } from 'react';
+import { z } from 'zod';
 
 import { formatMoneyCompact } from './budget/labels.ts';
 import { parseTowns, type TownFacts } from './data/townFacts.ts';
 import townsJson from './data/towns.json';
+import { MAX_COMPARED_TOWNS, MetricContext, type MetricState } from './metrics/metricContext.ts';
+import { MetricDrawer } from './metrics/MetricDrawer.tsx';
+import type { MetricId } from './metrics/metrics.ts';
+import { ComparePicker } from './sections/ComparePicker.tsx';
 import { CostCalculator } from './sections/CostCalculator.tsx';
 import { Measures } from './sections/Measures.tsx';
 import { PerResident } from './sections/PerResident.tsx';
@@ -38,6 +48,32 @@ const DEFAULT_TOWN_KEY = 'metuchen';
 /** The query parameter that names the chosen town. */
 const TOWN_PARAMETER = 'town';
 
+/** The query parameter that names the compared towns, separated by commas. */
+const COMPARE_PARAMETER = 'compare';
+
+/** The compare parameter, read as a list of town keys. */
+const compareParameterSchema = z
+  .string()
+  .transform((value) => value.split(',').filter((key) => key.length > 0))
+  .pipe(z.array(z.string()));
+
+/**
+ * The towns the address names for comparison: known towns only, without the focal town, at most
+ * `MAX_COMPARED_TOWNS`. With no compare parameter, every other town, up to that limit.
+ */
+function comparedFromAddress(focal: TownFacts): string[] {
+  const parameter = new URLSearchParams(window.location.search).get(COMPARE_PARAMETER);
+  const others = TOWNS.filter((town) => town.key !== focal.key).map((town) => town.key);
+  if (parameter === null) {
+    return others.slice(0, MAX_COMPARED_TOWNS);
+  }
+
+  const parsed = compareParameterSchema.safeParse(parameter);
+  const named = parsed.success ? parsed.data : [];
+
+  return [...new Set(named)].filter((key) => others.includes(key)).slice(0, MAX_COMPARED_TOWNS);
+}
+
 /** The town the address names, or the default town if it names none or one that is not collected. */
 function townFromAddress(): TownFacts {
   const key = new URLSearchParams(window.location.search).get(TOWN_PARAMETER) ?? DEFAULT_TOWN_KEY;
@@ -48,76 +84,123 @@ function townFromAddress(): TownFacts {
 function App(): ReactElement {
   const pickerId = useId();
   const [facts, setFacts] = useState(townFromAddress);
+  const [comparedKeys, setComparedKeys] = useState(() => comparedFromAddress(townFromAddress()));
+  const [selectedMetric, setSelectedMetric] = useState<MetricId | null>(null);
 
-  // Keep the address in step with the chosen town, so the page can be linked to and reloaded.
+  // The number that opened the drawer, so that closing it can return keyboard focus there.
+  const metricTriggerRef = useRef<HTMLElement | SVGElement | null>(null);
+
+  // Keep the address in step with the chosen towns, so the page can be linked to and reloaded.
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.set(TOWN_PARAMETER, facts.key);
+    url.searchParams.set(COMPARE_PARAMETER, comparedKeys.join(','));
     window.history.replaceState(null, '', url);
     document.title = `${facts.place}: munibudget`;
-  }, [facts]);
+  }, [facts, comparedKeys]);
 
   function handleTownChange(key: string): void {
     const town = TOWNS.find((candidate) => candidate.key === key);
-    if (town) {
-      setFacts(town);
+    if (!town) {
+      return;
     }
+
+    // A compared town that becomes the focal one swaps places with the old focal town.
+    setComparedKeys((current) => current.map((comparedKey) => (comparedKey === town.key ? facts.key : comparedKey)));
+    setFacts(town);
   }
 
+  function toggleCompared(key: string): void {
+    setComparedKeys((current) => {
+      if (current.includes(key)) {
+        return current.filter((comparedKey) => comparedKey !== key);
+      }
+
+      return current.length < MAX_COMPARED_TOWNS ? [...current, key] : current;
+    });
+  }
+
+  const openMetric = useCallback((id: MetricId, trigger: HTMLElement | SVGElement | null): void => {
+    metricTriggerRef.current = trigger;
+    setSelectedMetric(id);
+  }, []);
+
+  const closeMetric = useCallback((): void => {
+    setSelectedMetric(null);
+    metricTriggerRef.current?.focus();
+  }, []);
+
+  const metricState = useMemo<MetricState>(
+    () => ({
+      focal: facts,
+      compared: comparedKeys
+        .map((key) => TOWNS.find((town) => town.key === key))
+        .filter((town): town is TownFacts => town !== undefined),
+      selected: selectedMetric,
+      openMetric,
+      closeMetric,
+    }),
+    [facts, comparedKeys, selectedMetric, openMetric, closeMetric],
+  );
+
   return (
-    <main className="viz-root">
-      <p className="draft-banner" role="note">
-        <strong>Draft.</strong> These are real figures from a first collection of records. Each section names its years
-        and sources, and parts not collected yet are marked.
-      </p>
-
-      <header>
-        <div className="header-row">
-          <p className="eyebrow">munibudget</p>
-          <div className="town-picker">
-            <label htmlFor={pickerId}>Town</label>
-            <select id={pickerId} value={facts.key} onChange={(event) => handleTownChange(event.target.value)}>
-              {TOWNS.map((town) => (
-                <option key={town.key} value={town.key}>
-                  {town.place}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-        <h1>{facts.place}</h1>
-        <p className="lede opening">
-          {facts.place} is a {facts.kind} in {facts.county} County, with{' '}
-          {facts.population.value.toLocaleString('en-US')} residents. Its school district’s budget for{' '}
-          {facts.schools.schoolYear} is {formatMoneyCompact(facts.schools.total)}
-          {facts.budget
-            ? `, the town’s budget for ${facts.budget.year} is ${formatMoneyCompact(facts.budget.total)}`
-            : ', the town’s budget is not collected yet'}
-          , and its share of {facts.county} County’s taxes in {facts.levy.year} is{' '}
-          {formatMoneyCompact(facts.levy.county)}. Here is what all of that looks like from the perspective of a single
-          resident.
+    <MetricContext.Provider value={metricState}>
+      <main className="viz-root">
+        <p className="draft-banner" role="note">
+          <strong>Draft.</strong> These are real figures from a first collection of records. Each section names its
+          years and sources, and parts not collected yet are marked.
         </p>
-      </header>
 
-      {/* Each town's sections start fresh, so a switch shows nothing left over from the last town. */}
-      <div key={facts.key}>
-        <PerResident facts={facts} />
-        <ResidentialTaxes facts={facts} />
-        <PropertyTax facts={facts} />
-        <Measures facts={facts} />
-
-        <section>
-          <h2>What would it cost me?</h2>
-          <p className="lede">
-            Enter what something would cost the town each year, such as staffing the park restrooms, to see what it
-            comes to on the average home’s bill.
+        <header>
+          <div className="header-row">
+            <p className="eyebrow">munibudget</p>
+            <div className="town-picker">
+              <label htmlFor={pickerId}>Town</label>
+              <select id={pickerId} value={facts.key} onChange={(event) => handleTownChange(event.target.value)}>
+                {TOWNS.map((town) => (
+                  <option key={town.key} value={town.key}>
+                    {town.place}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+          <h1>{facts.place}</h1>
+          <ComparePicker towns={TOWNS} focal={facts} comparedKeys={comparedKeys} onToggle={toggleCompared} />
+          <p className="lede opening">
+            {facts.place} is a {facts.kind} in {facts.county} County, with{' '}
+            {facts.population.value.toLocaleString('en-US')} residents. Its school district’s budget for{' '}
+            {facts.schools.schoolYear} is {formatMoneyCompact(facts.schools.total)}
+            {facts.budget
+              ? `, the town’s budget for ${facts.budget.year} is ${formatMoneyCompact(facts.budget.total)}`
+              : ', the town’s budget is not collected yet'}
+            , and its share of {facts.county} County’s taxes in {facts.levy.year} is{' '}
+            {formatMoneyCompact(facts.levy.county)}. Here is what all of that looks like from the perspective of a
+            single resident.
           </p>
-          <CostCalculator averageHomeShare={facts.typicalHome.shareOfLevy} year={facts.typicalHome.year} />
-        </section>
+        </header>
 
-        <Sources facts={facts} />
-      </div>
-    </main>
+        {/* Each town's sections start fresh, so a switch shows nothing left over from the last town. */}
+        <div key={facts.key}>
+          <PerResident facts={facts} />
+          <ResidentialTaxes facts={facts} />
+          <PropertyTax facts={facts} />
+          <Measures facts={facts} />
+
+          <section>
+            <h2>What would it cost me?</h2>
+            <p className="lede">
+              Enter what something would cost the town each year, such as staffing the park restrooms, to see what it
+              comes to on the average home’s bill.
+            </p>
+            <CostCalculator averageHomeShare={facts.typicalHome.shareOfLevy} year={facts.typicalHome.year} />
+          </section>
+
+          <Sources facts={facts} />
+        </div>
+      </main>
+      <MetricDrawer />
+    </MetricContext.Provider>
   );
 }
 

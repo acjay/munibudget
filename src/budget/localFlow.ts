@@ -35,8 +35,22 @@ export type SpendingBody = Exclude<LevyBody, 'library'>;
 export const SPENDING_BODIES: SpendingBody[] = ['schools', 'town', 'county'];
 
 /** The sources the main diagram shows: property tax in two groups, then the other revenues. */
-type Source =
+export type FlowSource =
   'residential' | 'nonResidential' | 'stateAid' | 'surplus' | 'localRevenues' | 'grants' | 'pilots' | 'otherRevenue';
+
+/** Every source the main diagram can show, in no particular order. */
+export const FLOW_SOURCES: FlowSource[] = [
+  'residential',
+  'nonResidential',
+  'stateAid',
+  'surplus',
+  'localRevenues',
+  'grants',
+  'pilots',
+  'otherRevenue',
+];
+
+type Source = FlowSource;
 
 /** The property tax sources, which come first, in this order. */
 const PROPERTY_TAX_SOURCES: Source[] = ['residential', 'nonResidential'];
@@ -49,7 +63,7 @@ const SOURCE_OF_PAYER: Record<TaxPayer, Source> = {
   otherProperty: 'nonResidential',
 };
 
-const SOURCE_LABELS: Record<Source, CategoryLabel> = {
+export const SOURCE_LABELS: Record<Source, CategoryLabel> = {
   residential: {
     name: 'Tax on homes and apartments',
     description:
@@ -78,7 +92,7 @@ const SOURCE_LABELS: Record<Source, CategoryLabel> = {
   },
 };
 
-const BODY_NAMES: Record<SpendingBody, string> = { schools: 'Schools', town: 'Town', county: 'County' };
+export const BODY_NAMES: Record<SpendingBody, string> = { schools: 'Schools', town: 'Town', county: 'County' };
 
 /** The id of a body's node. */
 export const bodyId = (body: SpendingBody): string => `body:${body}`;
@@ -200,5 +214,12 @@ export function propertyTaxPerResident(graph: FlowGraph): number {
 
   return graph.links
     .filter((link) => propertyTaxIds.has(link.sourceId))
+    .reduce((sum, link) => sum + link.perResident, 0);
+}
+
+/** The money from one source per resident, across all three bodies. */
+export function sourcePerResident(graph: FlowGraph, source: FlowSource): number {
+  return graph.links
+    .filter((link) => link.sourceId === sourceId(source))
     .reduce((sum, link) => sum + link.perResident, 0);
 }

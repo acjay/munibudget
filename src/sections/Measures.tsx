@@ -7,6 +7,7 @@ import type { CSSProperties, ReactElement } from 'react';
 
 import { formatMoney, formatMoneyCompact, formatPercentPrecise, formatRate } from '../budget/labels.ts';
 import type { TownFacts } from '../data/townFacts.ts';
+import { MetricValue } from '../metrics/MetricValue.tsx';
 import { NotCollected, SourceLine } from './notes.tsx';
 
 /**
@@ -31,7 +32,9 @@ export function Measures({ facts }: MeasuresProps): ReactElement {
 
       <h3>Tax base per resident</h3>
       <p className="hero-label">Market value of taxable property, per resident, {latest.year}</p>
-      <p className="hero">{formatMoney(latest.value)}</p>
+      <p className="hero">
+        <MetricValue id="taxBasePerResident" />
+      </p>
       <p className="lede">
         The state’s estimate of the market value of all of {facts.place}’s taxable property, divided by its residents. A
         town with more value per resident raises the same money at a lower rate, or more money at the same rate. This is
@@ -48,8 +51,8 @@ export function Measures({ facts }: MeasuresProps): ReactElement {
       {debt ? (
         <>
           <p className="lede">
-            {facts.place}’s net debt is {formatMoneyCompact(debt.netDebt)}, or {formatRate(debt.shareOfEqualizedValue)}{' '}
-            of its equalized value. State law limits a town’s net debt to {formatPercentPrecise(MUNICIPAL_DEBT_LIMIT)}.
+            {facts.place}’s net debt is {formatMoneyCompact(debt.netDebt)}, or <MetricValue id="debtShareOfValue" /> of
+            its equalized value. State law limits a town’s net debt to {formatPercentPrecise(MUNICIPAL_DEBT_LIMIT)}.
           </p>
           <div
             className="meter"
