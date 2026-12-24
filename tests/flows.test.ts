@@ -2,8 +2,8 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { totalOf } from '../src/budget/derive.ts';
-import { buildFlowGraph } from '../src/budget/flows.ts';
+import { residentialValueShare, totalOf } from '../src/budget/derive.ts';
+import { buildFlowGraph, residentialShareOf } from '../src/budget/flows.ts';
 import { MOCK_METUCHEN } from '../src/data/mock/metuchen.ts';
 
 const graph = buildFlowGraph(MOCK_METUCHEN);
@@ -53,5 +53,26 @@ describe('buildFlowGraph', () => {
 
   it('refuses a town with no residents', () => {
     expect(() => buildFlowGraph({ ...MOCK_METUCHEN, population: 0 })).toThrow(/no population/);
+  });
+
+  it('gives each body funded only by property tax the residential share of taxable value', () => {
+    expect(residentialShareOf(graph, 'body:county')).toBeCloseTo(residentialValueShare(MOCK_METUCHEN));
+  });
+
+  it('gives the town the residential share of its levy, over its whole budget', () => {
+    const municipalLevy = MOCK_METUCHEN.levies.find((levy) => levy.category === 'municipal')?.amount ?? 0;
+
+    expect(residentialShareOf(graph, 'body:municipal')).toBeCloseTo(
+      (municipalLevy * residentialValueShare(MOCK_METUCHEN)) / totalOf(MOCK_METUCHEN.municipalRevenues),
+    );
+  });
+
+  it('counts tax on homes and apartments, and nothing else, as residential', () => {
+    const shareOfValue = residentialValueShare(MOCK_METUCHEN);
+    const residentialPerResident = graph.homesTaxPerResident + graph.apartmentsTaxPerResident;
+
+    expect(residentialPerResident).toBeCloseTo(
+      (totalOf(MOCK_METUCHEN.levies) * shareOfValue) / MOCK_METUCHEN.population,
+    );
   });
 });

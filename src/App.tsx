@@ -13,7 +13,13 @@
 import { useId, useState, type ReactElement } from 'react';
 
 import { buildFlowGraph } from './budget/flows.ts';
-import { averageBillByLevy, costToAverageHome, municipalBudget, totalOf } from './budget/derive.ts';
+import {
+  averageBillByLevy,
+  costToAverageHome,
+  municipalBudget,
+  residentialValueShare,
+  totalOf,
+} from './budget/derive.ts';
 import {
   formatMoney,
   formatMoneyCompact,
@@ -49,14 +55,18 @@ function App(): ReactElement {
   const town = MOCK_METUCHEN;
   const grantsToggleId = useId();
   const [shouldIncludeGrants, setShouldIncludeGrants] = useState(true);
+  const residentialToggleId = useId();
+  const [shouldHighlightResidential, setShouldHighlightResidential] = useState(true);
 
   const flows = buildFlowGraph(town);
+  const residentialPerResident = flows.homesTaxPerResident + flows.apartmentsTaxPerResident;
   const bill = averageBillByLevy(town);
   const billTotal = totalOf(bill);
   const schoolShare = amountOf(bill, 'school') / billTotal;
   const homesShare = amountOf(town.assessedValueByClass, 'homes') / totalOf(town.assessedValueByClass);
   const budget = municipalBudget(town, shouldIncludeGrants);
   const budgetTotal = totalOf(budget.municipalSpending);
+  const townResidentialShare = (amountOf(town.levies, 'municipal') * residentialValueShare(town)) / budgetTotal;
 
   // One scale for both budget columns, from the full budget, so bars compare across columns and
   // keep their lengths when grants are set aside.
@@ -91,11 +101,47 @@ function App(): ReactElement {
         <p className="hero">{formatMoney(flows.totalPerResident)}</p>
         <p className="lede">
           Everything {town.townName}’s schools, town, county share, library and open space take in and spend, divided by
-          its {town.population.toLocaleString('en-US')} residents. Property tax on homes pays{' '}
-          {formatMoney(flows.homesTaxPerResident)} of it per resident. The rest comes from apartments, businesses, the
-          state and other sources. Point at a band or a box to follow it.
+          its {town.population.toLocaleString('en-US')} residents. Point at a band or a box to follow it.
         </p>
-        <FlowDiagram graph={flows} label={`${town.townName}’s local government money`} />
+
+        <div className="share-callout">
+          <div className="share-callout-main">
+            <p className="share-label">Paid by residential property tax</p>
+            <p className="share-value">{formatPercent(residentialPerResident / flows.totalPerResident)}</p>
+          </div>
+          <div>
+            <p className="share-label">Homes</p>
+            <p className="share-value">{formatPercent(flows.homesTaxPerResident / flows.totalPerResident)}</p>
+          </div>
+          <div>
+            <p className="share-label">Apartments</p>
+            <p className="share-value">{formatPercent(flows.apartmentsTaxPerResident / flows.totalPerResident)}</p>
+          </div>
+          <div>
+            <p className="share-label">Everything else</p>
+            <p className="share-value">{formatPercent(1 - residentialPerResident / flows.totalPerResident)}</p>
+          </div>
+        </div>
+        <p className="note share-note">
+          Residential property tax is the tax on homes and apartment buildings: {formatMoney(residentialPerResident)}{' '}
+          per resident. Apartment owners pay it, and some of it reaches tenants through rent. Everything else is tax on
+          businesses and other property, state and federal aid, grants, fees and the rest.
+        </p>
+
+        <div className="toggle">
+          <input
+            id={residentialToggleId}
+            type="checkbox"
+            checked={shouldHighlightResidential}
+            onChange={(event) => setShouldHighlightResidential(event.target.checked)}
+          />
+          <label htmlFor={residentialToggleId}>Highlight residential property tax</label>
+        </div>
+        <FlowDiagram
+          graph={flows}
+          label={`${town.townName}’s local government money`}
+          shouldHighlightResidential={shouldHighlightResidential}
+        />
       </section>
 
       <section>
@@ -130,7 +176,8 @@ function App(): ReactElement {
       <section>
         <h2>The town’s budget</h2>
         <p className="lede">
-          The town’s own budget is {formatMoneyCompact(budgetTotal)}. By state law, its revenues and spending balance.
+          The town’s own budget is {formatMoneyCompact(budgetTotal)}, and residential property tax pays{' '}
+          <strong>{formatPercent(townResidentialShare)}</strong> of it. By state law, its revenues and spending balance.
           Grants pay for specific programs; set them aside to see what the town pays for with its own money.
         </p>
 
