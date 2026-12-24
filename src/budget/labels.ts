@@ -71,6 +71,18 @@ const WHOLE_MONEY = new Intl.NumberFormat('en-US', { style: 'currency', currency
 
 const PERCENT = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 0 });
 
+const RATE_PERCENT = new Intl.NumberFormat('en-US', {
+  style: 'percent',
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+const PRECISE_PERCENT = new Intl.NumberFormat('en-US', {
+  style: 'percent',
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+});
+
 /** An amount in compact form, e.g. $25M or $1.2M. */
 export function formatMoneyCompact(amount: number): string {
   return COMPACT_MONEY.format(amount);
@@ -84,4 +96,14 @@ export function formatMoney(amount: number): string {
 /** A fraction as a whole percentage, e.g. 0.574 as 57%. */
 export function formatPercent(fraction: number): string {
   return PERCENT.format(fraction);
+}
+
+/** A fraction as a percentage to one decimal place, e.g. 0.7963 as 79.6%. */
+export function formatPercentPrecise(fraction: number): string {
+  return PRECISE_PERCENT.format(fraction);
+}
+
+/** A small rate as a percentage to two decimal places, e.g. 0.02462 as 2.46%. */
+export function formatRate(fraction: number): string {
+  return RATE_PERCENT.format(fraction);
 }
