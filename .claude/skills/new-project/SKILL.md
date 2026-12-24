@@ -98,11 +98,12 @@ Fill in `CLAUDE.md`'s **Project settings**:
 Then add the automatic sync, which opens a pull request when the shared files change:
 
 1. **Copy `templates/sync-devops.yml`** to `.github/workflows/sync-devops.yml`.
-2. **Set the schedule.** Hourly is free in a public repository. In a private one, each run is billed as at least a minute, about 720 a month, so run it every six hours instead, or ask the user.
+2. **Check for required checks.** GitHub doesn't start a project's Actions checks by itself for a pull request opened this way. If merging requires a check or status that comes from Actions, add a step that sets the status on the `devops-sync` branch, marked as the project's own, or tell the user they'll need to approve its runs.
 3. **Leave `MODE: pull-request`** unless the user asks for direct commits to this project. Advise against those if the project handles user data.
 4. **Ask the user to allow its pull requests:** on GitHub, **Settings** → **Actions** → **General** → **Workflow permissions**, turn on **Allow GitHub Actions to create and approve pull requests**, and save.
+5. **Ask the user to have devops start it:** add the project to the `SYNC_TOKEN` token and the `SYNC_PROJECTS` variable, as devops's README describes. Without this, the sync only runs by hand, from the project's **Actions** tab.
 
-It starts once it's on the default branch. GitHub doesn't start other Actions workflows by itself for a pull request opened this way, so the project's own Actions checks may need starting by hand.
+It can run once it's on the default branch.
 
 ### 5. Hosting
 
@@ -170,7 +171,7 @@ Give the user these steps with the values filled in. They're also in the project
 The project is set up when:
 
 - [ ] `CLAUDE.md` imports the shared workflow, and its Project settings are filled in.
-- [ ] `.github/workflows/sync-devops.yml` is in place, and the user knows to allow Actions to create pull requests.
+- [ ] `.github/workflows/sync-devops.yml` is in place, and the user knows to allow Actions to create pull requests, and to add the project to devops's `SYNC_TOKEN` and `SYNC_PROJECTS`.
 - [ ] `wrangler.jsonc`, `docs/hosting.md` and `.node-version` are in place, and the dry run passes.
 - [ ] With server code: it runs under `npm run dev`, its types are generated, `.dev.vars.example` lists the secrets, and the user knows to set them in Cloudflare.
 - [ ] Prettier is set up with the shared settings, and the code is formatted. In TypeScript, the regex helpers are in place, or will come with the first pattern.
