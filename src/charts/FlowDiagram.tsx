@@ -79,6 +79,9 @@ type FlowDiagramProps = {
   /** Room for the labels left of the first column and right of the last, in pixels. */
   leftLabelRoom?: number;
   rightLabelRoom?: number;
+
+  /** Whether each label also shows its node's share of all the money in the diagram, e.g. "69%". */
+  shouldShowShares?: boolean;
 };
 
 /** A link's identity, from the ids of the nodes it joins. */
@@ -98,6 +101,7 @@ export function FlowDiagram({
   minWidth = DEFAULT_MIN_WIDTH,
   leftLabelRoom = DEFAULT_LEFT_LABEL_ROOM,
   rightLabelRoom = DEFAULT_RIGHT_LABEL_ROOM,
+  shouldShowShares = false,
 }: FlowDiagramProps): ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(minWidth);
@@ -218,8 +222,11 @@ export function FlowDiagram({
               const amount = node.value ?? 0;
               const isSource = node.column === 'source';
               const labelX = isSource ? x0 - LABEL_GAP : x1 + LABEL_GAP;
+              const share = graph.totalPerResident > 0 ? amount / graph.totalPerResident : 0;
               const handlers = tooltip.handlersFor({
-                value: `${formatMoney(amount)} per resident`,
+                value: shouldShowShares
+                  ? `${formatMoney(amount)} per resident, ${formatPercent(share)} of the total`
+                  : `${formatMoney(amount)} per resident`,
                 name: node.name,
                 details:
                   node.column === 'body'
@@ -239,7 +246,7 @@ export function FlowDiagram({
                     shouldHighlightResidential && isResidentialSource(node.id) ? 'is-residential' : '',
                   ].join(' ')}
                   tabIndex={0}
-                  aria-label={`${node.name}: ${formatMoney(amount)} per resident`}
+                  aria-label={`${node.name}: ${formatMoney(amount)} per resident${shouldShowShares ? `, ${formatPercent(share)} of the total` : ''}`}
                   onPointerMove={(event) => {
                     setHighlight({ kind: 'node', id: node.id });
                     handlers.onPointerMove(event);
@@ -263,6 +270,11 @@ export function FlowDiagram({
                     <tspan className="flow-label-amount" dx={6}>
                       {formatMoney(amount)}
                     </tspan>
+                    {shouldShowShares && (
+                      <tspan className="flow-label-share" dx={6}>
+                        {formatPercent(share)}
+                      </tspan>
+                    )}
                   </text>
                 </g>
               );

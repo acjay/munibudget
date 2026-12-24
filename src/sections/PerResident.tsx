@@ -33,11 +33,11 @@ import { SourceLine } from './notes.tsx';
 /**
  * The main diagram's size, in pixels. It has two columns, so it needs less width than three: room for
  * the longest source label on the left ("Tax on homes and apartments" and its amount), a short body
- * label on the right ("Schools $4,043"), and the bands between.
+ * label on the right ("Schools $4,043 62%"), each with its share of the total, and the bands between.
  */
-const DIAGRAM_MIN_WIDTH = 460;
-const DIAGRAM_LEFT_LABEL_ROOM = 240;
-const DIAGRAM_RIGHT_LABEL_ROOM = 120;
+const DIAGRAM_MIN_WIDTH = 520;
+const DIAGRAM_LEFT_LABEL_ROOM = 270;
+const DIAGRAM_RIGHT_LABEL_ROOM = 150;
 
 type PerResidentProps = {
   facts: TownFacts;
@@ -166,6 +166,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
         minWidth={DIAGRAM_MIN_WIDTH}
         leftLabelRoom={DIAGRAM_LEFT_LABEL_ROOM}
         rightLabelRoom={DIAGRAM_RIGHT_LABEL_ROOM}
+        shouldShowShares
       />
 
       <div className="body-cards">

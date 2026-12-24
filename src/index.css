@@ -370,6 +370,12 @@ section {
   font-variant-numeric: tabular-nums;
 }
 
+.flow-label-share {
+  fill: var(--text-secondary);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Body labels sit over the bands, so a halo in the surface color keeps them readable. */
 .flow-node.is-body text {
   font-weight: 600;
