@@ -1,0 +1,6 @@
+package-lock.json
+dist/
+# Copies from acjay/devops, formatted there: a sync would overwrite any change made here. If the
+# project has skills of its own, list the shared ones (.claude/devops/skills.txt) instead of the folder.
+.claude/devops/
+.claude/skills/
