@@ -13,11 +13,11 @@ This project's `.claude/devops/WORKFLOW.md`, and its shared skills, are copies f
 
 ## The automatic sync
 
-A project with `.github/workflows/sync-devops.yml` syncs itself: hourly, it opens or updates a pull request with any changes. To sync it sooner, run that workflow instead of following the steps below: **Actions** → **Sync devops** → **Run workflow**. Its header comment explains how it works, and why it never runs code from devops.
+A project with `.github/workflows/sync-devops.yml` syncs itself: when the shared files change, devops starts that workflow, which opens or updates a pull request. To sync at another time, run it by hand instead of following the steps below: **Actions** → **Sync devops** → **Run workflow**. Its header comment explains how it works, and why it never runs code from devops.
 
 - **Never merge its pull request, or switch it to `MODE: commit`, unless the user asks you to.** Their review is what keeps a change to devops from reaching the project unseen.
 - **If a project doesn't have it,** offer to add it (step 4 of `new-project`).
-- **The sync can't update the workflow file itself.** If it differs from the template, `.claude/skills/new-project/templates/sync-devops.yml`, by more than its schedule and `MODE`, offer to update it in a pull request of its own.
+- **The sync can't update the workflow file itself.** If it differs from the template, `.claude/skills/new-project/templates/sync-devops.yml`, by more than its `MODE` and any steps marked as the project's own, offer to update it in a pull request of its own.
 
 ## Steps, by hand
 
@@ -43,4 +43,4 @@ When you learn something in a project that would help in every project (a check 
 
 1. Branch there and edit `WORKFLOW.md` or a skill. Keep it generic: projects' particulars belong in their own `CLAUDE.md`.
 2. Open a pull request there.
-3. Once it merges, each project with the automatic sync gets a pull request within the hour. Sync the others by hand.
+3. Once it merges, each project with the automatic sync gets a pull request within minutes. Sync the others by hand.
