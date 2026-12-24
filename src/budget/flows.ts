@@ -64,6 +64,9 @@ export type FlowGraph = {
 
   /** The property tax paid on homes, per resident. */
   homesTaxPerResident: number;
+
+  /** The property tax paid on apartment buildings, per resident. */
+  apartmentsTaxPerResident: number;
 };
 
 /** Who pays property tax, as the diagram groups the classes of property. */
@@ -185,6 +188,33 @@ const sourceId = (source: TaxPayer | OtherSource): string => `source:${source}`;
 const bodyId = (body: LevyComponent): string => `body:${body}`;
 const spendingId = (body: LevyComponent, use: string): string => `use:${body}:${use}`;
 
+/** The sources that are property tax on housing: homes, and apartment buildings. */
+const RESIDENTIAL_SOURCE_IDS = new Set([sourceId('homes'), sourceId('apartments')]);
+
+/** Whether a link carries property tax on housing, from homes or apartment buildings. */
+export function isResidentialLink(link: FlowLink): boolean {
+  return RESIDENTIAL_SOURCE_IDS.has(link.sourceId);
+}
+
+/** Whether a node is a source of property tax on housing. */
+export function isResidentialSource(nodeId: string): boolean {
+  return RESIDENTIAL_SOURCE_IDS.has(nodeId);
+}
+
+/**
+ * The fraction of the money flowing into a node that is property tax on housing. For a body, this
+ * is the share of its budget that residential property tax pays. Zero for a node nothing flows into.
+ */
+export function residentialShareOf(graph: FlowGraph, nodeId: string): number {
+  const incoming = graph.links.filter((link) => link.targetId === nodeId);
+  const total = incoming.reduce((sum, link) => sum + link.perResident, 0);
+  if (total <= 0) {
+    return 0;
+  }
+
+  return incoming.filter(isResidentialLink).reduce((sum, link) => sum + link.perResident, 0) / total;
+}
+
 /**
  * Builds the diagram for one town and year: its nodes in display order, top to bottom within each
  * column, and its links in dollars per resident. Throws if the town has no residents or no taxable
@@ -267,18 +297,19 @@ export function buildFlowGraph(town: TownYear): FlowGraph {
 
   const nodes = orderedNodes(town);
   const linkedIds = new Set([...links.values()].flatMap((link) => [link.sourceId, link.targetId]));
-  const homesTaxPerResident = [...links.values()]
-    .filter((link) => link.sourceId === sourceId('homes'))
-    .reduce((total, link) => total + link.perResident, 0);
-  const totalPerResident = [...links.values()]
+  const allLinks = [...links.values()];
+  const flowFrom = (fromId: string): number =>
+    allLinks.filter((link) => link.sourceId === fromId).reduce((total, link) => total + link.perResident, 0);
+  const totalPerResident = allLinks
     .filter((link) => link.sourceId.startsWith('source:'))
     .reduce((total, link) => total + link.perResident, 0);
 
   return {
     nodes: nodes.filter((node) => linkedIds.has(node.id)),
-    links: [...links.values()],
+    links: allLinks,
     totalPerResident,
-    homesTaxPerResident,
+    homesTaxPerResident: flowFrom(sourceId('homes')),
+    apartmentsTaxPerResident: flowFrom(sourceId('apartments')),
   };
 }
 

@@ -12,7 +12,7 @@
  * state's equalization ratios; the mock data does not.
  */
 
-import type { BudgetLine, LevyComponent, SpendingFunction, TownYear } from '../data/types.ts';
+import type { BudgetLine, LevyComponent, PropertyClass, SpendingFunction, TownYear } from '../data/types.ts';
 
 /** Grant revenues, and the spending they pay for: in a New Jersey budget, the two always match. */
 const GRANT_REVENUE = 'grants';
@@ -41,6 +41,21 @@ export function averageBillByLevy(town: TownYear): BudgetLine<LevyComponent>[] {
   const share = averageHomeShare(town);
 
   return town.levies.map((levy) => ({ category: levy.category, amount: levy.amount * share }));
+}
+
+/** The classes of property that are housing: homes and apartment buildings. */
+const RESIDENTIAL_CLASSES = new Set<PropertyClass>(['homes', 'apartments']);
+
+/**
+ * The fraction of the town's taxable value that is housing (homes and apartment buildings), which is
+ * also the fraction of every levy that residential property pays.
+ */
+export function residentialValueShare(town: TownYear): number {
+  const residentialValue = totalOf(
+    town.assessedValueByClass.filter((propertyClass) => RESIDENTIAL_CLASSES.has(propertyClass.category)),
+  );
+
+  return residentialValue / totalOf(town.assessedValueByClass);
 }
 
 /**

@@ -397,6 +397,19 @@ section {
   stroke-opacity: 0.1;
 }
 
+.flow-link.is-muted {
+  stroke-opacity: 0.16;
+}
+
+/* Under the residential highlight, the housing sources' labels are bold and their boxes inked. */
+.flow-node.is-residential text {
+  font-weight: 600;
+}
+
+.flow-node.is-residential rect {
+  fill: var(--text-primary);
+}
+
 .flow-node {
   cursor: default;
   outline: none;
@@ -433,4 +446,38 @@ section {
   .flow-link {
     transition: none;
   }
+}
+
+/* The residential share: one large figure, with its parts beside it. */
+.share-callout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 2rem;
+  margin: 0 0 1rem;
+  padding: 0.9rem 1rem;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
+}
+
+.share-callout-main .share-value {
+  font-size: 2.25rem;
+}
+
+.share-label {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.share-value {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.share-note {
+  margin: -0.4rem 0 1rem;
+  max-width: 44rem;
 }

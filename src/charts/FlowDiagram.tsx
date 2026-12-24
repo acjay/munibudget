@@ -8,7 +8,9 @@
  * Color shows which body the money belongs to, in the same order as the tax bill chart: schools,
  * town, county, library, open space. Sources are gray, as they feed several bodies. Bands are a light
  * wash of their body's color; pointing at a node or band darkens the bands it touches and fades the
- * rest. Every node has a label with its amount per resident, and a tooltip on hover and keyboard focus
+ * rest. With `shouldHighlightResidential`, the bands of property tax on homes and apartments are lit
+ * while nothing is pointed at, and the rest muted, so the reader sees what residents pay through
+ * property tax. Every node has a label with its amount per resident, and a tooltip on hover and keyboard focus
  * with its description. A table view below lists every flow.
  *
  * The diagram needs about 760 pixels of width for its labels. On a narrower screen it scrolls sideways
@@ -18,8 +20,15 @@
 import { sankey, sankeyLinkHorizontal, type SankeyLink, type SankeyNode } from 'd3-sankey';
 import { useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 
-import type { FlowGraph, FlowLink, FlowNode } from '../budget/flows.ts';
-import { formatMoney } from '../budget/labels.ts';
+import {
+  isResidentialLink,
+  isResidentialSource,
+  residentialShareOf,
+  type FlowGraph,
+  type FlowLink,
+  type FlowNode,
+} from '../budget/flows.ts';
+import { formatMoney, formatPercent } from '../budget/labels.ts';
 import type { LevyComponent } from '../data/types.ts';
 import { DataTable } from './DataTable.tsx';
 import { useTooltip } from './tooltip.tsx';
@@ -59,6 +68,9 @@ type FlowDiagramProps = {
 
   /** What the diagram shows, for screen readers and the table view. */
   label: string;
+
+  /** Whether to light the bands of property tax on housing while nothing is pointed at. */
+  shouldHighlightResidential: boolean;
 };
 
 /** A link's identity, from the ids of the nodes it joins. */
@@ -71,7 +83,7 @@ function colorOf(body: LevyComponent | null): string {
   return body ? `var(--series-${BODY_SLOTS[body]})` : 'var(--flow-source)';
 }
 
-export function FlowDiagram({ graph, label }: FlowDiagramProps): ReactElement {
+export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDiagramProps): ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(MIN_WIDTH);
   const [highlight, setHighlight] = useState<Highlight>(null);
@@ -117,9 +129,16 @@ export function FlowDiagram({ graph, label }: FlowDiagramProps): ReactElement {
   const nodeName = (node: string | number | LaidOutNode): string => (typeof node === 'object' ? node.name : '');
   const drawLink = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
 
-  /** Whether a link is lit by the current highlight, dimmed by it, or neither (no highlight). */
-  function linkState(link: LaidOutLink): 'lit' | 'dim' | 'rest' {
+  /**
+   * How a link is drawn: lit or dimmed by what is pointed at; with nothing pointed at, lit or muted
+   * by the residential highlight; otherwise at rest.
+   */
+  function linkState(link: LaidOutLink): 'lit' | 'dim' | 'muted' | 'rest' {
     if (!highlight) {
+      if (shouldHighlightResidential) {
+        return isResidentialLink(link) ? 'lit' : 'muted';
+      }
+
       return 'rest';
     }
 
@@ -181,13 +200,23 @@ export function FlowDiagram({ graph, label }: FlowDiagramProps): ReactElement {
               const handlers = tooltip.handlersFor({
                 value: `${formatMoney(amount)} per resident`,
                 name: node.name,
-                details: [node.description],
+                details:
+                  node.column === 'body'
+                    ? [
+                        node.description,
+                        `${formatPercent(residentialShareOf(graph, node.id))} paid by residential property tax`,
+                      ]
+                    : [node.description],
               });
 
               return (
                 <g
                   key={node.id}
-                  className={node.column === 'body' ? 'flow-node is-body' : 'flow-node'}
+                  className={[
+                    'flow-node',
+                    node.column === 'body' ? 'is-body' : '',
+                    shouldHighlightResidential && isResidentialSource(node.id) ? 'is-residential' : '',
+                  ].join(' ')}
                   tabIndex={0}
                   aria-label={`${node.name}: ${formatMoney(amount)} per resident`}
                   onPointerMove={(event) => {
