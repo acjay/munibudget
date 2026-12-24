@@ -1,7 +1,51 @@
+/*
+ * Colors by role, light and dark. The chart colors are the data-viz reference palette's first five
+ * categorical slots, in its fixed order, which is checked for color-blind separation in both modes.
+ */
 :root {
-  color-scheme: light dark;
-  font-family: system-ui, sans-serif;
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --hairline: #e7e7e7;
+  --border: rgba(11, 11, 11, 0.1);
+  --banner: #fff4d6;
+  --banner-text: #5c4300;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --bar: var(--series-1);
+
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    sans-serif;
   line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--page);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --hairline: #303030;
+    --border: rgba(255, 255, 255, 0.1);
+    --banner: #3a2f10;
+    --banner-text: #f5dc9a;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+  }
 }
 
 body {
@@ -9,7 +53,312 @@ body {
 }
 
 main {
-  max-width: 40rem;
+  max-width: 56rem;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem 4rem;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+section {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.lede {
+  max-width: 44rem;
+  margin: 0 0 1rem;
+}
+
+.note {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.mock-banner {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: var(--banner);
+  color: var(--banner-text);
+}
+
+.hero-label {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.hero {
+  margin: 0 0 0.75rem;
+  font-size: 3rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* The tall segmented bar: 28px, a 2px surface gap between blocks, 4px corners. */
+.segmented {
+  margin: 0;
+}
+
+.segmented-bar {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+
+.segmented-block {
+  flex-basis: 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  border-radius: 4px;
+  background: var(--block-color);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: default;
+}
+
+.segmented-block.has-dark-text {
+  color: #0b0b0b;
+}
+
+.segmented-block:hover,
+.segmented-block:focus-visible {
+  filter: brightness(1.12);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+/* Bar lists: bars 16px thick, square at the baseline, rounded 4px at the tip. */
+.bar-list {
+  margin: 0;
+  --bar-value-room: 3.5rem;
+}
+
+.bar-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(7rem, 40%) 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3px 0;
+  font-size: 0.9rem;
+  border-radius: 4px;
+}
+
+.bar-row:hover,
+.bar-row:focus-visible {
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+}
+
+.bar-track {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-left: 1px solid var(--hairline);
+}
+
+.bar {
+  flex: none;
+  height: 16px;
+  border-radius: 0 4px 4px 0;
+  background: var(--bar);
+}
+
+.bar-value {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.budget-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: 1.5rem;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+/* The table view behind every chart. */
+.data-table {
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.data-table summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+
+.data-table table {
+  margin-top: 0.5rem;
+  border-collapse: collapse;
+}
+
+.data-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.25rem;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.2rem 1rem 0.2rem 0;
+  border-bottom: 1px solid var(--hairline);
+  text-align: left;
+  font-weight: normal;
+}
+
+.data-table td {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip {
+  position: fixed;
+  z-index: 10;
+  max-width: 18rem;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  pointer-events: none;
+  font-size: 0.85rem;
+}
+
+.tooltip-value {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.tooltip-detail {
+  margin-top: 0.25rem;
+  color: var(--text-secondary);
+}
+
+/* The cost calculator. */
+.calculator label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.calculator-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 1.25rem;
+}
+
+.calculator-input input {
+  width: 9rem;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  outline: none;
+}
+
+.calculator-input:focus-within {
+  outline: 2px solid var(--series-1);
+}
+
+.calculator-examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+.calculator-examples button {
+  padding: 0.35rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.calculator-examples button[aria-pressed='true'] {
+  border-color: var(--series-1);
+  background: color-mix(in srgb, var(--series-1) 12%, transparent);
+}
+
+.calculator-example-cost {
+  color: var(--text-secondary);
+}
+
+.calculator-result {
+  margin: 0;
+  font-size: 1.1rem;
 }
