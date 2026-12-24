@@ -15,15 +15,15 @@ A glitch someone sees "for about a frame" usually comes from an intermediate sta
    // steps.cjs
    module.exports = async (page) => {
      // A tap, as on a phone: find the element, then tap its middle.
-     const box = await page.getByRole('button', { name: 'Menu' }).boundingBox();
-     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
-   };
+     const box = await page.getByRole('button', { name: 'Menu' }).boundingBox()
+     await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
+   }
 
    // Optional: the area to watch, in CSS pixels. Small areas make the sheet easier to read.
    module.exports.clip = async (page) => {
-     const box = await page.locator('.menu').boundingBox();
-     return { x: box.x - 10, y: box.y - 10, width: box.width + 20, height: 60 };
-   };
+     const box = await page.locator('.menu').boundingBox()
+     return { x: box.x - 10, y: box.y - 10, width: box.width + 20, height: 60 }
+   }
    ```
 3. **Record it**, on the kind of device the report came from:
    ```bash
