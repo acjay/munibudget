@@ -11,7 +11,9 @@
  * left, three bodies on the right. Detail is one click away, in the cards. The schools' card leads
  * with figures per student rather than per resident, because towns differ in how many of their
  * residents are in school: a town with fewer students spends less per resident on schools, even when
- * it spends the same on each student.
+ * it spends the same on each student. It leads with what the district actually budgets per student,
+ * and its detail splits that into the costs the state counts in its cost per pupil (the figure for
+ * comparing districts) and the other costs.
  */
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
@@ -25,8 +27,10 @@ import {
   SCHOOL_SPENDING_LABELS,
 } from '../budget/labels.ts';
 import { bodyPerResident, buildLocalFlow, propertyTaxPerResident, type SpendingBody } from '../budget/localFlow.ts';
+import { groupByStateCost } from '../budget/townFigures.ts';
 import { BarList } from '../charts/BarList.tsx';
 import { FlowDiagram } from '../charts/FlowDiagram.tsx';
+import type { ChartPart } from '../charts/types.ts';
 import type { TownFacts } from '../data/townFacts.ts';
 import { SourceLine } from './notes.tsx';
 
@@ -42,6 +46,11 @@ const DIAGRAM_RIGHT_LABEL_ROOM = 150;
 type PerResidentProps = {
   facts: TownFacts;
 };
+
+/** The sum of some lines' amounts. */
+function sumOf(lines: { amount: number }[]): number {
+  return lines.reduce((sum, line) => sum + line.amount, 0);
+}
 
 /** Each source once, in the order first named. */
 function distinctSources(sources: string[]): string[] {
@@ -132,6 +141,19 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
   const students = schools.enrolled;
   const townGraph = budget ? buildBudgetFlow(budget, facts.taxBaseShares, population) : null;
 
+  // The schools' spending per student, in two groups that share one scale so their bars compare.
+  const schoolGroups = groupByStateCost(schools.spending);
+  const schoolScaleMax = students ? Math.max(...schools.spending.map((line) => line.amount / students)) : 0;
+
+  /** Bar rows for some of the schools' categories, per student. */
+  function schoolRows(lines: typeof schools.spending): ChartPart[] {
+    return lines.map((line) => ({
+      key: line.category,
+      amount: students ? line.amount / students : 0,
+      ...SCHOOL_SPENDING_LABELS[line.category],
+    }));
+  }
+
   /** Opens a body's detail, or closes it if it is already open. */
   function toggleBody(body: SpendingBody): void {
     setOpenBody((current) => (current === body ? null : body));
@@ -179,7 +201,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
             students !== null ? (
               <>
                 {students.toLocaleString('en-US')} students, {formatPercent(students / population)} of residents.{' '}
-                <strong>{formatMoney(schools.total / students)} per student.</strong>
+                <strong>{formatMoney(schools.total / students)} per student</strong>, all costs
+                {schools.costPerPupil ? `; ${formatMoney(schools.costPerPupil.value)} by the state’s measure.` : '.'}
               </>
             ) : (
               `${schools.district}, ${schools.schoolYear}.`
@@ -234,26 +257,41 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
               {students !== null ? (
                 <>
                   <p>
-                    Per student, {schools.district} budgets this for the {schools.schoolYear} school year:
+                    Per student, {schools.district} budgets {formatMoney(schools.total / students)} for the{' '}
+                    {schools.schoolYear} school year, in all. The state’s cost per pupil, used to compare districts,
+                    counts only some of it.
                   </p>
+                  <h3 className="subsection">
+                    Counted in the state’s cost per pupil: {formatMoney(sumOf(schoolGroups.countedByState) / students)}
+                  </h3>
                   <BarList
-                    label={`${schools.district}’s spending per student, ${schools.schoolYear}`}
-                    rows={schools.spending.map((line) => ({
-                      key: line.category,
-                      amount: line.amount / students,
-                      ...SCHOOL_SPENDING_LABELS[line.category],
-                    }))}
-                    scaleMax={Math.max(...schools.spending.map((line) => line.amount / students))}
+                    label={`${schools.district}’s spending per student that the state counts, ${schools.schoolYear}`}
+                    rows={schoolRows(schoolGroups.countedByState)}
+                    scaleMax={schoolScaleMax}
                     formatAmount={formatMoney}
                     extraDetails={(row) => [`${formatMoney((row.amount * students) / population)} per resident`]}
                   />
                   {schools.costPerPupil && (
                     <p className="note">
-                      The state’s own cost per pupil for the district is {formatMoney(schools.costPerPupil.value)}. It
-                      leaves out some costs, such as transportation, debt payments and tuition for students placed
-                      elsewhere, so that districts can be compared fairly.
+                      The state’s own figure for the district is {formatMoney(schools.costPerPupil.value)}. It is worked
+                      out from the state’s count of students and its own accounts, so it can differ a little from the
+                      sum above.
                     </p>
                   )}
+                  <h3 className="subsection">
+                    Other costs: {formatMoney(sumOf(schoolGroups.leftOutByState) / students)}
+                  </h3>
+                  <p className="note">
+                    The state leaves these out so that districts can be compared: they depend on when a district built,
+                    how far its students travel, how many it places in other schools, and what grants it wins.
+                  </p>
+                  <BarList
+                    label={`${schools.district}’s other spending per student, ${schools.schoolYear}`}
+                    rows={schoolRows(schoolGroups.leftOutByState)}
+                    scaleMax={schoolScaleMax}
+                    formatAmount={formatMoney}
+                    extraDetails={(row) => [`${formatMoney((row.amount * students) / population)} per resident`]}
+                  />
                 </>
               ) : (
                 <p className="note">The district’s enrollment is not collected yet.</p>

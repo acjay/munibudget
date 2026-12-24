@@ -391,24 +391,6 @@
           ]
         },
         {
-          "category": "specialEducation",
-          "amount": 55574955,
-          "largestLines": [
-            {
-              "label": "Instruction (Tuition)",
-              "amount": 19619916
-            },
-            {
-              "label": "Special Education-Instruction",
-              "amount": 19312993
-            },
-            {
-              "label": "Speech, OT, PT and Related Services",
-              "amount": 6862854
-            }
-          ]
-        },
-        {
           "category": "capital",
           "amount": 38739823,
           "largestLines": [
@@ -423,6 +405,24 @@
             {
               "label": "Equipment",
               "amount": 350000
+            }
+          ]
+        },
+        {
+          "category": "specialEducation",
+          "amount": 35955039,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 19312993
+            },
+            {
+              "label": "Speech, OT, PT and Related Services",
+              "amount": 6862854
+            },
+            {
+              "label": "Child Study Teams",
+              "amount": 6103642
             }
           ]
         },
@@ -461,6 +461,16 @@
             {
               "label": "Administrative InformationTechnology",
               "amount": 3163254
+            }
+          ]
+        },
+        {
+          "category": "tuition",
+          "amount": 19619916,
+          "largestLines": [
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 19619916
             }
           ]
         },
@@ -625,24 +635,6 @@
       },
       "spending": [
         {
-          "category": "specialEducation",
-          "amount": 11745919,
-          "largestLines": [
-            {
-              "label": "Special Education-Instruction",
-              "amount": 4092250
-            },
-            {
-              "label": "Instruction (Tuition)",
-              "amount": 3966360
-            },
-            {
-              "label": "Child Study Teams",
-              "amount": 1491260
-            }
-          ]
-        },
-        {
           "category": "instruction",
           "amount": 11066486,
           "largestLines": [
@@ -661,12 +653,40 @@
           ]
         },
         {
+          "category": "specialEducation",
+          "amount": 7779559,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 4092250
+            },
+            {
+              "label": "Child Study Teams",
+              "amount": 1491260
+            },
+            {
+              "label": "Other Support Services, Students–Extraordinary Services",
+              "amount": 1323884
+            }
+          ]
+        },
+        {
           "category": "benefits",
           "amount": 6601620,
           "largestLines": [
             {
               "label": "Personal Services-Employee Benefits",
               "amount": 6601620
+            }
+          ]
+        },
+        {
+          "category": "tuition",
+          "amount": 3966360,
+          "largestLines": [
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 3966360
             }
           ]
         },
@@ -1240,30 +1260,30 @@
           ]
         },
         {
-          "category": "specialEducation",
-          "amount": 9683295,
-          "largestLines": [
-            {
-              "label": "Special Education-Instruction",
-              "amount": 6472238
-            },
-            {
-              "label": "Instruction (Tuition)",
-              "amount": 1441957
-            },
-            {
-              "label": "Child Study Teams",
-              "amount": 1402621
-            }
-          ]
-        },
-        {
           "category": "benefits",
           "amount": 9549603,
           "largestLines": [
             {
               "label": "Personal Services-Employee Benefits",
               "amount": 9549603
+            }
+          ]
+        },
+        {
+          "category": "specialEducation",
+          "amount": 8241338,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 6472238
+            },
+            {
+              "label": "Child Study Teams",
+              "amount": 1402621
+            },
+            {
+              "label": "Speech, OT, PT and Related Services",
+              "amount": 366479
             }
           ]
         },
@@ -1343,6 +1363,16 @@
             {
               "label": "Student Transportation Services",
               "amount": 2494926
+            }
+          ]
+        },
+        {
+          "category": "tuition",
+          "amount": 1441957,
+          "largestLines": [
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 1441957
             }
           ]
         },
@@ -1869,7 +1899,7 @@
         },
         {
           "category": "specialEducation",
-          "amount": 23222091,
+          "amount": 20382091,
           "largestLines": [
             {
               "label": "Special Education-Instruction",
@@ -1880,8 +1910,8 @@
               "amount": 3272084
             },
             {
-              "label": "Instruction (Tuition)",
-              "amount": 2840000
+              "label": "Other Support Services, Students–Extraordinary Services",
+              "amount": 2389676
             }
           ]
         },
@@ -1943,6 +1973,16 @@
             {
               "label": "Health Services",
               "amount": 1379756
+            }
+          ]
+        },
+        {
+          "category": "tuition",
+          "amount": 2840000,
+          "largestLines": [
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 2840000
             }
           ]
         },
@@ -2478,19 +2518,19 @@
         },
         {
           "category": "specialEducation",
-          "amount": 14629329,
+          "amount": 10934749,
           "largestLines": [
             {
               "label": "Special Education-Instruction",
               "amount": 7569914
             },
             {
-              "label": "Instruction (Tuition)",
-              "amount": 3694580
-            },
-            {
               "label": "Speech, OT, PT and Related Services",
               "amount": 2126219
+            },
+            {
+              "label": "Child Study Teams",
+              "amount": 1077822
             }
           ]
         },
@@ -2534,6 +2574,16 @@
             {
               "label": "Student Transportation Services",
               "amount": 4064600
+            }
+          ]
+        },
+        {
+          "category": "tuition",
+          "amount": 3694580,
+          "largestLines": [
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 3694580
             }
           ]
         },
@@ -2722,30 +2772,30 @@
           ]
         },
         {
-          "category": "specialEducation",
-          "amount": 74234148,
-          "largestLines": [
-            {
-              "label": "Special Education-Instruction",
-              "amount": 26182590
-            },
-            {
-              "label": "Instruction (Tuition)",
-              "amount": 22100216
-            },
-            {
-              "label": "Other Support Services, Students–Extraordinary Services",
-              "amount": 12851357
-            }
-          ]
-        },
-        {
           "category": "benefits",
           "amount": 70619927,
           "largestLines": [
             {
               "label": "Personal Services-Employee Benefits",
               "amount": 70619927
+            }
+          ]
+        },
+        {
+          "category": "specialEducation",
+          "amount": 52133932,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 26182590
+            },
+            {
+              "label": "Other Support Services, Students–Extraordinary Services",
+              "amount": 12851357
+            },
+            {
+              "label": "Child Study Teams",
+              "amount": 6925449
             }
           ]
         },
@@ -2784,6 +2834,16 @@
             {
               "label": "Central Services",
               "amount": 4067273
+            }
+          ]
+        },
+        {
+          "category": "tuition",
+          "amount": 22100216,
+          "largestLines": [
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 22100216
             }
           ]
         },

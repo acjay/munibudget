@@ -1,12 +1,39 @@
 /**
  * Figures worked out from a town's facts (see `src/data/townFacts.ts`) for the page: how property tax
- * on housing splits between homes and apartment buildings, next to where residents live; and which
+ * on housing splits between homes and apartment buildings, next to where residents live; how a school
+ * budget splits between the costs the state counts in its cost per pupil and the others; and which
  * sources a group of figures came from.
  *
  * Each function names the years it combines, because a town's facts can come from different years.
  */
 
-import type { SourcedFigure, TownFacts } from '../data/townFacts.ts';
+import type { SchoolSpendingCategory, SourcedFigure, TownFacts } from '../data/townFacts.ts';
+
+/**
+ * The school spending categories the state leaves out of its cost per pupil (the Taxpayers' Guide to
+ * Education Spending's budgetary cost per pupil), so that districts can be compared: costs that depend
+ * on when a district built, how far its students travel, or how many it places elsewhere.
+ */
+export const LEFT_OUT_OF_STATE_COST = new Set<SchoolSpendingCategory>([
+  'debtService',
+  'capital',
+  'transportation',
+  'tuition',
+  'grantPrograms',
+]);
+
+/** A school budget's categories split into those the state counts in its cost per pupil and the rest. */
+export type SchoolCostGroups<Line> = { countedByState: Line[]; leftOutByState: Line[] };
+
+/** Splits a school budget's category totals by whether the state counts them, keeping their order. */
+export function groupByStateCost<Line extends { category: SchoolSpendingCategory }>(
+  lines: Line[],
+): SchoolCostGroups<Line> {
+  return {
+    countedByState: lines.filter((line) => !LEFT_OUT_OF_STATE_COST.has(line.category)),
+    leftOutByState: lines.filter((line) => LEFT_OUT_OF_STATE_COST.has(line.category)),
+  };
+}
 
 /** The fraction of taxable value that is housing: homes and apartment buildings. */
 export function residentialShareOfTaxBase(facts: TownFacts): number {

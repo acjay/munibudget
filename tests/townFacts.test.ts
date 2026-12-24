@@ -6,7 +6,12 @@ import { describe, expect, it } from 'vitest';
 
 import { BUDGET_ID, buildBudgetFlow, residentialShareOf } from '../src/budget/flows.ts';
 import { bodyPerResident, buildLocalFlow, propertyTaxPerResident } from '../src/budget/localFlow.ts';
-import { distinctSources, residentialShareOfTaxBase, residentialTaxFigures } from '../src/budget/townFigures.ts';
+import {
+  distinctSources,
+  groupByStateCost,
+  residentialShareOfTaxBase,
+  residentialTaxFigures,
+} from '../src/budget/townFigures.ts';
 import { townFactsFromCollected } from '../src/data/collected.ts';
 import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
@@ -80,6 +85,26 @@ describe('the site’s town data', () => {
 });
 
 describe('school budgets', () => {
+  it('splits each district into costs the state counts and the rest, close to the state’s own figure', () => {
+    for (const town of towns) {
+      const { schools } = town;
+      const groups = groupByStateCost(schools.spending);
+      const sum = (lines: { amount: number }[]): number => lines.reduce((total, line) => total + line.amount, 0);
+
+      // The two groups hold every category once.
+      expect(groups.countedByState.length + groups.leftOutByState.length).toBe(schools.spending.length);
+      expect(sum(groups.countedByState) + sum(groups.leftOutByState)).toBeCloseTo(schools.total, 0);
+
+      if (!schools.enrolled || !schools.costPerPupil) {
+        continue;
+      }
+
+      // The state's figure uses its own student count and accounts, so allow it to differ by up to 10%.
+      const countedPerStudent = sum(groups.countedByState) / schools.enrolled;
+      expect(Math.abs(countedPerStudent - schools.costPerPupil.value) / schools.costPerPupil.value).toBeLessThan(0.1);
+    }
+  });
+
   it('match each district’s printed total, net of transfers between funds', () => {
     // Totals as printed on each district's 2025–26 budget summary.
     const printedTotals: Record<string, number> = {
