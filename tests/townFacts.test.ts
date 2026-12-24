@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 import { BUDGET_ID, buildBudgetFlow, residentialShareOf } from '../src/budget/flows.ts';
+import { bodyId, bodyPerResident, buildLocalFlow } from '../src/budget/localFlow.ts';
 import { distinctSources, residentialShareOfTaxBase, residentialTaxFigures } from '../src/budget/townFigures.ts';
 import { townFactsFromCollected } from '../src/data/collected.ts';
 import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
@@ -75,6 +76,67 @@ describe('the site’s town data', () => {
 
   it('refuses a collected file with a missing field, and names the field', () => {
     expect(() => townFactsFromCollected({ prepared: '2026-12-24', municipalities: [{}] })).toThrow(/town/);
+  });
+});
+
+describe('school budgets', () => {
+  it('match each district’s printed total, net of transfers between funds', () => {
+    // Totals as printed on each district's 2025–26 budget summary.
+    const printedTotals: Record<string, number> = {
+      edison: 378_167_002,
+      'highland-park': 49_399_462,
+      metuchen: 61_222_057,
+      piscataway: 162_126_846,
+      'south-plainfield': 87_943_071,
+      woodbridge: 378_539_753,
+    };
+
+    for (const town of towns) {
+      const spending = town.schools.spending.reduce((total, line) => total + line.amount, 0);
+      const revenues = Object.values(town.schools.revenues).reduce((total, amount) => total + amount, 0);
+
+      expect(Math.abs(town.schools.total - printedTotals[town.key]), town.place).toBeLessThan(DOLLAR_TOLERANCE);
+      expect(Math.abs(spending - town.schools.total), town.place).toBeLessThan(DOLLAR_TOLERANCE);
+      expect(Math.abs(revenues - town.schools.total), town.place).toBeLessThan(DOLLAR_TOLERANCE);
+    }
+  });
+
+  it('counts the debt service levy with the operating levy', () => {
+    expect(metuchen.schools.revenues.propertyTax).toBe(45_573_917 + 4_173_380);
+  });
+});
+
+describe('the main flow, of all local spending', () => {
+  const graph = buildLocalFlow(metuchen);
+  const population = metuchen.population.value;
+
+  it('adds up the schools’, the town’s and the county’s money, per resident', () => {
+    expect(bodyPerResident(graph, 'schools')).toBeCloseTo(metuchen.schools.total / population);
+    expect(bodyPerResident(graph, 'town')).toBeCloseTo(metuchen.budget!.total / population);
+    expect(bodyPerResident(graph, 'county')).toBeCloseTo(metuchen.levy.county / population);
+    expect(graph.totalPerResident).toBeCloseTo(
+      (metuchen.schools.total + metuchen.budget!.total + metuchen.levy.county) / population,
+    );
+  });
+
+  it('has each body spend what it takes in', () => {
+    for (const body of ['schools', 'town', 'county'] as const) {
+      const outOf = graph.links
+        .filter((link) => link.sourceId === bodyId(body))
+        .reduce((total, link) => total + link.perResident, 0);
+
+      expect(outOf, body).toBeCloseTo(bodyPerResident(graph, body));
+    }
+  });
+
+  it('shows a town without a budget by its property tax alone', () => {
+    const woodbridge = townWithKey('woodbridge');
+    const woodbridgeGraph = buildLocalFlow(woodbridge);
+
+    expect(bodyPerResident(woodbridgeGraph, 'town')).toBeCloseTo(
+      (woodbridge.levy.town + woodbridge.levy.library) / woodbridge.population.value,
+    );
+    expect(woodbridgeGraph.nodes.find((node) => node.id === 'use:town:notBrokenDown')).toBeDefined();
   });
 });
 

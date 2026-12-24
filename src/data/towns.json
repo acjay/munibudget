@@ -350,6 +350,160 @@
         }
       ]
     },
+    "schools": {
+      "district": "Edison Township School District",
+      "schoolYear": "2025–26",
+      "source": "NJ Department of Education, User Friendly Budget Summary, Edison Township School District",
+      "total": 378167002,
+      "revenues": {
+        "propertyTax": 235013168,
+        "stateAid": 94678380,
+        "reserves": 38925084,
+        "other": 9550370
+      },
+      "spending": [
+        {
+          "category": "instruction",
+          "amount": 121936437,
+          "largestLines": [
+            {
+              "label": "Regular Programs-Instruction",
+              "amount": 116693272
+            },
+            {
+              "label": "School-Sponsored Athletics-Instruction",
+              "amount": 2076793
+            },
+            {
+              "label": "Bilingual Education-Instruction",
+              "amount": 1615298
+            }
+          ]
+        },
+        {
+          "category": "benefits",
+          "amount": 60543526,
+          "largestLines": [
+            {
+              "label": "Personal Services-Employee Benefits",
+              "amount": 60543526
+            }
+          ]
+        },
+        {
+          "category": "specialEducation",
+          "amount": 55574955,
+          "largestLines": [
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 19619916
+            },
+            {
+              "label": "Special Education-Instruction",
+              "amount": 19312993
+            },
+            {
+              "label": "Speech, OT, PT and Related Services",
+              "amount": 6862854
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 38739823,
+          "largestLines": [
+            {
+              "label": "Capital Reserve-Transfer to Capital Projects",
+              "amount": 22000000
+            },
+            {
+              "label": "Facilities Acquisition and Construction Services",
+              "amount": 16388823
+            },
+            {
+              "label": "Equipment",
+              "amount": 350000
+            }
+          ]
+        },
+        {
+          "category": "buildings",
+          "amount": 28074165,
+          "largestLines": [
+            {
+              "label": "Operation and Maintenance of Plant Services",
+              "amount": 28074165
+            }
+          ]
+        },
+        {
+          "category": "transportation",
+          "amount": 25630510,
+          "largestLines": [
+            {
+              "label": "Student Transportation Services",
+              "amount": 25630510
+            }
+          ]
+        },
+        {
+          "category": "administration",
+          "amount": 22031630,
+          "largestLines": [
+            {
+              "label": "Support Services-School Administration",
+              "amount": 11559352
+            },
+            {
+              "label": "Support Services-General Administration",
+              "amount": 4760999
+            },
+            {
+              "label": "Administrative InformationTechnology",
+              "amount": 3163254
+            }
+          ]
+        },
+        {
+          "category": "studentSupport",
+          "amount": 16864804,
+          "largestLines": [
+            {
+              "label": "Guidance",
+              "amount": 7823906
+            },
+            {
+              "label": "Improvement of Instruction Services",
+              "amount": 3871570
+            },
+            {
+              "label": "Health Services",
+              "amount": 2751484
+            }
+          ]
+        },
+        {
+          "category": "grantPrograms",
+          "amount": 7724899,
+          "largestLines": []
+        },
+        {
+          "category": "other",
+          "amount": 1046253,
+          "largestLines": [
+            {
+              "label": "Transfer of Funds to Charter Schools",
+              "amount": 1046253
+            }
+          ]
+        }
+      ],
+      "enrolled": 16981,
+      "costPerPupil": {
+        "value": 16832,
+        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+      }
+    },
     "levy": {
       "year": 2025,
       "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
@@ -458,6 +612,165 @@
       "source": "Census ACS table B01003"
     },
     "budget": null,
+    "schools": {
+      "district": "Highland Park Boro School District",
+      "schoolYear": "2025–26",
+      "source": "NJ Department of Education, User Friendly Budget Summary, Highland Park Boro School District",
+      "total": 49399462,
+      "revenues": {
+        "propertyTax": 35642962,
+        "stateAid": 7009927,
+        "reserves": 3779792,
+        "other": 2966781
+      },
+      "spending": [
+        {
+          "category": "specialEducation",
+          "amount": 11745919,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 4092250
+            },
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 3966360
+            },
+            {
+              "label": "Child Study Teams",
+              "amount": 1491260
+            }
+          ]
+        },
+        {
+          "category": "instruction",
+          "amount": 11066486,
+          "largestLines": [
+            {
+              "label": "Regular Programs-Instruction",
+              "amount": 9525213
+            },
+            {
+              "label": "School-Sponsored Athletics-Instruction",
+              "amount": 487125
+            },
+            {
+              "label": "Other Supplemental/At-Risk Programs",
+              "amount": 430122
+            }
+          ]
+        },
+        {
+          "category": "benefits",
+          "amount": 6601620,
+          "largestLines": [
+            {
+              "label": "Personal Services-Employee Benefits",
+              "amount": 6601620
+            }
+          ]
+        },
+        {
+          "category": "buildings",
+          "amount": 3618888,
+          "largestLines": [
+            {
+              "label": "Operation and Maintenance of Plant Services",
+              "amount": 3618888
+            }
+          ]
+        },
+        {
+          "category": "administration",
+          "amount": 3315122,
+          "largestLines": [
+            {
+              "label": "Support Services-School Administration",
+              "amount": 1601322
+            },
+            {
+              "label": "Support Services-General Administration",
+              "amount": 891997
+            },
+            {
+              "label": "Central Services",
+              "amount": 613131
+            }
+          ]
+        },
+        {
+          "category": "transportation",
+          "amount": 2855978,
+          "largestLines": [
+            {
+              "label": "Student Transportation Services",
+              "amount": 2855978
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 2641184,
+          "largestLines": [
+            {
+              "label": "Facilities Acquisition and Construction Services",
+              "amount": 2366542
+            },
+            {
+              "label": "Equipment",
+              "amount": 273342
+            },
+            {
+              "label": "Interest Deposit to Capital Reserve",
+              "amount": 1000
+            }
+          ]
+        },
+        {
+          "category": "grantPrograms",
+          "amount": 2590062,
+          "largestLines": []
+        },
+        {
+          "category": "studentSupport",
+          "amount": 2521422,
+          "largestLines": [
+            {
+              "label": "Guidance",
+              "amount": 781966
+            },
+            {
+              "label": "Attendance and Social Work",
+              "amount": 499375
+            },
+            {
+              "label": "Education Media Services/Library",
+              "amount": 472560
+            }
+          ]
+        },
+        {
+          "category": "debtService",
+          "amount": 2045579,
+          "largestLines": []
+        },
+        {
+          "category": "other",
+          "amount": 397202,
+          "largestLines": [
+            {
+              "label": "Transfer of Funds to Charter Schools",
+              "amount": 397202
+            }
+          ]
+        }
+      ],
+      "enrolled": 1595,
+      "costPerPupil": {
+        "value": 23126,
+        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+      }
+    },
     "levy": {
       "year": 2025,
       "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
@@ -895,6 +1208,165 @@
           ]
         }
       ]
+    },
+    "schools": {
+      "district": "Metuchen Public School District",
+      "schoolYear": "2025–26",
+      "source": "NJ Department of Education, User Friendly Budget Summary, Metuchen Public School District",
+      "total": 61222057,
+      "revenues": {
+        "propertyTax": 49747297,
+        "stateAid": 3392417,
+        "reserves": 4749107,
+        "other": 3333236
+      },
+      "spending": [
+        {
+          "category": "instruction",
+          "amount": 16888701,
+          "largestLines": [
+            {
+              "label": "Regular Programs-Instruction",
+              "amount": 15556621
+            },
+            {
+              "label": "School-Sponsored Athletics-Instruction",
+              "amount": 760017
+            },
+            {
+              "label": "School-Sponsored Cocurricular or Extracurricular Activities-Instruction",
+              "amount": 268763
+            }
+          ]
+        },
+        {
+          "category": "specialEducation",
+          "amount": 9683295,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 6472238
+            },
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 1441957
+            },
+            {
+              "label": "Child Study Teams",
+              "amount": 1402621
+            }
+          ]
+        },
+        {
+          "category": "benefits",
+          "amount": 9549603,
+          "largestLines": [
+            {
+              "label": "Personal Services-Employee Benefits",
+              "amount": 9549603
+            }
+          ]
+        },
+        {
+          "category": "debtService",
+          "amount": 6138640,
+          "largestLines": []
+        },
+        {
+          "category": "studentSupport",
+          "amount": 4596404,
+          "largestLines": [
+            {
+              "label": "Health Services",
+              "amount": 2204603
+            },
+            {
+              "label": "Improvement of Instruction Services",
+              "amount": 1050986
+            },
+            {
+              "label": "Guidance",
+              "amount": 1007440
+            }
+          ]
+        },
+        {
+          "category": "buildings",
+          "amount": 3905995,
+          "largestLines": [
+            {
+              "label": "Operation and Maintenance of Plant Services",
+              "amount": 3905995
+            }
+          ]
+        },
+        {
+          "category": "administration",
+          "amount": 3662135,
+          "largestLines": [
+            {
+              "label": "Support Services-School Administration",
+              "amount": 2135937
+            },
+            {
+              "label": "Support Services-General Administration",
+              "amount": 751554
+            },
+            {
+              "label": "Central Services",
+              "amount": 510045
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 2909869,
+          "largestLines": [
+            {
+              "label": "Capital Reserve-Transfer to Capital Projects",
+              "amount": 1500000
+            },
+            {
+              "label": "Increase In Capital Reserve",
+              "amount": 1309555
+            },
+            {
+              "label": "Capital Reserve-Transfer to Repayment of Debt",
+              "amount": 639552
+            }
+          ]
+        },
+        {
+          "category": "transportation",
+          "amount": 2494926,
+          "largestLines": [
+            {
+              "label": "Student Transportation Services",
+              "amount": 2494926
+            }
+          ]
+        },
+        {
+          "category": "grantPrograms",
+          "amount": 1351514,
+          "largestLines": []
+        },
+        {
+          "category": "other",
+          "amount": 40975,
+          "largestLines": [
+            {
+              "label": "Transfer of Funds to Charter Schools",
+              "amount": 40975
+            }
+          ]
+        }
+      ],
+      "enrolled": 2430,
+      "costPerPupil": {
+        "value": 19293,
+        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+      }
     },
     "levy": {
       "year": 2025,
@@ -1355,6 +1827,160 @@
         }
       ]
     },
+    "schools": {
+      "district": "Piscataway Township School District",
+      "schoolYear": "2025–26",
+      "source": "NJ Department of Education, User Friendly Budget Summary, Piscataway Township School District",
+      "total": 162126846,
+      "revenues": {
+        "propertyTax": 109813456,
+        "stateAid": 27254995,
+        "reserves": 8716327,
+        "other": 16342068
+      },
+      "spending": [
+        {
+          "category": "instruction",
+          "amount": 46924872,
+          "largestLines": [
+            {
+              "label": "Regular Programs-Instruction",
+              "amount": 41806614
+            },
+            {
+              "label": "Bilingual Education-Instruction",
+              "amount": 1600405
+            },
+            {
+              "label": "Basic Skills/Remedial-Instruction",
+              "amount": 1539399
+            }
+          ]
+        },
+        {
+          "category": "benefits",
+          "amount": 30719271,
+          "largestLines": [
+            {
+              "label": "Personal Services-Employee Benefits",
+              "amount": 30719271
+            }
+          ]
+        },
+        {
+          "category": "specialEducation",
+          "amount": 23222091,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 12647159
+            },
+            {
+              "label": "Child Study Teams",
+              "amount": 3272084
+            },
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 2840000
+            }
+          ]
+        },
+        {
+          "category": "buildings",
+          "amount": 14507953,
+          "largestLines": [
+            {
+              "label": "Operation and Maintenance of Plant Services",
+              "amount": 14507953
+            }
+          ]
+        },
+        {
+          "category": "grantPrograms",
+          "amount": 13488164,
+          "largestLines": []
+        },
+        {
+          "category": "transportation",
+          "amount": 10885674,
+          "largestLines": [
+            {
+              "label": "Student Transportation Services",
+              "amount": 10885674
+            }
+          ]
+        },
+        {
+          "category": "administration",
+          "amount": 10535558,
+          "largestLines": [
+            {
+              "label": "Support Services-School Administration",
+              "amount": 4607952
+            },
+            {
+              "label": "Support Services-General Administration",
+              "amount": 2476539
+            },
+            {
+              "label": "Administrative InformationTechnology",
+              "amount": 1960666
+            }
+          ]
+        },
+        {
+          "category": "studentSupport",
+          "amount": 8876169,
+          "largestLines": [
+            {
+              "label": "Guidance",
+              "amount": 3368796
+            },
+            {
+              "label": "Improvement of Instruction Services",
+              "amount": 3054197
+            },
+            {
+              "label": "Health Services",
+              "amount": 1379756
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 1967094,
+          "largestLines": [
+            {
+              "label": "Equipment",
+              "amount": 1323589
+            },
+            {
+              "label": "Interest Deposit to Capital Reserve",
+              "amount": 400000
+            },
+            {
+              "label": "Facilities Acquisition and Construction Services",
+              "amount": 243505
+            }
+          ]
+        },
+        {
+          "category": "other",
+          "amount": 1000000,
+          "largestLines": [
+            {
+              "label": "Transfer of Funds to Charter Schools",
+              "amount": 1000000
+            }
+          ]
+        }
+      ],
+      "enrolled": 7282,
+      "costPerPupil": {
+        "value": 19650,
+        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+      }
+    },
     "levy": {
       "year": 2025,
       "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
@@ -1810,6 +2436,157 @@
         }
       ]
     },
+    "schools": {
+      "district": "South Plainfield School District",
+      "schoolYear": "2025–26",
+      "source": "NJ Department of Education, User Friendly Budget Summary, South Plainfield School District",
+      "total": 87943071,
+      "revenues": {
+        "propertyTax": 64496231,
+        "stateAid": 15455513,
+        "reserves": 1497108,
+        "other": 6494219
+      },
+      "spending": [
+        {
+          "category": "instruction",
+          "amount": 24868952,
+          "largestLines": [
+            {
+              "label": "Regular Programs-Instruction",
+              "amount": 22846157
+            },
+            {
+              "label": "School-Sponsored Athletics-Instruction",
+              "amount": 1394002
+            },
+            {
+              "label": "Basic Skills/Remedial-Instruction",
+              "amount": 463328
+            }
+          ]
+        },
+        {
+          "category": "benefits",
+          "amount": 15835000,
+          "largestLines": [
+            {
+              "label": "Personal Services-Employee Benefits",
+              "amount": 15835000
+            }
+          ]
+        },
+        {
+          "category": "specialEducation",
+          "amount": 14629329,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 7569914
+            },
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 3694580
+            },
+            {
+              "label": "Speech, OT, PT and Related Services",
+              "amount": 2126219
+            }
+          ]
+        },
+        {
+          "category": "buildings",
+          "amount": 7597334,
+          "largestLines": [
+            {
+              "label": "Operation and Maintenance of Plant Services",
+              "amount": 7597334
+            }
+          ]
+        },
+        {
+          "category": "administration",
+          "amount": 6696503,
+          "largestLines": [
+            {
+              "label": "Support Services-School Administration",
+              "amount": 3315948
+            },
+            {
+              "label": "Support Services-General Administration",
+              "amount": 1255662
+            },
+            {
+              "label": "Central Services",
+              "amount": 1070999
+            }
+          ]
+        },
+        {
+          "category": "grantPrograms",
+          "amount": 5787473,
+          "largestLines": []
+        },
+        {
+          "category": "transportation",
+          "amount": 4064600,
+          "largestLines": [
+            {
+              "label": "Student Transportation Services",
+              "amount": 4064600
+            }
+          ]
+        },
+        {
+          "category": "studentSupport",
+          "amount": 3209398,
+          "largestLines": [
+            {
+              "label": "Guidance",
+              "amount": 1351482
+            },
+            {
+              "label": "Health Services",
+              "amount": 674166
+            },
+            {
+              "label": "Instructional Staff Training Services",
+              "amount": 471693
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 2922590,
+          "largestLines": [
+            {
+              "label": "Facilities Acquisition and Construction Services",
+              "amount": 2922590
+            }
+          ]
+        },
+        {
+          "category": "debtService",
+          "amount": 2199820,
+          "largestLines": []
+        },
+        {
+          "category": "other",
+          "amount": 132072,
+          "largestLines": [
+            {
+              "label": "Transfer of Funds to Charter Schools",
+              "amount": 132072
+            }
+          ]
+        }
+      ],
+      "enrolled": 3923,
+      "costPerPupil": {
+        "value": 18731,
+        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+      }
+    },
     "levy": {
       "year": 2025,
       "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
@@ -1914,6 +2691,165 @@
       "source": "Census ACS table B01003"
     },
     "budget": null,
+    "schools": {
+      "district": "Woodbridge Township School District",
+      "schoolYear": "2025–26",
+      "source": "NJ Department of Education, User Friendly Budget Summary, Woodbridge Township School District",
+      "total": 378539753,
+      "revenues": {
+        "propertyTax": 211807366,
+        "stateAid": 123522274,
+        "reserves": 27856953,
+        "other": 15353160
+      },
+      "spending": [
+        {
+          "category": "instruction",
+          "amount": 116564759,
+          "largestLines": [
+            {
+              "label": "Regular Programs-Instruction",
+              "amount": 106610958
+            },
+            {
+              "label": "Bilingual Education-Instruction",
+              "amount": 3459077
+            },
+            {
+              "label": "School-Sponsored Athletics-Instruction",
+              "amount": 2724975
+            }
+          ]
+        },
+        {
+          "category": "specialEducation",
+          "amount": 74234148,
+          "largestLines": [
+            {
+              "label": "Special Education-Instruction",
+              "amount": 26182590
+            },
+            {
+              "label": "Instruction (Tuition)",
+              "amount": 22100216
+            },
+            {
+              "label": "Other Support Services, Students–Extraordinary Services",
+              "amount": 12851357
+            }
+          ]
+        },
+        {
+          "category": "benefits",
+          "amount": 70619927,
+          "largestLines": [
+            {
+              "label": "Personal Services-Employee Benefits",
+              "amount": 70619927
+            }
+          ]
+        },
+        {
+          "category": "transportation",
+          "amount": 30524011,
+          "largestLines": [
+            {
+              "label": "Student Transportation Services",
+              "amount": 30524011
+            }
+          ]
+        },
+        {
+          "category": "buildings",
+          "amount": 24722171,
+          "largestLines": [
+            {
+              "label": "Operation and Maintenance of Plant Services",
+              "amount": 24722171
+            }
+          ]
+        },
+        {
+          "category": "administration",
+          "amount": 24494168,
+          "largestLines": [
+            {
+              "label": "Support Services-School Administration",
+              "amount": 11852637
+            },
+            {
+              "label": "Administrative InformationTechnology",
+              "amount": 4916857
+            },
+            {
+              "label": "Central Services",
+              "amount": 4067273
+            }
+          ]
+        },
+        {
+          "category": "debtService",
+          "amount": 12822072,
+          "largestLines": []
+        },
+        {
+          "category": "studentSupport",
+          "amount": 12705988,
+          "largestLines": [
+            {
+              "label": "Guidance",
+              "amount": 6029922
+            },
+            {
+              "label": "Health Services",
+              "amount": 3958938
+            },
+            {
+              "label": "Improvement of Instruction Services",
+              "amount": 1989147
+            }
+          ]
+        },
+        {
+          "category": "grantPrograms",
+          "amount": 7000000,
+          "largestLines": []
+        },
+        {
+          "category": "other",
+          "amount": 3100000,
+          "largestLines": [
+            {
+              "label": "Transfer of Funds to Charter Schools",
+              "amount": 3100000
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 1752509,
+          "largestLines": [
+            {
+              "label": "Equipment",
+              "amount": 1295500
+            },
+            {
+              "label": "Facilities Acquisition and Construction Services",
+              "amount": 437009
+            },
+            {
+              "label": "Interest Deposit to Capital Reserve",
+              "amount": 15000
+            }
+          ]
+        }
+      ],
+      "enrolled": 14377,
+      "costPerPupil": {
+        "value": 21066,
+        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+      }
+    },
     "levy": {
       "year": 2025,
       "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",

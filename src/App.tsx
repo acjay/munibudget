@@ -3,15 +3,17 @@
  * relatable: it leads with the town's budget seen from a single resident, then shows the rest. In
  * order:
  *
- * 1. The opening: the town, its county, its population and its budget.
- * 2. What the town spends for each resident: a flow from where the money comes from to what it pays
- *    for.
+ * 1. The opening: the town, its county, its population, and the budgets of its schools, its town
+ *    government and its share of the county.
+ * 2. What all three spend for each resident: a flow from where the money comes from, through the
+ *    schools, the town and the county, to what each pays for.
  * 3. Residential property taxes: the shares paid on homes and on apartment buildings, next to where
  *    residents live.
  * 4. Where the property tax goes: the schools, the town, the county and the library.
- * 5. Measures for comparing towns: tax base per resident, and debt.
- * 6. What a new cost would come to on the average home's bill.
- * 7. Where the figures came from, and what is missing.
+ * 5. Inside the town's budget: every category of its revenues and spending, per resident.
+ * 6. Measures for comparing towns: tax base per resident, and debt.
+ * 7. What a new cost would come to on the average home's bill.
+ * 8. Where the figures came from, and what is missing.
  *
  * The chosen town is kept in the address (`?town=metuchen`), so a link opens the same town.
  */
@@ -27,6 +29,7 @@ import { PerResident } from './sections/PerResident.tsx';
 import { PropertyTax } from './sections/PropertyTax.tsx';
 import { ResidentialTaxes } from './sections/ResidentialTaxes.tsx';
 import { Sources } from './sections/Sources.tsx';
+import { TownBudget } from './sections/TownBudget.tsx';
 
 /** Every town collected so far, checked when the page loads, sorted by name. */
 const TOWNS = parseTowns(townsJson);
@@ -87,10 +90,14 @@ function App(): ReactElement {
         <h1>{facts.place}</h1>
         <p className="lede opening">
           {facts.place} is a {facts.kind} in {facts.county} County, with{' '}
-          {facts.population.value.toLocaleString('en-US')} residents.{' '}
+          {facts.population.value.toLocaleString('en-US')} residents. Its school district’s budget for{' '}
+          {facts.schools.schoolYear} is {formatMoneyCompact(facts.schools.total)}
           {facts.budget
-            ? `Its ${facts.budget.year} budget was ${formatMoneyCompact(facts.budget.total)}. Here is what that budget looks like from the perspective of a single resident.`
-            : 'Its budget line by line is not collected yet, but its property tax is.'}
+            ? `, the town’s budget for ${facts.budget.year} is ${formatMoneyCompact(facts.budget.total)}`
+            : ', the town’s budget is not collected yet'}
+          , and its share of {facts.county} County’s taxes in {facts.levy.year} is{' '}
+          {formatMoneyCompact(facts.levy.county)}. Here is what all of that looks like from the perspective of a single
+          resident.
         </p>
       </header>
 
@@ -99,6 +106,7 @@ function App(): ReactElement {
         <PerResident facts={facts} />
         <ResidentialTaxes facts={facts} />
         <PropertyTax facts={facts} />
+        <TownBudget facts={facts} />
         <Measures facts={facts} />
 
         <section>

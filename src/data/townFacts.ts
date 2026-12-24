@@ -173,6 +173,43 @@ export type Debt = {
   shareOfEqualizedValue: number;
 };
 
+/** What a school district's budget is spent on, grouped from the state's account codes. */
+export type SchoolSpendingCategory =
+  | 'instruction'
+  | 'specialEducation'
+  | 'studentSupport'
+  | 'administration'
+  | 'buildings'
+  | 'transportation'
+  | 'benefits'
+  | 'capital'
+  | 'debtService'
+  | 'grantPrograms'
+  | 'other';
+
+/**
+ * A school district's budget for one school year: all its funds (operating, grants and debt), with
+ * money moved between them counted once.
+ */
+export type SchoolBudget = {
+  district: string;
+
+  /** The school year, e.g. "2025–26". */
+  schoolYear: string;
+  source: string;
+  total: number;
+
+  /** Where the money comes from. `other` is the rest of the total: grants, fees and debt service aid. */
+  revenues: { propertyTax: number; stateAid: number; reserves: number; other: number };
+  spending: BudgetCategoryTotal<SchoolSpendingCategory>[];
+
+  /** Students on roll in the school year, as the district estimated in its budget; null if not printed. */
+  enrolled: number | null;
+
+  /** The state's budgeted cost per pupil for the school year, which leaves out some costs; null if not found. */
+  costPerPupil: { value: number; source: string } | null;
+};
+
 /** Everything collected so far about one town. */
 export type TownFacts = {
   /** A short, stable key for the town, for links, e.g. "metuchen". */
@@ -193,6 +230,9 @@ export type TownFacts = {
 
   /** The adopted budget for the collected year, or the nearest year with one; null if none was readable. */
   budget: MunicipalBudget | null;
+
+  /** The town's school district's budget, for the school year that starts in the collected year. */
+  schools: SchoolBudget;
 
   levy: LevySplit;
   taxBaseShares: TaxBaseShares;
@@ -240,6 +280,20 @@ const appropriationCategorySchema = z.enum([
   'other',
 ]);
 
+const schoolSpendingCategorySchema = z.enum([
+  'instruction',
+  'specialEducation',
+  'studentSupport',
+  'administration',
+  'buildings',
+  'transportation',
+  'benefits',
+  'capital',
+  'debtService',
+  'grantPrograms',
+  'other',
+]);
+
 /** The schema for one category's total, for either side of the budget. */
 function categoryTotalSchema<Category extends z.ZodType<string>>(category: Category) {
   return z.object({
@@ -270,6 +324,16 @@ export const townFactsSchema = z.object({
       appropriations: z.array(categoryTotalSchema(appropriationCategorySchema)),
     })
     .nullable(),
+  schools: z.object({
+    district: z.string(),
+    schoolYear: z.string(),
+    source: z.string(),
+    total: z.number().positive(),
+    revenues: z.object({ propertyTax: z.number(), stateAid: z.number(), reserves: z.number(), other: z.number() }),
+    spending: z.array(categoryTotalSchema(schoolSpendingCategorySchema)),
+    enrolled: z.number().positive().nullable(),
+    costPerPupil: z.object({ value: z.number().positive(), source: z.string() }).nullable(),
+  }),
   levy: z.object({
     year: z.number().int(),
     source: z.string(),

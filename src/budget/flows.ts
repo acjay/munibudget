@@ -54,9 +54,9 @@ export type FlowGraph = {
 };
 
 /** Who pays property tax, as the diagram groups the classes of property. */
-type TaxPayer = 'homes' | 'apartments' | 'businesses' | 'otherProperty';
+export type TaxPayer = 'homes' | 'apartments' | 'businesses' | 'otherProperty';
 
-const TAX_PAYER_LABELS: Record<TaxPayer, CategoryLabel> = {
+export const TAX_PAYER_LABELS: Record<TaxPayer, CategoryLabel> = {
   homes: {
     name: 'Tax on homes',
     description: 'Property tax on houses with one to four families, and on condominium units.',
@@ -73,7 +73,8 @@ const TAX_PAYER_LABELS: Record<TaxPayer, CategoryLabel> = {
 const TOWN: LevyBody = 'town';
 
 /** Node ids for a source, the budget and a use. */
-const sourceId = (source: string): string => `source:${source}`;
+export const sourceId = (source: string): string => `source:${source}`;
+
 /** The id of the budget node, for asking what share of it residential property tax pays. */
 export const BUDGET_ID = `body:${TOWN}`;
 const spendingId = (use: string): string => `use:${use}`;
@@ -105,8 +106,25 @@ export function residentialShareOf(graph: FlowGraph, nodeId: string): number {
   return incoming.filter(isResidentialLink).reduce((sum, link) => sum + link.perResident, 0) / total;
 }
 
+/**
+ * A property tax levy split by who pays it, in the diagram's order. Every class of property pays the
+ * same rate, so each pays its share of the town's taxable value; the shares are scaled to add up to
+ * one, as published percentages are rounded.
+ */
+export function propertyTaxByPayer(levy: number, shares: TaxBaseShares): [TaxPayer, number][] {
+  const payerShares: [TaxPayer, number][] = [
+    ['homes', shares.homes],
+    ['apartments', shares.apartments],
+    ['businesses', shares.businesses],
+    ['otherProperty', shares.vacantLand + shares.farms],
+  ];
+  const totalShare = payerShares.reduce((sum, [, share]) => sum + share, 0);
+
+  return payerShares.map(([payer, share]) => [payer, (levy * share) / totalShare]);
+}
+
 /** A category's description, with its largest lines named, so a reader can see what it holds. */
-function describeWithLines(label: CategoryLabel, lines: { label: string }[]): string {
+export function describeWithLines(label: CategoryLabel, lines: { label: string }[]): string {
   if (lines.length === 0) {
     return label.description;
   }
@@ -141,16 +159,8 @@ export function buildBudgetFlow(budget: MunicipalBudget, shares: TaxBaseShares, 
 
   // Property tax first, split by who pays it, then the other revenues, largest first.
   const propertyTax = budget.revenues.find((line) => line.category === 'propertyTax')?.amount ?? 0;
-  const payerShares: [TaxPayer, number][] = [
-    ['homes', shares.homes],
-    ['apartments', shares.apartments],
-    ['businesses', shares.businesses],
-    ['otherProperty', shares.vacantLand + shares.farms],
-  ];
-  const totalShare = payerShares.reduce((sum, [, share]) => sum + share, 0);
-
-  for (const [payer, share] of payerShares) {
-    addSource(sourceId(payer), TAX_PAYER_LABELS[payer], (propertyTax * share) / totalShare);
+  for (const [payer, amount] of propertyTaxByPayer(propertyTax, shares)) {
+    addSource(sourceId(payer), TAX_PAYER_LABELS[payer], amount);
   }
 
   for (const line of budget.revenues) {

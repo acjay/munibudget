@@ -21,6 +21,7 @@ import type {
   RevenueCategory,
   TownFacts,
 } from './townFacts.ts';
+import { schoolBudgetFrom, schoolDistrictSchema } from './schoolBudget.ts';
 
 /** The number of percentage points in a whole, to turn percentages into fractions. */
 const PERCENT = 100;
@@ -118,6 +119,7 @@ const municipalitySchema = z.object({
   }),
   budget_revenues: budgetSideSchema,
   budget_appropriations: budgetSideSchema,
+  school_district: schoolDistrictSchema,
   census_acs: z.object({
     year: z.string(),
     tables: z.object({ B26001: z.object({ rows: z.array(censusSchema).min(1) }) }),
@@ -305,6 +307,7 @@ function toTownFacts(municipality: Municipality, prepared: string): TownFacts {
       source: 'Census ACS table B01003',
     },
     budget: budgetOf(municipality),
+    schools: schoolBudgetFrom(municipality.school_district, municipality.town.name),
     levy: {
       year: levy.year,
       source: levy.source,

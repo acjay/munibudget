@@ -2,7 +2,7 @@
  * The names and short explanations the page shows for each category, and how it formats money.
  */
 
-import type { AppropriationCategory, RevenueCategory } from '../data/townFacts.ts';
+import type { AppropriationCategory, RevenueCategory, SchoolSpendingCategory } from '../data/townFacts.ts';
 
 /** A category's name on the page, and a sentence on what it covers, for tooltips and tables. */
 export type CategoryLabel = {
@@ -56,6 +56,36 @@ export const APPROPRIATION_LABELS: Record<AppropriationCategory, CategoryLabel> 
   },
   grantFundedPrograms: { name: 'Grant programs', description: 'Programs paid for by the grants above.' },
   other: { name: 'Other', description: 'Spending that fits none of the other groups.' },
+};
+
+export const SCHOOL_SPENDING_LABELS: Record<SchoolSpendingCategory, CategoryLabel> = {
+  instruction: {
+    name: 'Classroom instruction',
+    description: 'Teachers and classes, including basic skills, bilingual education, activities and athletics.',
+  },
+  specialEducation: {
+    name: 'Special education',
+    description:
+      'Special education classes and aides, therapy, child study teams, and tuition for students placed elsewhere.',
+  },
+  studentSupport: {
+    name: 'Student support',
+    description: 'Nurses, guidance, attendance, curriculum, school libraries and teacher training.',
+  },
+  administration: {
+    name: 'Administration',
+    description: 'The district office, school principals, the business office and its computers.',
+  },
+  buildings: { name: 'Buildings', description: 'Running, cleaning, heating and maintaining the schools.' },
+  transportation: { name: 'Buses', description: 'Taking students to school and to programs elsewhere.' },
+  benefits: { name: 'Employee benefits', description: 'Health insurance, pensions and Social Security for staff.' },
+  capital: { name: 'Building projects', description: 'Equipment and construction, and money set aside for them.' },
+  debtService: { name: 'Debt payments', description: 'Payments on bonds for past school construction.' },
+  grantPrograms: {
+    name: 'Grant programs',
+    description: 'Programs paid for by state and federal grants, such as state-funded preschool and special education.',
+  },
+  other: { name: 'Other', description: 'Food services, and payments to charter schools for students who attend them.' },
 };
 
 const COMPACT_MONEY = new Intl.NumberFormat('en-US', {

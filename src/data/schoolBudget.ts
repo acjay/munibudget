@@ -1,0 +1,245 @@
+/**
+ * The reader for a school district's budget in a collected file: the district's User Friendly Budget
+ * Summary from the state Department of Education, line by line, plus its enrollment and the state's
+ * cost per pupil.
+ *
+ * `schoolDistrictSchema` names the fields the site uses. `schoolBudgetFrom` turns them into the site's
+ * `SchoolBudget`, grouping the spending lines by their account codes.
+ *
+ * ## How the budget is counted
+ *
+ * A district's budget has three funds: the operating budget (the general fund, accounts starting 10,
+ * 11, 12 and 13), grants (the special revenue fund, 20) and debt payments (the debt service fund, 40).
+ * Some money moves between them, such as reserves sent to pay debt. The budget prints those transfers
+ * as "Deduct" lines and prints a total net of them, which the site uses, so each dollar is counted
+ * once. The grouped spending must add up to that printed total, or `schoolBudgetFrom` throws.
+ */
+
+import { z } from 'zod';
+
+import type { BudgetCategoryTotal, SchoolBudget, SchoolSpendingCategory } from './townFacts.ts';
+
+/** How far apart two dollar figures may be and still agree, allowing for rounding in the sources. */
+const DOLLAR_TOLERANCE = 1;
+
+/** How many of a category's lines the site keeps, to name in its tooltip. */
+const LARGEST_LINES_KEPT = 3;
+
+/** The source of the state's cost per pupil. */
+const COST_PER_PUPIL_SOURCE = 'NJ Department of Education, Taxpayers’ Guide to Education Spending 2026';
+
+/**
+ * The spending category of each account code, by the start of the code, checked in order so the first
+ * match wins. The codes are the state's chart of accounts for school districts; an "X" stands for any
+ * digit, as the budget summary prints them.
+ */
+const SPENDING_CATEGORY_BY_ACCOUNT_PREFIX: [string, SchoolSpendingCategory][] = [
+  // Equipment, construction and money set aside for them.
+  ['12-', 'capital'],
+  ['10-60', 'capital'],
+  ['11-XXX-XXX-2XX', 'benefits'],
+  // Special education classes, tuition for students placed elsewhere (mostly special education),
+  // therapy, aides and the child study teams.
+  ['11-2XX-100', 'specialEducation'],
+  ['11-000-100', 'specialEducation'],
+  ['11-000-216', 'specialEducation'],
+  ['11-000-217', 'specialEducation'],
+  ['11-000-219', 'specialEducation'],
+  // Classes, including basic skills, bilingual education, summer school, activities and athletics.
+  ['11-1', 'instruction'],
+  ['11-230-100', 'instruction'],
+  ['11-240-100', 'instruction'],
+  ['11-4', 'instruction'],
+  ['13-', 'instruction'],
+  // Attendance, health, guidance, curriculum, school libraries and teacher training.
+  ['11-000-211', 'studentSupport'],
+  ['11-000-213', 'studentSupport'],
+  ['11-000-218', 'studentSupport'],
+  ['11-000-221', 'studentSupport'],
+  ['11-000-222', 'studentSupport'],
+  ['11-000-223', 'studentSupport'],
+  // The district office, school principals, business office and its computers.
+  ['11-000-230', 'administration'],
+  ['11-000-240', 'administration'],
+  ['11-000-251', 'administration'],
+  ['11-000-252', 'administration'],
+  ['11-000-26', 'buildings'],
+  ['11-000-270', 'transportation'],
+  // Food services, and payments to charter schools.
+  ['11-000-310', 'other'],
+  ['10-000', 'other'],
+];
+
+/** The labels of the lines that hold the funds' totals, as the budget summary prints them. */
+const NET_TOTAL_LABEL = 'Total Expenditures Net of Transfers';
+const GRANTS_TOTAL_LABEL = 'Total Special Revenue Funds';
+const DEBT_TOTAL_LABEL = 'Total Debt Service Funds';
+
+/** The words a line's label starts with when the line is a total, or a transfer to take out. */
+const TOTAL_PREFIX = 'Total';
+const GRAND_TOTAL_WORDS = 'Grand Total';
+const DEDUCT_PREFIX = 'Deduct';
+
+/** The words that start many of the summary's line labels, which the site leaves off. */
+const UNDISTRIBUTED_PREFIX = 'Undistributed Expenditures';
+
+const schoolLineSchema = z.object({
+  description: z.string(),
+  account: z.string().nullable(),
+  amount_2025_26: z.number().nullable(),
+});
+
+const perPupilSchema = z.record(z.string(), z.object({ value: z.number() }));
+
+export const schoolDistrictSchema = z.object({
+  year: z.string(),
+  source: z.string(),
+  district: z.string(),
+  revenues_general_fund: z.object({
+    local_levy_total: z.number(),
+    state_aid: z.number(),
+    fund_balance_and_other_sources: z.number(),
+  }),
+  spending_lines: z.array(schoolLineSchema),
+  enrollment: z.record(z.string(), z.object({ '2025-26_estimate': z.number().nullable().optional() })),
+  cost_per_pupil_tges: z.object({ budgetary_cost_per_pupil: z.object({ per_pupil: perPupilSchema }) }).optional(),
+});
+
+type SchoolDistrict = z.infer<typeof schoolDistrictSchema>;
+type SchoolLine = z.infer<typeof schoolLineSchema>;
+
+/** The category of an account code, or null if the site does not know the code. */
+function categoryOfAccount(account: string): SchoolSpendingCategory | null {
+  const match = SPENDING_CATEGORY_BY_ACCOUNT_PREFIX.find(([prefix]) => account.startsWith(prefix));
+
+  return match ? match[1] : null;
+}
+
+/** A line's label without the summary's long prefixes, e.g. "Student Transportation Services". */
+function shortLabel(description: string): string {
+  if (!description.startsWith(UNDISTRIBUTED_PREFIX)) {
+    return description;
+  }
+
+  return description.slice(UNDISTRIBUTED_PREFIX.length).replace(/^[-–\s]+/, '');
+}
+
+/** The amount on the line with exactly this label, or null if there is none. */
+function amountLabeled(lines: SchoolLine[], label: string): number | null {
+  const line = lines.find((candidate) => candidate.description.trim().toLowerCase() === label.toLowerCase());
+
+  return line ? (line.amount_2025_26 ?? 0) : null;
+}
+
+/** Whether a line belongs to the operating budget and is an item, not a total. */
+function isOperatingItem(line: SchoolLine): boolean {
+  const account = line.account;
+  if (account === null) {
+    return false;
+  }
+
+  const description = line.description.trim();
+
+  return (
+    !description.startsWith(TOTAL_PREFIX) &&
+    !description.includes(GRAND_TOTAL_WORDS) &&
+    !description.startsWith(DEDUCT_PREFIX) &&
+    !account.startsWith('20-') &&
+    !account.startsWith('40-')
+  );
+}
+
+/**
+ * The district's spending by category, largest first: the operating budget's items grouped by account,
+ * with the grant and debt funds as one category each, and transfers between funds taken out. Throws if
+ * an account is one the site does not know, or if the categories do not add up to the printed total.
+ */
+function spendingOf(district: SchoolDistrict, townName: string): BudgetCategoryTotal<SchoolSpendingCategory>[] {
+  const lines = district.spending_lines;
+  const linesByCategory = new Map<SchoolSpendingCategory, { label: string; amount: number }[]>();
+
+  /** Adds an amount to a category, under a label for its tooltip. */
+  function add(category: SchoolSpendingCategory, label: string, amount: number): void {
+    const categoryLines = linesByCategory.get(category) ?? [];
+    categoryLines.push({ label, amount });
+    linesByCategory.set(category, categoryLines);
+  }
+
+  for (const line of lines) {
+    const isDeduction = line.description.trim().startsWith(DEDUCT_PREFIX);
+    if (!isOperatingItem(line) && !isDeduction) {
+      continue;
+    }
+
+    const account = line.account ?? '';
+    const category = categoryOfAccount(account);
+    if (!category) {
+      throw new Error(`${townName} schools: the account ${account} ("${line.description}") is not one the site knows.`);
+    }
+
+    const amount = line.amount_2025_26 ?? 0;
+    add(category, shortLabel(line.description), isDeduction ? -amount : amount);
+  }
+
+  add('grantPrograms', GRANTS_TOTAL_LABEL, amountLabeled(lines, GRANTS_TOTAL_LABEL) ?? 0);
+  add('debtService', DEBT_TOTAL_LABEL, amountLabeled(lines, DEBT_TOTAL_LABEL) ?? 0);
+
+  const totals = [...linesByCategory.entries()]
+    .map(([category, categoryLines]) => ({
+      category,
+      amount: categoryLines.reduce((total, line) => total + line.amount, 0),
+      largestLines: categoryLines
+        .filter((line) => line.amount > 0 && !line.label.startsWith(TOTAL_PREFIX))
+        .sort((first, second) => second.amount - first.amount)
+        .slice(0, LARGEST_LINES_KEPT),
+    }))
+    .filter((total) => total.amount > 0)
+    .sort((first, second) => second.amount - first.amount);
+
+  const printedTotal = amountLabeled(lines, NET_TOTAL_LABEL);
+  const sum = totals.reduce((total, line) => total + line.amount, 0);
+  if (printedTotal === null || Math.abs(sum - printedTotal) > DOLLAR_TOLERANCE) {
+    throw new Error(`${townName} schools: spending adds up to ${sum}, but the budget prints ${printedTotal}.`);
+  }
+
+  return totals;
+}
+
+/** The latest of the state's per-pupil amounts, which is the budgeted one for the school year. */
+function costPerPupilOf(district: SchoolDistrict): SchoolBudget['costPerPupil'] {
+  const amounts = Object.values(district.cost_per_pupil_tges?.budgetary_cost_per_pupil.per_pupil ?? {});
+  const latest = amounts.at(-1);
+
+  return latest ? { value: latest.value, source: COST_PER_PUPIL_SOURCE } : null;
+}
+
+/**
+ * The site's `SchoolBudget` for a collected school district. Takes the district's entry and the town's
+ * name, for error messages. Throws if the spending does not add up to the printed total, or if the
+ * revenues the site splits out add up to more than it.
+ */
+export function schoolBudgetFrom(district: SchoolDistrict, townName: string): SchoolBudget {
+  const spending = spendingOf(district, townName);
+  const total = spending.reduce((sum, line) => sum + line.amount, 0);
+  const generalFund = district.revenues_general_fund;
+  const known = generalFund.local_levy_total + generalFund.state_aid + generalFund.fund_balance_and_other_sources;
+  if (known > total + DOLLAR_TOLERANCE) {
+    throw new Error(`${townName} schools: the levy, state aid and reserves add up to more than the budget.`);
+  }
+
+  return {
+    district: district.district,
+    schoolYear: district.year.split(' ')[0].replace('-', '–'),
+    source: `NJ Department of Education, User Friendly Budget Summary, ${district.district}`,
+    total,
+    revenues: {
+      propertyTax: generalFund.local_levy_total,
+      stateAid: generalFund.state_aid,
+      reserves: generalFund.fund_balance_and_other_sources,
+      other: Math.max(0, total - known),
+    },
+    spending,
+    enrolled: district.enrollment['On Roll Subtotal']?.['2025-26_estimate'] ?? null,
+    costPerPupil: costPerPupilOf(district),
+  };
+}

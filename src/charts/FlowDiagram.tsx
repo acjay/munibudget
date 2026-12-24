@@ -34,7 +34,12 @@ import { useTooltip } from './tooltip.tsx';
 
 /** The narrowest the diagram is drawn, in pixels, so its labels fit; narrower screens scroll. */
 const MIN_WIDTH = 760;
-const HEIGHT = 720;
+
+/** The shortest the diagram is drawn, in pixels. */
+const MIN_HEIGHT = 560;
+
+/** The height the diagram allows for each node in its fullest column, in pixels, so labels do not crowd. */
+const ROW_HEIGHT = 42;
 
 /** Room above the top node and below the bottom one, in pixels, for half a label's height and more. */
 const VERTICAL_MARGIN = 12;
@@ -85,6 +90,12 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
   const [highlight, setHighlight] = useState<Highlight>(null);
   const tooltip = useTooltip();
   const width = Math.max(containerWidth, MIN_WIDTH);
+  const fullestColumn = Math.max(
+    ...(['source', 'body', 'use'] as const).map(
+      (column) => graph.nodes.filter((node) => node.column === column).length,
+    ),
+  );
+  const height = Math.max(MIN_HEIGHT, fullestColumn * ROW_HEIGHT + 2 * VERTICAL_MARGIN);
 
   // Fit the diagram to its container's width, down to the narrowest it can be drawn.
   useLayoutEffect(() => {
@@ -108,7 +119,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
       .linkSort(null)
       .extent([
         [LEFT_LABEL_ROOM, VERTICAL_MARGIN],
-        [width - RIGHT_LABEL_ROOM, HEIGHT - VERTICAL_MARGIN],
+        [width - RIGHT_LABEL_ROOM, height - VERTICAL_MARGIN],
       ]);
 
     return generator({
@@ -120,7 +131,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
         value: link.perResident,
       })),
     });
-  }, [graph, width]);
+  }, [graph, width, height]);
 
   const nodeName = (node: string | number | LaidOutNode): string => (typeof node === 'object' ? node.name : '');
   const drawLink = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
@@ -154,7 +165,7 @@ export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDi
         </p>
       )}
       <div className="flow-scroll" ref={containerRef}>
-        <svg width={width} height={HEIGHT} role="img" aria-label={label} className="flow-svg">
+        <svg width={width} height={height} role="img" aria-label={label} className="flow-svg">
           <g className="flow-links">
             {layout.links.map((link) => {
               const key = linkKey(link);
