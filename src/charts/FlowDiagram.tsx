@@ -5,8 +5,8 @@
  *
  * ## Design
  *
- * Color shows which body the money belongs to, in the same order as the tax bill chart: schools,
- * town, county, library, open space. Sources are gray, as they feed several bodies. Bands are a light
+ * Color shows which body the money belongs to, in the same order as the property tax chart: schools,
+ * town, county, library. Sources are gray, as they can feed several bodies. Bands are a light
  * wash of their body's color; pointing at a node or band darkens the bands it touches and fades the
  * rest. With `shouldHighlightResidential`, the bands of property tax on homes and apartments are lit
  * while nothing is pointed at, and the rest muted, so the reader sees what residents pay through
@@ -28,13 +28,9 @@ import {
   type FlowLink,
   type FlowNode,
 } from '../budget/flows.ts';
-import { formatMoney, formatPercent } from '../budget/labels.ts';
-import type { LevyComponent } from '../data/types.ts';
+import { formatMoney, formatPercent, LEVY_BODY_ORDER, type LevyBody } from '../budget/labels.ts';
 import { DataTable } from './DataTable.tsx';
 import { useTooltip } from './tooltip.tsx';
-
-/** The categorical color slot of each body, matching the tax bill chart's order. */
-const BODY_SLOTS: Record<LevyComponent, number> = { school: 1, municipal: 2, county: 3, library: 4, openSpace: 5 };
 
 /** The narrowest the diagram is drawn, in pixels, so its labels fit; narrower screens scroll. */
 const MIN_WIDTH = 760;
@@ -79,8 +75,8 @@ function linkKey(link: FlowLink): string {
 }
 
 /** The fill of a node or band: its body's color, or the neutral color for sources. */
-function colorOf(body: LevyComponent | null): string {
-  return body ? `var(--series-${BODY_SLOTS[body]})` : 'var(--flow-source)';
+function colorOf(body: LevyBody | null): string {
+  return body ? `var(--series-${LEVY_BODY_ORDER.indexOf(body) + 1})` : 'var(--flow-source)';
 }
 
 export function FlowDiagram({ graph, label, shouldHighlightResidential }: FlowDiagramProps): ReactElement {

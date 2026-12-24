@@ -7,12 +7,20 @@
 
 import { useId, useState, type ChangeEvent, type ReactElement } from 'react';
 
-import { formatMoney, formatMoneyCompact } from '../budget/labels.ts';
+import { formatMoney, formatMoneyCompact, formatMoneyWithCents } from '../budget/labels.ts';
 
 /** Round yearly costs to start from, in dollars. */
 const EXAMPLE_COSTS = [50_000, 100_000, 250_000, 1_000_000];
 
 const MONTHS_PER_YEAR = 12;
+
+/** Below this many dollars, amounts show their cents, so a small cost does not round to $0 or $1. */
+const SHOW_CENTS_BELOW = 100;
+
+/** An amount in dollars, with cents if it is small. */
+function formatHomeCost(amount: number): string {
+  return amount < SHOW_CENTS_BELOW ? formatMoneyWithCents(amount) : formatMoney(amount);
+}
 
 type CostCalculatorProps = {
   /** The fraction of a town-wide levy that the average home pays. */
@@ -59,11 +67,11 @@ export function CostCalculator({ averageHomeShare, year }: CostCalculatorProps):
       </div>
 
       <p className="calculator-result" aria-live="polite">
-        <strong>{formatMoney(homeCost)} a year</strong> on the average home’s tax bill, about{' '}
-        {formatMoney(homeCost / MONTHS_PER_YEAR)} a month, if property tax paid for all of it.
+        <strong>{formatHomeCost(homeCost)} a year</strong> on the average home’s tax bill, about{' '}
+        {formatHomeCost(homeCost / MONTHS_PER_YEAR)} a month, if property tax paid for all of it.
       </p>
       <p className="note">
-        Worked out from {year}’s values: the average home’s assessed value over all taxable value. Businesses and
+        Worked out from {year}’s figures: the average home’s tax bill over all the property tax levied. Businesses and
         apartment owners would pay their share too, by the value of their property. Under the state’s 2% cap on levy
         increases, a new cost may also mean cutting another.
       </p>

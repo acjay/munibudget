@@ -2,7 +2,7 @@
  * The names and short explanations the page shows for each category, and how it formats money.
  */
 
-import type { LevyComponent, PropertyClass, RevenueSource, SpendingFunction } from '../data/types.ts';
+import type { AppropriationCategory, RevenueCategory } from '../data/townFacts.ts';
 
 /** A category's name on the page, and a sentence on what it covers, for tooltips and tables. */
 export type CategoryLabel = {
@@ -10,54 +10,52 @@ export type CategoryLabel = {
   description: string;
 };
 
-export const LEVY_LABELS: Record<LevyComponent, CategoryLabel> = {
-  school: { name: 'Schools', description: 'The local school district’s levy.' },
-  municipal: { name: 'Town', description: 'The town’s own budget: police, public works, parks and more.' },
-  county: { name: 'County', description: 'The county’s levy, shared among its towns by property value.' },
+/** The bodies that levy property tax, in the order the page shows them, which also sets their colors. */
+export type LevyBody = 'schools' | 'town' | 'county' | 'library';
+
+export const LEVY_BODY_ORDER: LevyBody[] = ['schools', 'town', 'county', 'library'];
+
+export const LEVY_BODY_LABELS: Record<LevyBody, CategoryLabel> = {
+  schools: { name: 'Schools', description: 'The school district’s levy.' },
+  town: { name: 'Town', description: 'The town’s own levy: police, public works, parks and the rest of its budget.' },
+  county: { name: 'County', description: 'The county’s levies, shared among its towns by property value.' },
   library: { name: 'Library', description: 'The public library, which has its own line on the tax bill.' },
-  openSpace: { name: 'Open space', description: 'The town and county open space trust funds.' },
 };
 
-export const PROPERTY_CLASS_LABELS: Record<PropertyClass, CategoryLabel> = {
-  homes: { name: 'Homes', description: 'Houses with one to four families (property class 2).' },
-  apartments: { name: 'Apartments', description: 'Buildings with five or more apartments (class 4C).' },
-  commercial: { name: 'Commercial', description: 'Stores, offices and other businesses (class 4A).' },
-  industrial: { name: 'Industrial', description: 'Factories and warehouses (class 4B).' },
-  other: { name: 'Other', description: 'Vacant land and farms (classes 1, 3A and 3B).' },
-};
-
-export const REVENUE_LABELS: Record<RevenueSource, CategoryLabel> = {
-  propertyTax: { name: 'Property tax', description: 'The town’s share of the property tax.' },
+export const REVENUE_LABELS: Record<RevenueCategory, CategoryLabel> = {
+  propertyTax: { name: 'Property tax', description: 'The town’s property tax levy, including the library’s.' },
   surplus: { name: 'Surplus used', description: 'Money left over from past years, spent this year.' },
-  localRevenues: { name: 'Fees and permits', description: 'Fees, permits, fines, court costs and interest.' },
+  localRevenues: { name: 'Fees and permits', description: 'Licenses, fees, permits, fines, court costs and interest.' },
+  stateAid: { name: 'State aid', description: 'Formula aid from the state, such as the Energy Receipts Tax.' },
+  grants: { name: 'Grants', description: 'Grants for specific programs, each matched by spending on it.' },
   pilots: {
     name: 'Payments in lieu of taxes',
     description: 'Paid by developments with tax exemptions, instead of property tax. Schools get none of it.',
   },
-  stateAid: { name: 'State aid', description: 'Formula aid from the state (CMPTRA and Energy Receipts Tax).' },
-  grants: { name: 'Grants', description: 'Grants for specific programs, each matched by spending on it.' },
-  otherRevenue: { name: 'Other', description: 'Other revenue, such as shared-service payments from other towns.' },
+  otherRevenue: { name: 'Other revenue', description: 'Other revenue, such as payments from other agencies.' },
 };
 
-export const SPENDING_LABELS: Record<SpendingFunction, CategoryLabel> = {
-  police: { name: 'Police', description: 'The police department’s salaries and costs.' },
-  fireAndEms: { name: 'Fire and EMS', description: 'Fire protection and emergency medical services.' },
+export const APPROPRIATION_LABELS: Record<AppropriationCategory, CategoryLabel> = {
+  police: { name: 'Police', description: 'The police department and dispatch.' },
+  fireAndEms: { name: 'Fire and EMS', description: 'Fire protection, hydrants and emergency medical services.' },
   publicWorks: { name: 'Public works', description: 'Streets, trash and recycling, buildings and grounds.' },
   parksAndRecreation: { name: 'Parks and recreation', description: 'Parks, fields and recreation programs.' },
   generalGovernment: {
     name: 'General government',
-    description: 'Administration, finance, the clerk, tax assessment, legal and engineering.',
+    description: 'Administration, the council, finance, the clerk, tax assessment, legal, engineering and the court.',
   },
+  library: { name: 'Library', description: 'The public library.' },
   insurance: { name: 'Insurance', description: 'Employee health benefits and liability insurance.' },
   pensions: { name: 'Pensions', description: 'State pension contributions and Social Security.' },
-  utilities: { name: 'Utilities', description: 'Electricity, gas, water and phones for town buildings.' },
-  debtService: { name: 'Debt service', description: 'Payments on bonds and notes for past projects.' },
-  capital: { name: 'Capital projects', description: 'Projects paid for in cash this year, rather than borrowed.' },
+  utilities: { name: 'Utilities', description: 'Electricity, gas, water, phones and street lighting.' },
+  debtService: { name: 'Debt payments', description: 'Payments on bonds and notes for past projects.' },
+  capital: { name: 'Projects paid in cash', description: 'Capital projects paid for this year, rather than borrowed.' },
   uncollectedTaxReserve: {
-    name: 'Reserve for uncollected taxes',
-    description: 'Set aside by state law, for taxes that may go unpaid.',
+    name: 'Reserve for unpaid taxes',
+    description: 'Set aside by state law, for property taxes that may go unpaid.',
   },
-  grantFundedPrograms: { name: 'Grant-funded programs', description: 'Programs paid for by the grants above.' },
+  grantFundedPrograms: { name: 'Grant programs', description: 'Programs paid for by the grants above.' },
+  other: { name: 'Other', description: 'Spending that fits none of the other groups.' },
 };
 
 const COMPACT_MONEY = new Intl.NumberFormat('en-US', {
@@ -68,6 +66,8 @@ const COMPACT_MONEY = new Intl.NumberFormat('en-US', {
 });
 
 const WHOLE_MONEY = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+
+const MONEY_WITH_CENTS = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
 const PERCENT = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 0 });
 
@@ -91,6 +91,11 @@ export function formatMoneyCompact(amount: number): string {
 /** An amount in whole dollars, e.g. $13,875. */
 export function formatMoney(amount: number): string {
   return WHOLE_MONEY.format(amount);
+}
+
+/** An amount in dollars and cents, e.g. $2.47. */
+export function formatMoneyWithCents(amount: number): string {
+  return MONEY_WITH_CENTS.format(amount);
 }
 
 /** A fraction as a whole percentage, e.g. 0.574 as 57%. */

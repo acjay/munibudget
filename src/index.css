@@ -10,8 +10,6 @@
   --text-secondary: #666666;
   --hairline: #e7e7e7;
   --border: rgba(11, 11, 11, 0.1);
-  --banner: #fff4d6;
-  --banner-text: #5c4300;
   --series-1: #257de0;
   --series-2: #f47230;
   --series-3: #00b894;
@@ -39,8 +37,6 @@
     --text-secondary: #9c9c9c;
     --hairline: #303030;
     --border: rgba(255, 255, 255, 0.1);
-    --banner: #3a2f10;
-    --banner-text: #f5dc9a;
     --series-1: #338ced;
     --series-2: #e76624;
     --series-3: #00a888;
@@ -103,14 +99,6 @@ section {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
   color: var(--text-secondary);
-}
-
-.mock-banner {
-  margin: 0 0 1rem;
-  padding: 0.6rem 0.9rem;
-  border-radius: 8px;
-  background: var(--banner);
-  color: var(--banner-text);
 }
 
 .hero-label {
@@ -182,52 +170,6 @@ section {
   width: 10px;
   height: 10px;
   border-radius: 2px;
-}
-
-/* Bar lists: bars 16px thick, square at the baseline, rounded 4px at the tip. */
-.bar-list {
-  margin: 0;
-  --bar-value-room: 3.5rem;
-}
-
-.bar-list ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bar-row {
-  display: grid;
-  grid-template-columns: minmax(7rem, 40%) 1fr;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 3px 0;
-  font-size: 0.9rem;
-  border-radius: 4px;
-}
-
-.bar-row:hover,
-.bar-row:focus-visible {
-  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
-}
-
-.bar-track {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border-left: 1px solid var(--hairline);
-}
-
-.bar {
-  flex: none;
-  height: 16px;
-  border-radius: 0 4px 4px 0;
-  background: var(--bar);
-}
-
-.bar-value {
-  color: var(--text-secondary);
-  font-variant-numeric: tabular-nums;
 }
 
 .budget-columns {
@@ -448,22 +390,6 @@ section {
   }
 }
 
-/* The residential share: one large figure, with its parts beside it. */
-.share-callout {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.75rem 2rem;
-  margin: 0 0 1rem;
-  padding: 0.9rem 1rem;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--text-primary) 4%, transparent);
-}
-
-.share-callout-main .share-value {
-  font-size: 2.25rem;
-}
-
 .share-label {
   margin: 0;
   font-size: 0.85rem;
@@ -477,12 +403,7 @@ section {
   line-height: 1.15;
 }
 
-.share-note {
-  margin: -0.4rem 0 1rem;
-  max-width: 44rem;
-}
-
-/* The draft notice: the same look as the mock banner, but for real, partial data. */
+/* The draft notice at the top of the page. */
 .draft-banner {
   margin: 0 0 1rem;
   padding: 0.6rem 0.9rem;
@@ -495,18 +416,12 @@ section {
   color: var(--text-secondary);
 }
 
-/* A section drawn with made-up numbers: a dashed frame sets it apart from the real figures. */
-.preview-section {
-  outline: 2px dashed color-mix(in srgb, var(--banner-text) 55%, transparent);
-  outline-offset: -2px;
-}
-
 /* A row of figures under a section's main figure. */
 .stat-row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem 2rem;
-  margin: 0 0 1rem;
+  margin: 1rem 0;
 }
 
 /* A gap where a chart will go once its data is collected. */
@@ -559,4 +474,58 @@ section {
 /* A second heading inside a section, set apart from the figures above it. */
 h3.subsection {
   margin-top: 1.75rem;
+}
+
+.header-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.town-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.town-picker select {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 25%, transparent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.opening {
+  margin-top: 0.5rem;
+  font-size: 1.15rem;
+}
+
+/* Two segmented bars side by side, to compare one split with another. */
+.compare-bars {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem 2rem;
+  margin: 0.5rem 0 1rem;
+}
+
+.compare-bars h3 {
+  margin: 0 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.note-list {
+  max-width: 44rem;
+  margin: 0.75rem 0 0;
+  padding-left: 1.25rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.note-list li + li {
+  margin-top: 0.35rem;
 }

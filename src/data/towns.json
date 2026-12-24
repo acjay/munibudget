@@ -1,0 +1,2042 @@
+[
+  {
+    "key": "edison",
+    "place": "Edison",
+    "kind": "township",
+    "county": "Middlesex",
+    "prepared": "2026-12-24",
+    "population": {
+      "value": 108164,
+      "marginOfError": 89,
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS table B01003"
+    },
+    "budget": {
+      "year": 2025,
+      "source": "2025 adopted budget (town_edison/1205_certifiedadoptbudget_2025.pdf)",
+      "total": 175549332.89,
+      "revenues": [
+        {
+          "category": "propertyTax",
+          "amount": 118704622.5,
+          "largestLines": [
+            {
+              "label": "Local Tax for Municipal Purposes Including Reserve for Uncollected Taxes",
+              "amount": 111662081.5
+            },
+            {
+              "label": "Minimum Library Tax",
+              "amount": 7042541
+            }
+          ]
+        },
+        {
+          "category": "stateAid",
+          "amount": 16252954,
+          "largestLines": [
+            {
+              "label": "Energy Receipts Tax (P.L. 1997, Chapters 162 & 167)",
+              "amount": 16234026
+            },
+            {
+              "label": "Garden State Trust",
+              "amount": 18928
+            }
+          ]
+        },
+        {
+          "category": "localRevenues",
+          "amount": 15887837.52,
+          "largestLines": [
+            {
+              "label": "Uniform Construction Code Fees",
+              "amount": 4625000
+            },
+            {
+              "label": "Interest on Investments and Deposits",
+              "amount": 4500000
+            },
+            {
+              "label": "Fees and Permits",
+              "amount": 2214000
+            }
+          ]
+        },
+        {
+          "category": "surplus",
+          "amount": 15300000,
+          "largestLines": [
+            {
+              "label": "Surplus Anticipated",
+              "amount": 15300000
+            }
+          ]
+        },
+        {
+          "category": "otherRevenue",
+          "amount": 4157793.36,
+          "largestLines": [
+            {
+              "label": "Municipal Hotel Tax",
+              "amount": 1275000
+            },
+            {
+              "label": "General Capital Fund Balance",
+              "amount": 1150000
+            },
+            {
+              "label": "Uniform Fire Safety Act",
+              "amount": 675000
+            }
+          ]
+        },
+        {
+          "category": "pilots",
+          "amount": 3000000,
+          "largestLines": [
+            {
+              "label": "Payment-in-Lieu of Taxes - Tax Exempt Property",
+              "amount": 3000000
+            }
+          ]
+        },
+        {
+          "category": "grants",
+          "amount": 2246125.51,
+          "largestLines": [
+            {
+              "label": "NJDCA CSFR Amboy Avenue Revitalization",
+              "amount": 1000000
+            },
+            {
+              "label": "Municipal Aid Central Ave Bikeway & Sidewalk",
+              "amount": 447804
+            },
+            {
+              "label": "NJDOT Edison JCP&L Bikeway Project",
+              "amount": 348000
+            }
+          ]
+        }
+      ],
+      "appropriations": [
+        {
+          "category": "insurance",
+          "amount": 35905345,
+          "largestLines": [
+            {
+              "label": "Group Insurance Plan",
+              "amount": 31000000
+            },
+            {
+              "label": "Other Insurance & Surety Bonds",
+              "amount": 4507782
+            },
+            {
+              "label": "Other Insurance & Surety Bonds",
+              "amount": 347563
+            }
+          ]
+        },
+        {
+          "category": "police",
+          "amount": 33337596.319999997,
+          "largestLines": [
+            {
+              "label": "Police",
+              "amount": 31276403.74
+            },
+            {
+              "label": "Police",
+              "amount": 1501500
+            },
+            {
+              "label": "Police Vehicle Maintenance",
+              "amount": 290692.58
+            }
+          ]
+        },
+        {
+          "category": "fireAndEms",
+          "amount": 28254920.8,
+          "largestLines": [
+            {
+              "label": "Division of Fire - Salaries and Wages",
+              "amount": 23973847.95
+            },
+            {
+              "label": "Fire Hydrant Services",
+              "amount": 1800000
+            },
+            {
+              "label": "Division of Fire - Other Expenses",
+              "amount": 1194171
+            }
+          ]
+        },
+        {
+          "category": "pensions",
+          "amount": 19536032.43,
+          "largestLines": [
+            {
+              "label": "Police and Firemen's Retirement System of NJ",
+              "amount": 13967607
+            },
+            {
+              "label": "Public Employees' Retirement System",
+              "amount": 3043399.18
+            },
+            {
+              "label": "Social Security System (O.A.S.I.)",
+              "amount": 2465026.25
+            }
+          ]
+        },
+        {
+          "category": "generalGovernment",
+          "amount": 12404146.389999999,
+          "largestLines": [
+            {
+              "label": "Construction Official - Salaries and Wages",
+              "amount": 1745962.61
+            },
+            {
+              "label": "DEPARTMENT OF LAW - Other Expenses",
+              "amount": 875200
+            },
+            {
+              "label": "Administration",
+              "amount": 817578.13
+            }
+          ]
+        },
+        {
+          "category": "publicWorks",
+          "amount": 10194950.43,
+          "largestLines": [
+            {
+              "label": "Division of Streets - Salaries and Wages",
+              "amount": 2571325.83
+            },
+            {
+              "label": "Division of Public Buildings - Salaries and Wages",
+              "amount": 2237173.98
+            },
+            {
+              "label": "Fuels and Lubricants for Mun. Equip.",
+              "amount": 1363972
+            }
+          ]
+        },
+        {
+          "category": "debtService",
+          "amount": 9392500,
+          "largestLines": [
+            {
+              "label": "Payment of Bond Principal",
+              "amount": 4765000
+            },
+            {
+              "label": "Interest on Notes",
+              "amount": 2676400
+            },
+            {
+              "label": "Interest on Bonds",
+              "amount": 1889500
+            }
+          ]
+        },
+        {
+          "category": "library",
+          "amount": 7042541.05,
+          "largestLines": [
+            {
+              "label": "Maintenance of Free Public Library",
+              "amount": 7042541.05
+            }
+          ]
+        },
+        {
+          "category": "other",
+          "amount": 6452464.57,
+          "largestLines": [
+            {
+              "label": "Emergency Dispatch 911",
+              "amount": 1989748.34
+            },
+            {
+              "label": "5 Years (N.J.S.A. 40A:4-55)",
+              "amount": 1175055.54
+            },
+            {
+              "label": "Animal Shelter - Salaries and Wages",
+              "amount": 713858.76
+            }
+          ]
+        },
+        {
+          "category": "parksAndRecreation",
+          "amount": 6058764.07,
+          "largestLines": [
+            {
+              "label": "Division of Recreation - Salaries and Wages",
+              "amount": 2472511.49
+            },
+            {
+              "label": "Division of Parks - Salaries and Wages",
+              "amount": 2436052.58
+            },
+            {
+              "label": "Division of Recreation - Other Expenses",
+              "amount": 675900
+            }
+          ]
+        },
+        {
+          "category": "grantFundedPrograms",
+          "amount": 2256604.26,
+          "largestLines": [
+            {
+              "label": "NJDCA CSFR Amboy Ave Revitalization",
+              "amount": 1000000
+            },
+            {
+              "label": "Municipal Aid Central Ave and Bikeway & Sidewalk",
+              "amount": 447804
+            },
+            {
+              "label": "NJDOT Edison JCP&L Bikeway Project",
+              "amount": 348000
+            }
+          ]
+        },
+        {
+          "category": "utilities",
+          "amount": 1761822,
+          "largestLines": [
+            {
+              "label": "Street Lighting",
+              "amount": 1000000
+            },
+            {
+              "label": "Heat, Light & Power",
+              "amount": 544670
+            },
+            {
+              "label": "Telephone",
+              "amount": 217152
+            }
+          ]
+        },
+        {
+          "category": "uncollectedTaxReserve",
+          "amount": 1651645.57,
+          "largestLines": [
+            {
+              "label": "Reserve for Uncollected Taxes",
+              "amount": 1651645.57
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 1300000,
+          "largestLines": [
+            {
+              "label": "Capital Improvement Fund",
+              "amount": 1300000
+            }
+          ]
+        }
+      ]
+    },
+    "levy": {
+      "year": 2025,
+      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "schools": 235013168,
+      "county": 74092242.16000001,
+      "town": 112410743.15,
+      "library": 7042541,
+      "total": 428558694.31,
+      "netTaxableValue": 7486616500,
+      "ratePer100": 5.7250000000000005,
+      "districts": [
+        {
+          "name": "Garbage District G01",
+          "levy": 10571895.68
+        }
+      ]
+    },
+    "taxBaseShares": {
+      "year": 2024,
+      "source": "MOD-IV 2024 tax list",
+      "homes": 0.629,
+      "apartments": 0.066,
+      "businesses": 0.29,
+      "vacantLand": 0.013999999999999999,
+      "farms": 0
+    },
+    "residents": {
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS tables B25033 and B26001",
+      "inHomes": {
+        "estimate": 79367,
+        "marginOfError": 2797.6
+      },
+      "inApartments": {
+        "estimate": 27010,
+        "marginOfError": 1834.1
+      },
+      "inOtherHousing": {
+        "estimate": 602,
+        "marginOfError": 236.9
+      },
+      "inGroupQuarters": {
+        "estimate": 1185,
+        "marginOfError": 24
+      }
+    },
+    "condominiums": {
+      "year": 2025,
+      "source": "MOD-IV 2025 tax list",
+      "unitsInLargeComplexes": 4942,
+      "shareOfHomesValueInLargeComplexes": 0.12540759595012693
+    },
+    "typicalHome": {
+      "year": 2024,
+      "averageBill": {
+        "value": 10513,
+        "year": 2024,
+        "source": "Taxation AvgTax2024.pdf"
+      },
+      "averageAssessment": null,
+      "averageSalePrice": null,
+      "effectiveRate": {
+        "value": 0.02086,
+        "year": 2024,
+        "source": "Taxation rate report 2024"
+      },
+      "shareOfLevy": 0.00002470864113061668
+    },
+    "equalizedValuePerResident": [
+      {
+        "year": 2022,
+        "value": 178430
+      },
+      {
+        "year": 2024,
+        "value": 188614
+      },
+      {
+        "year": 2025,
+        "value": 197576
+      }
+    ],
+    "debt": {
+      "year": 2025,
+      "source": "Annual Debt Statement",
+      "netDebt": 198585707,
+      "shareOfEqualizedValue": 0.00895
+    },
+    "notCollected": [
+      "item 5: Middlesex County adopted budget (total budget, county tax levy before apportionment) and a printed apportionment ratio",
+      "item 7: condominium parcels in buildings of 5 or more units",
+      "item 8: PILOTs by agreement",
+      "2026 MOD-IV condominium counts and ACS vintages other than 2020-2024"
+    ]
+  },
+  {
+    "key": "highland-park",
+    "place": "Highland Park",
+    "kind": "borough",
+    "county": "Middlesex",
+    "prepared": "2026-12-24",
+    "population": {
+      "value": 15121,
+      "marginOfError": 33,
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS table B01003"
+    },
+    "budget": null,
+    "levy": {
+      "year": 2025,
+      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "schools": 35642962,
+      "county": 7228995.76,
+      "town": 14841753.48,
+      "library": 693515.11,
+      "total": 58407226.349999994,
+      "netTaxableValue": 2145431100,
+      "ratePer100": 2.723,
+      "districts": [
+        {
+          "name": "Business Improv. District S01",
+          "levy": 183644
+        }
+      ]
+    },
+    "taxBaseShares": {
+      "year": 2024,
+      "source": "MOD-IV 2024 tax list",
+      "homes": 0.713,
+      "apartments": 0.21,
+      "businesses": 0.07200000000000001,
+      "vacantLand": 0.005,
+      "farms": 0
+    },
+    "residents": {
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS tables B25033 and B26001",
+      "inHomes": {
+        "estimate": 11672,
+        "marginOfError": 1273.2
+      },
+      "inApartments": {
+        "estimate": 3392,
+        "marginOfError": 601.7
+      },
+      "inOtherHousing": {
+        "estimate": 0,
+        "marginOfError": 44
+      },
+      "inGroupQuarters": {
+        "estimate": 57,
+        "marginOfError": 8
+      }
+    },
+    "condominiums": {
+      "year": 2025,
+      "source": "MOD-IV 2025 tax list",
+      "unitsInLargeComplexes": 500,
+      "shareOfHomesValueInLargeComplexes": 0.13834137129511379
+    },
+    "typicalHome": {
+      "year": 2024,
+      "averageBill": {
+        "value": 12310,
+        "year": 2024,
+        "source": "Taxation AvgTax2024.pdf"
+      },
+      "averageAssessment": null,
+      "averageSalePrice": null,
+      "effectiveRate": {
+        "value": 0.02881,
+        "year": 2024,
+        "source": "Taxation rate report 2024"
+      },
+      "shareOfLevy": 0.00022387216594523752
+    },
+    "equalizedValuePerResident": [
+      {
+        "year": 2022,
+        "value": 93948
+      },
+      {
+        "year": 2024,
+        "value": 126209
+      },
+      {
+        "year": 2025,
+        "value": 137843
+      }
+    ],
+    "debt": null,
+    "notCollected": [
+      "items 2 and 3: municipal budget by line",
+      "item 5: Middlesex County adopted budget (total budget, county tax levy before apportionment) and a printed apportionment ratio",
+      "item 7: condominium parcels in buildings of 5 or more units",
+      "item 8: PILOTs by agreement",
+      "item 8: Annual Debt Statement for December 31, 2025",
+      "item 8: opening and closing surplus (AFS/audit)",
+      "2026 MOD-IV condominium counts and ACS vintages other than 2020-2024"
+    ]
+  },
+  {
+    "key": "metuchen",
+    "place": "Metuchen",
+    "kind": "borough",
+    "county": "Middlesex",
+    "prepared": "2026-12-24",
+    "population": {
+      "value": 15144,
+      "marginOfError": 39,
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS table B01003"
+    },
+    "budget": {
+      "year": 2025,
+      "source": "2025 adopted budget (town_metuchen/2025/1308-2025-adopted-budget__pdf_2025_Adopted_Budget__pdf_1.16_MB.pdf)",
+      "total": 26578725.97,
+      "revenues": [
+        {
+          "category": "propertyTax",
+          "amount": 18946469.330000002,
+          "largestLines": [
+            {
+              "label": "Local Tax for Municipal Purposes Including Reserve for Uncollected Taxes",
+              "amount": 17833176.01
+            },
+            {
+              "label": "Minimum Library Tax",
+              "amount": 1113293.32
+            }
+          ]
+        },
+        {
+          "category": "surplus",
+          "amount": 2400000,
+          "largestLines": [
+            {
+              "label": "Surplus Anticipated",
+              "amount": 2400000
+            }
+          ]
+        },
+        {
+          "category": "localRevenues",
+          "amount": 1893648,
+          "largestLines": [
+            {
+              "label": "Interest on Investments and Deposits",
+              "amount": 722000
+            },
+            {
+              "label": "Uniform Construction Code Fees",
+              "amount": 473100
+            },
+            {
+              "label": "Municipal Court",
+              "amount": 230000
+            }
+          ]
+        },
+        {
+          "category": "stateAid",
+          "amount": 1542116.13,
+          "largestLines": [
+            {
+              "label": "Energy Receipts Tax (P.L. 1997, Chapters 162 & 167)",
+              "amount": 1466233
+            },
+            {
+              "label": "Municipal Relief Fund",
+              "amount": 75883.13
+            }
+          ]
+        },
+        {
+          "category": "otherRevenue",
+          "amount": 1268333.3399999999,
+          "largestLines": [
+            {
+              "label": "CAPITAL SURPLUS",
+              "amount": 430000
+            },
+            {
+              "label": "Receipts from Delinquent Taxes",
+              "amount": 430000
+            },
+            {
+              "label": "METUCHEN PARKING AUTHORITY",
+              "amount": 250000
+            }
+          ]
+        },
+        {
+          "category": "grants",
+          "amount": 528159.17,
+          "largestLines": [
+            {
+              "label": "DCA FIRETRUCK REPLACEMENT GRANT",
+              "amount": 500000
+            },
+            {
+              "label": "RECYCLING TONNAGE",
+              "amount": 14280.07
+            },
+            {
+              "label": "DRUNK DRIVING ENFORCEMENT FUND",
+              "amount": 6792.67
+            }
+          ]
+        }
+      ],
+      "appropriations": [
+        {
+          "category": "police",
+          "amount": 4829300,
+          "largestLines": [
+            {
+              "label": "POLICE - Salaries & Wages",
+              "amount": 4654300
+            },
+            {
+              "label": "POLICE - Other Expenses",
+              "amount": 160000
+            },
+            {
+              "label": "AUXILLIARY POLICE DEPARTMENT - Salaries & Wages",
+              "amount": 7500
+            }
+          ]
+        },
+        {
+          "category": "publicWorks",
+          "amount": 4807100,
+          "largestLines": [
+            {
+              "label": "AUTHORITY-SERVICE CHARGES-MCUA(contractual)",
+              "amount": 1270000
+            },
+            {
+              "label": "GARBAGE & TRASH REMOVEL - Salaries & Wages",
+              "amount": 791000
+            },
+            {
+              "label": "PUBLIC WORKS ADMINISTRATION - Salaries & Wages",
+              "amount": 468000
+            }
+          ]
+        },
+        {
+          "category": "generalGovernment",
+          "amount": 2873100,
+          "largestLines": [
+            {
+              "label": "FINANCIAL ADMINISTRATION - Salaries & Wages",
+              "amount": 504000
+            },
+            {
+              "label": "ADMINISTRATIVE & EXECUTIVE - Other Expenses",
+              "amount": 432000
+            },
+            {
+              "label": "Construction Official - Salaries and Wages",
+              "amount": 340000
+            }
+          ]
+        },
+        {
+          "category": "insurance",
+          "amount": 2673553,
+          "largestLines": [
+            {
+              "label": "Group Insurance for Employees",
+              "amount": 1779014
+            },
+            {
+              "label": "Joint Insurance Fund",
+              "amount": 540296
+            },
+            {
+              "label": "Group Insurance for Employees",
+              "amount": 187538
+            }
+          ]
+        },
+        {
+          "category": "debtService",
+          "amount": 2578700,
+          "largestLines": [
+            {
+              "label": "Payment of Bond Principal",
+              "amount": 1275000
+            },
+            {
+              "label": "Interest on Notes",
+              "amount": 999400
+            },
+            {
+              "label": "Interest on Bonds",
+              "amount": 153500
+            }
+          ]
+        },
+        {
+          "category": "pensions",
+          "amount": 2455343,
+          "largestLines": [
+            {
+              "label": "Police and Firemen's Retirement System of NJ",
+              "amount": 1353771
+            },
+            {
+              "label": "Public Employees' Retirement System",
+              "amount": 628572
+            },
+            {
+              "label": "Social Security System (O.A.S.I.)",
+              "amount": 438000
+            }
+          ]
+        },
+        {
+          "category": "uncollectedTaxReserve",
+          "amount": 1580267.48,
+          "largestLines": [
+            {
+              "label": "Reserve for Uncollected Taxes",
+              "amount": 1580267.48
+            }
+          ]
+        },
+        {
+          "category": "library",
+          "amount": 1141293.32,
+          "largestLines": [
+            {
+              "label": "MAINTENANCE OF FREE PUBLIC LIBRARY",
+              "amount": 1113293.32
+            },
+            {
+              "label": "Library Consortium",
+              "amount": 28000
+            }
+          ]
+        },
+        {
+          "category": "utilities",
+          "amount": 860000,
+          "largestLines": [
+            {
+              "label": "Utilities",
+              "amount": 320000
+            },
+            {
+              "label": "Street Lighting",
+              "amount": 230000
+            },
+            {
+              "label": "Gasoline & Diesel Fuel",
+              "amount": 220000
+            }
+          ]
+        },
+        {
+          "category": "fireAndEms",
+          "amount": 776400,
+          "largestLines": [
+            {
+              "label": "Fire Hydrant Service",
+              "amount": 375000
+            },
+            {
+              "label": "Miscellaneous-Other Expenses",
+              "amount": 207000
+            },
+            {
+              "label": "EMERGENCY MANAGEMENT - Salaries & Wages",
+              "amount": 64500
+            }
+          ]
+        },
+        {
+          "category": "other",
+          "amount": 714710,
+          "largestLines": [
+            {
+              "label": "911 SERVICES RUTGERS UNIVERSITY",
+              "amount": 334400
+            },
+            {
+              "label": "ECONOMIC DEVELOPMENT - Other Expenses",
+              "amount": 75000
+            },
+            {
+              "label": "Health Services Contract",
+              "amount": 60910
+            }
+          ]
+        },
+        {
+          "category": "grantFundedPrograms",
+          "amount": 528159.17,
+          "largestLines": [
+            {
+              "label": "DCA FIRETRUCK REPLACEMENT GRANT",
+              "amount": 500000
+            },
+            {
+              "label": "RECYCLING TONNAGE GRANT",
+              "amount": 14280.07
+            },
+            {
+              "label": "DRUNK DRIVING ENFORCEMENT FUND",
+              "amount": 6792.67
+            }
+          ]
+        },
+        {
+          "category": "parksAndRecreation",
+          "amount": 505800,
+          "largestLines": [
+            {
+              "label": "PARKS AND PLAYGROUNDS - Salaries & Wages",
+              "amount": 181000
+            },
+            {
+              "label": "METV CABLE - Salaries & Wages",
+              "amount": 110100
+            },
+            {
+              "label": "RECREATION SERVICES & PROGRAMS - Salaries & Wages",
+              "amount": 75200
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 255000,
+          "largestLines": [
+            {
+              "label": "Capital Improvement Fund",
+              "amount": 255000
+            }
+          ]
+        }
+      ]
+    },
+    "levy": {
+      "year": 2025,
+      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "schools": 49054060,
+      "county": 11631664.09,
+      "town": 17833176.01,
+      "library": 1113293.32,
+      "total": 79632193.42,
+      "netTaxableValue": 1097683100,
+      "ratePer100": 7.255,
+      "districts": [
+        {
+          "name": "Business Improv. District S01",
+          "levy": 350000
+        }
+      ]
+    },
+    "taxBaseShares": {
+      "year": 2024,
+      "source": "MOD-IV 2024 tax list",
+      "homes": 0.7959999999999999,
+      "apartments": 0.055999999999999994,
+      "businesses": 0.141,
+      "vacantLand": 0.006999999999999999,
+      "farms": 0
+    },
+    "residents": {
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS tables B25033 and B26001",
+      "inHomes": {
+        "estimate": 13504,
+        "marginOfError": 681.8
+      },
+      "inApartments": {
+        "estimate": 1633,
+        "marginOfError": 386.9
+      },
+      "inOtherHousing": {
+        "estimate": 0,
+        "marginOfError": 44
+      },
+      "inGroupQuarters": {
+        "estimate": 7,
+        "marginOfError": 9
+      }
+    },
+    "condominiums": {
+      "year": 2025,
+      "source": "MOD-IV 2025 tax list",
+      "unitsInLargeComplexes": 668,
+      "shareOfHomesValueInLargeComplexes": 0.09013390733929795
+    },
+    "typicalHome": {
+      "year": 2024,
+      "averageBill": {
+        "value": 13204,
+        "year": 2024,
+        "source": "Taxation AvgTax2024.pdf"
+      },
+      "averageAssessment": {
+        "value": 189842,
+        "year": 2024,
+        "source": "Taxation average residential report 2024"
+      },
+      "averageSalePrice": {
+        "value": 643092,
+        "year": 2024,
+        "source": "same Taxation file"
+      },
+      "effectiveRate": {
+        "value": 0.024620000000000003,
+        "year": 2024,
+        "source": "Taxation rate report 2024"
+      },
+      "shareOfLevy": 0.00017309351160007391
+    },
+    "equalizedValuePerResident": [
+      {
+        "year": 2022,
+        "value": 182175
+      },
+      {
+        "year": 2024,
+        "value": 204581
+      },
+      {
+        "year": 2025,
+        "value": 221509
+      }
+    ],
+    "debt": {
+      "year": 2024,
+      "source": "Annual Debt Statement 2024 (town_metuchen/2024)",
+      "netDebt": 43527495,
+      "shareOfEqualizedValue": 0.013859999999999999
+    },
+    "notCollected": [
+      "item 5: Middlesex County adopted budget (total budget, county tax levy before apportionment) and a printed apportionment ratio",
+      "item 7: condominium parcels in buildings of 5 or more units",
+      "item 8: PILOTs by agreement",
+      "item 8: Annual Debt Statement for December 31, 2025",
+      "2026 MOD-IV condominium counts and ACS vintages other than 2020-2024"
+    ]
+  },
+  {
+    "key": "piscataway",
+    "place": "Piscataway",
+    "kind": "township",
+    "county": "Middlesex",
+    "prepared": "2026-12-24",
+    "population": {
+      "value": 61297,
+      "marginOfError": 67,
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS table B01003"
+    },
+    "budget": {
+      "year": 2026,
+      "source": "2026 adopted budget (town_piscataway/2026_municipal_budget_certified.pdf)",
+      "total": 98666033.61,
+      "revenues": [
+        {
+          "category": "propertyTax",
+          "amount": 57043330.910000004,
+          "largestLines": [
+            {
+              "label": "Local Tax for Municipal Purposes Including Reserve for Uncollected Taxes",
+              "amount": 52725270.31
+            },
+            {
+              "label": "Minimum Library Tax",
+              "amount": 4318060.6
+            }
+          ]
+        },
+        {
+          "category": "surplus",
+          "amount": 17500000,
+          "largestLines": [
+            {
+              "label": "Surplus Anticipated",
+              "amount": 17500000
+            }
+          ]
+        },
+        {
+          "category": "localRevenues",
+          "amount": 6941000,
+          "largestLines": [
+            {
+              "label": "Interest on Investments and Deposits",
+              "amount": 2800000
+            },
+            {
+              "label": "Uniform Construction Code Fees",
+              "amount": 1600000
+            },
+            {
+              "label": "Fees and Permits",
+              "amount": 825000
+            }
+          ]
+        },
+        {
+          "category": "pilots",
+          "amount": 6300000,
+          "largestLines": [
+            {
+              "label": "Payment in Lieu of Taxes (PILOT)",
+              "amount": 6300000
+            }
+          ]
+        },
+        {
+          "category": "stateAid",
+          "amount": 5928439,
+          "largestLines": [
+            {
+              "label": "Energy Receipts Tax (P.L. 1997, Chapters 162 & 167)",
+              "amount": 5928439
+            }
+          ]
+        },
+        {
+          "category": "otherRevenue",
+          "amount": 4555721.67,
+          "largestLines": [
+            {
+              "label": "Reserve for Payment of Debt Service - use it for Cell tower debt",
+              "amount": 1425807.62
+            },
+            {
+              "label": "Receipts from Delinquent Taxes",
+              "amount": 1100000
+            },
+            {
+              "label": "Reserve for Tax Appeals",
+              "amount": 1000000
+            }
+          ]
+        },
+        {
+          "category": "grants",
+          "amount": 397542.03,
+          "largestLines": [
+            {
+              "label": "Congressional projects - Electric Bus For Senior Center",
+              "amount": 256000
+            },
+            {
+              "label": "Piscataway promotes Safe Streets",
+              "amount": 119998
+            },
+            {
+              "label": "County Arts & History Grant",
+              "amount": 7500
+            }
+          ]
+        }
+      ],
+      "appropriations": [
+        {
+          "category": "police",
+          "amount": 16996934.5,
+          "largestLines": [
+            {
+              "label": "Police Department - Salaries and Wages",
+              "amount": 14370202.39
+            },
+            {
+              "label": "Police Dispatch/911 - Salaries and Wages",
+              "amount": 1292232.11
+            },
+            {
+              "label": "Police Department - Other Expenses",
+              "amount": 735500
+            }
+          ]
+        },
+        {
+          "category": "insurance",
+          "amount": 14446199.71,
+          "largestLines": [
+            {
+              "label": "Employee Group Insurance - Other Expenses",
+              "amount": 8676127.3
+            },
+            {
+              "label": "Health Insurance - Other Expenses",
+              "amount": 3043309
+            },
+            {
+              "label": "Liability Insurance - Other Expenses",
+              "amount": 2496013.41
+            }
+          ]
+        },
+        {
+          "category": "debtService",
+          "amount": 12976800.7,
+          "largestLines": [
+            {
+              "label": "Payment of Bond Principal",
+              "amount": 8355000
+            },
+            {
+              "label": "Interest on Bonds",
+              "amount": 3206458.33
+            },
+            {
+              "label": "Interest on Notes",
+              "amount": 1265342.37
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 11102891,
+          "largestLines": [
+            {
+              "label": "Various Road Improvements",
+              "amount": 2344800
+            },
+            {
+              "label": "Reserve for Ecological Park",
+              "amount": 2000000
+            },
+            {
+              "label": "Capital Improvement Fund",
+              "amount": 1250000
+            }
+          ]
+        },
+        {
+          "category": "generalGovernment",
+          "amount": 10859216.699999997,
+          "largestLines": [
+            {
+              "label": "Legal Services - Other Expenses",
+              "amount": 1100000
+            },
+            {
+              "label": "Construction Official - Salaries and Wages",
+              "amount": 1098608.33
+            },
+            {
+              "label": "Reserve for Tax Appeals",
+              "amount": 850000
+            }
+          ]
+        },
+        {
+          "category": "pensions",
+          "amount": 7007429.68,
+          "largestLines": [
+            {
+              "label": "Police and Firemen's Retirement System of NJ",
+              "amount": 3824514
+            },
+            {
+              "label": "Public Employees' Retirement System",
+              "amount": 1802915.68
+            },
+            {
+              "label": "Social Security System (O.A.S.I.)",
+              "amount": 1300000
+            }
+          ]
+        },
+        {
+          "category": "library",
+          "amount": 5616056.789999999,
+          "largestLines": [
+            {
+              "label": "Municipal Library - Other Expenses",
+              "amount": 4318060.6
+            },
+            {
+              "label": "Library Portion of the Health Insurance",
+              "amount": 1274396.19
+            },
+            {
+              "label": "Library Portion of the HB Waivers",
+              "amount": 23600
+            }
+          ]
+        },
+        {
+          "category": "publicWorks",
+          "amount": 4524073.449999999,
+          "largestLines": [
+            {
+              "label": "Street and Road maintenance - Salaries and Wages",
+              "amount": 1006737.42
+            },
+            {
+              "label": "Building and Grounds - Other Expenses",
+              "amount": 639000
+            },
+            {
+              "label": "Vehicle Maintenance - Salaries and Wages",
+              "amount": 566437
+            }
+          ]
+        },
+        {
+          "category": "other",
+          "amount": 4441042.53,
+          "largestLines": [
+            {
+              "label": "Recycling Program - Other Expenses",
+              "amount": 1400000
+            },
+            {
+              "label": "Senior Citizen Services and Programs - Salaries and Wages",
+              "amount": 749244.67
+            },
+            {
+              "label": "Declared State of Emergency Costs for January 2026 Storm Response & Recovery: N.J.S.A. 40A:4-45.45(b) and 40A:4-45.3(bb) - Other Expenses",
+              "amount": 516579.78
+            }
+          ]
+        },
+        {
+          "category": "parksAndRecreation",
+          "amount": 3171998.27,
+          "largestLines": [
+            {
+              "label": "Maintenance of Parks - Salaries and Wages",
+              "amount": 850792.63
+            },
+            {
+              "label": "Maintenance of Parks - Other Expenses",
+              "amount": 722500
+            },
+            {
+              "label": "Anticipated Deficit for Recreation Utility",
+              "amount": 659755.67
+            }
+          ]
+        },
+        {
+          "category": "utilities",
+          "amount": 2958164.2,
+          "largestLines": [
+            {
+              "label": "Utilities - Other Expenses",
+              "amount": 2958164.2
+            }
+          ]
+        },
+        {
+          "category": "uncollectedTaxReserve",
+          "amount": 2482726,
+          "largestLines": [
+            {
+              "label": "Reserve for Uncollected Taxes",
+              "amount": 2482726
+            }
+          ]
+        },
+        {
+          "category": "fireAndEms",
+          "amount": 1584958.05,
+          "largestLines": [
+            {
+              "label": "Crossing Guards - Salaries and Wages",
+              "amount": 502956.4
+            },
+            {
+              "label": "Emergency Medical Services (EMS) - Other Expenses",
+              "amount": 455000
+            },
+            {
+              "label": "Fire Department (Fire Prevention, Uniform Fire Code) - Salaries and Wages",
+              "amount": 443483.27
+            }
+          ]
+        },
+        {
+          "category": "grantFundedPrograms",
+          "amount": 497542.03,
+          "largestLines": [
+            {
+              "label": "Electric Bus for Senior Center",
+              "amount": 256000
+            },
+            {
+              "label": "Piscataway promotes Safe Streets",
+              "amount": 119998
+            },
+            {
+              "label": "Matching Funds for Grants",
+              "amount": 100000
+            }
+          ]
+        }
+      ]
+    },
+    "levy": {
+      "year": 2025,
+      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "schools": 106953481,
+      "county": 41217778.33,
+      "town": 51578686.86,
+      "library": 3970315.44,
+      "total": 203720261.63,
+      "netTaxableValue": 11641869053,
+      "ratePer100": 1.75,
+      "districts": [
+        {
+          "name": "Fire District F01",
+          "levy": 1492571
+        },
+        {
+          "name": "Fire District F02",
+          "levy": 1526699
+        },
+        {
+          "name": "Fire District F03",
+          "levy": 340765
+        },
+        {
+          "name": "Fire District F04",
+          "levy": 1348600
+        }
+      ]
+    },
+    "taxBaseShares": {
+      "year": 2024,
+      "source": "MOD-IV 2024 tax list",
+      "homes": 0.5920000000000001,
+      "apartments": 0.077,
+      "businesses": 0.318,
+      "vacantLand": 0.013000000000000001,
+      "farms": 0
+    },
+    "residents": {
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS tables B25033 and B26001",
+      "inHomes": {
+        "estimate": 40879,
+        "marginOfError": 1972.3
+      },
+      "inApartments": {
+        "estimate": 11004,
+        "marginOfError": 1419.8
+      },
+      "inOtherHousing": {
+        "estimate": 153,
+        "marginOfError": 133.6
+      },
+      "inGroupQuarters": {
+        "estimate": 9261,
+        "marginOfError": 130
+      }
+    },
+    "condominiums": {
+      "year": 2025,
+      "source": "MOD-IV 2025 tax list",
+      "unitsInLargeComplexes": 2993,
+      "shareOfHomesValueInLargeComplexes": 0.18271569968511422
+    },
+    "typicalHome": {
+      "year": 2024,
+      "averageBill": {
+        "value": 8520,
+        "year": 2024,
+        "source": "Taxation AvgTax2024.pdf"
+      },
+      "averageAssessment": null,
+      "averageSalePrice": null,
+      "effectiveRate": {
+        "value": 0.018009999999999998,
+        "year": 2024,
+        "source": "Taxation rate report 2024"
+      },
+      "shareOfLevy": 0.000043366842662760294
+    },
+    "equalizedValuePerResident": [
+      {
+        "year": 2022,
+        "value": 152035
+      },
+      {
+        "year": 2024,
+        "value": 177931
+      },
+      {
+        "year": 2025,
+        "value": 194561
+      }
+    ],
+    "debt": {
+      "year": 2025,
+      "source": "Annual Debt Statement",
+      "netDebt": 158474000,
+      "shareOfEqualizedValue": 0.01316
+    },
+    "notCollected": [
+      "items 2 and 3: 2025 adopted budget by line (FCOA)",
+      "item 5: Middlesex County adopted budget (total budget, county tax levy before apportionment) and a printed apportionment ratio",
+      "item 7: condominium parcels in buildings of 5 or more units",
+      "item 8: PILOTs by agreement",
+      "2026 MOD-IV condominium counts and ACS vintages other than 2020-2024"
+    ]
+  },
+  {
+    "key": "south-plainfield",
+    "place": "South Plainfield",
+    "kind": "borough",
+    "county": "Middlesex",
+    "prepared": "2026-12-24",
+    "population": {
+      "value": 24473,
+      "marginOfError": 44,
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS table B01003"
+    },
+    "budget": {
+      "year": 2025,
+      "source": "2025 adopted budget (town_south_plainfield/2025/2025_Municipal_Budget_Adoption.unsigned.pdf)",
+      "total": 42832191.49,
+      "revenues": [
+        {
+          "category": "propertyTax",
+          "amount": 31404583.49,
+          "largestLines": [
+            {
+              "label": "Local Tax for Municipal Purposes Including Reserve for Uncollected Taxes",
+              "amount": 29597118.7
+            },
+            {
+              "label": "Minimum Library Tax",
+              "amount": 1807464.79
+            }
+          ]
+        },
+        {
+          "category": "otherRevenue",
+          "amount": 2987406.3,
+          "largestLines": [
+            {
+              "label": "Receipts from Delinquent Taxes",
+              "amount": 975000
+            },
+            {
+              "label": "Uniform Fire Safety Act",
+              "amount": 395000
+            },
+            {
+              "label": "Hotel Tax",
+              "amount": 380000
+            }
+          ]
+        },
+        {
+          "category": "surplus",
+          "amount": 2850000,
+          "largestLines": [
+            {
+              "label": "Surplus Anticipated",
+              "amount": 2850000
+            }
+          ]
+        },
+        {
+          "category": "stateAid",
+          "amount": 2747669,
+          "largestLines": [
+            {
+              "label": "Energy Receipts Tax (P.L. 1997, Chapters 162 & 167)",
+              "amount": 2747669
+            }
+          ]
+        },
+        {
+          "category": "localRevenues",
+          "amount": 2422000,
+          "largestLines": [
+            {
+              "label": "Uniform Construction Code Fees",
+              "amount": 905000
+            },
+            {
+              "label": "Interest on Investments and Deposits",
+              "amount": 515000
+            },
+            {
+              "label": "Municipal Court",
+              "amount": 497000
+            }
+          ]
+        },
+        {
+          "category": "grants",
+          "amount": 370532.7,
+          "largestLines": [
+            {
+              "label": "Recycling Tonnage Grant",
+              "amount": 143926.13
+            },
+            {
+              "label": "National Opiod",
+              "amount": 120698.58
+            },
+            {
+              "label": "Safe & Secure Communities",
+              "amount": 45150
+            }
+          ]
+        },
+        {
+          "category": "pilots",
+          "amount": 50000,
+          "largestLines": [
+            {
+              "label": "Sp Urban Renewal Pilot",
+              "amount": 50000
+            }
+          ]
+        }
+      ],
+      "appropriations": [
+        {
+          "category": "police",
+          "amount": 10628247,
+          "largestLines": [
+            {
+              "label": "Police - Salaries & Wages",
+              "amount": 8835915
+            },
+            {
+              "label": "Police System 9-1-1 - Salaries & Wages",
+              "amount": 877002
+            },
+            {
+              "label": "Police System 9-1-1 - Other Expenses",
+              "amount": 383200
+            }
+          ]
+        },
+        {
+          "category": "insurance",
+          "amount": 7883007,
+          "largestLines": [
+            {
+              "label": "Health Benefits",
+              "amount": 6626024
+            },
+            {
+              "label": "Other",
+              "amount": 1055500
+            },
+            {
+              "label": "Health Benefits",
+              "amount": 158483
+            }
+          ]
+        },
+        {
+          "category": "pensions",
+          "amount": 4078703,
+          "largestLines": [
+            {
+              "label": "Police and Firemen's Retirement System of NJ",
+              "amount": 2748573
+            },
+            {
+              "label": "Public Employees' Retirement System",
+              "amount": 859330
+            },
+            {
+              "label": "Social Security System (O.A.S.I.)",
+              "amount": 459800
+            }
+          ]
+        },
+        {
+          "category": "debtService",
+          "amount": 3830000,
+          "largestLines": [
+            {
+              "label": "Payment of Bond Principal",
+              "amount": 2325000
+            },
+            {
+              "label": "Interest on Bonds",
+              "amount": 715000
+            },
+            {
+              "label": "Interest on Notes",
+              "amount": 430000
+            }
+          ]
+        },
+        {
+          "category": "generalGovernment",
+          "amount": 3471360,
+          "largestLines": [
+            {
+              "label": "Construction Official - Salaries and Wages",
+              "amount": 563363
+            },
+            {
+              "label": "Municipal Court - Salaries & Wages",
+              "amount": 368144
+            },
+            {
+              "label": "Administration & Purchasing - Salaries & Wages",
+              "amount": 245563
+            }
+          ]
+        },
+        {
+          "category": "publicWorks",
+          "amount": 3317502,
+          "largestLines": [
+            {
+              "label": "Recycling - Other Expenses",
+              "amount": 740250
+            },
+            {
+              "label": "Public Buildings and Grounds - Salaries & Wages",
+              "amount": 716910
+            },
+            {
+              "label": "Road Repairs and Maintenance - Salaries & Wages",
+              "amount": 430267
+            }
+          ]
+        },
+        {
+          "category": "library",
+          "amount": 1807464.79,
+          "largestLines": [
+            {
+              "label": "Direct Maintenance",
+              "amount": 1807464.79
+            }
+          ]
+        },
+        {
+          "category": "uncollectedTaxReserve",
+          "amount": 1750000,
+          "largestLines": [
+            {
+              "label": "Reserve for Uncollected Taxes",
+              "amount": 1750000
+            }
+          ]
+        },
+        {
+          "category": "fireAndEms",
+          "amount": 1646750,
+          "largestLines": [
+            {
+              "label": "Fire Service Charge",
+              "amount": 635000
+            },
+            {
+              "label": "Fire Official - Salaries & Wages",
+              "amount": 424570
+            },
+            {
+              "label": "Fire Department - Other Expenses",
+              "amount": 228305
+            }
+          ]
+        },
+        {
+          "category": "other",
+          "amount": 1341392,
+          "largestLines": [
+            {
+              "label": "School Crossing Guard - Other Expenses",
+              "amount": 475000
+            },
+            {
+              "label": "Office of Aging - Salaries & Wages",
+              "amount": 228820
+            },
+            {
+              "label": "Board of Health - Other Expenses",
+              "amount": 205300
+            }
+          ]
+        },
+        {
+          "category": "utilities",
+          "amount": 1273725,
+          "largestLines": [
+            {
+              "label": "Street Lights",
+              "amount": 554900
+            },
+            {
+              "label": "Electricity",
+              "amount": 262825
+            },
+            {
+              "label": "Gasoline",
+              "amount": 203000
+            }
+          ]
+        },
+        {
+          "category": "capital",
+          "amount": 1000000,
+          "largestLines": [
+            {
+              "label": "Capital Improvement Fund",
+              "amount": 1000000
+            }
+          ]
+        },
+        {
+          "category": "parksAndRecreation",
+          "amount": 429508,
+          "largestLines": [
+            {
+              "label": "Recreation - Salaries & Wages",
+              "amount": 356408
+            },
+            {
+              "label": "Recreation - Other Expenses",
+              "amount": 60000
+            },
+            {
+              "label": "Cultural Arts - Other Expenses",
+              "amount": 7500
+            }
+          ]
+        },
+        {
+          "category": "grantFundedPrograms",
+          "amount": 374532.7,
+          "largestLines": [
+            {
+              "label": "Recycling Tonnage Grant",
+              "amount": 143926.13
+            },
+            {
+              "label": "National Opiod Grant",
+              "amount": 120698.58
+            },
+            {
+              "label": "Safe & Secure Communities",
+              "amount": 45150
+            }
+          ]
+        }
+      ]
+    },
+    "levy": {
+      "year": 2025,
+      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "schools": 61065639,
+      "county": 19162440.369999997,
+      "town": 29903152.189999998,
+      "library": 1807464.79,
+      "total": 111938696.35000001,
+      "netTaxableValue": 1530167465,
+      "ratePer100": 7.316000000000001,
+      "districts": []
+    },
+    "taxBaseShares": {
+      "year": 2024,
+      "source": "MOD-IV 2024 tax list",
+      "homes": 0.624,
+      "apartments": 0.021,
+      "businesses": 0.34700000000000003,
+      "vacantLand": 0.008,
+      "farms": 0
+    },
+    "residents": {
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS tables B25033 and B26001",
+      "inHomes": {
+        "estimate": 22159,
+        "marginOfError": 971
+      },
+      "inApartments": {
+        "estimate": 2042,
+        "marginOfError": 437.7
+      },
+      "inOtherHousing": {
+        "estimate": 7,
+        "marginOfError": 49.3
+      },
+      "inGroupQuarters": {
+        "estimate": 265,
+        "marginOfError": 8
+      }
+    },
+    "condominiums": {
+      "year": 2025,
+      "source": "MOD-IV 2025 tax list",
+      "unitsInLargeComplexes": 647,
+      "shareOfHomesValueInLargeComplexes": 0.07532879689517127
+    },
+    "typicalHome": {
+      "year": 2024,
+      "averageBill": {
+        "value": 8707,
+        "year": 2024,
+        "source": "Taxation AvgTax2024.pdf"
+      },
+      "averageAssessment": null,
+      "averageSalePrice": null,
+      "effectiveRate": {
+        "value": 0.02038,
+        "year": 2024,
+        "source": "Taxation rate report 2024"
+      },
+      "shareOfLevy": 0.00008275191676156318
+    },
+    "equalizedValuePerResident": [
+      {
+        "year": 2022,
+        "value": 191292
+      },
+      {
+        "year": 2024,
+        "value": 210953
+      },
+      {
+        "year": 2025,
+        "value": 226145
+      }
+    ],
+    "debt": {
+      "year": 2024,
+      "source": "Annual Debt Statement",
+      "netDebt": 33235660,
+      "shareOfEqualizedValue": 0.006690000000000001
+    },
+    "notCollected": [
+      "item 5: Middlesex County adopted budget (total budget, county tax levy before apportionment) and a printed apportionment ratio",
+      "item 7: condominium parcels in buildings of 5 or more units",
+      "item 8: PILOTs by agreement",
+      "item 8: Annual Debt Statement for December 31, 2025",
+      "2026 MOD-IV condominium counts and ACS vintages other than 2020-2024"
+    ]
+  },
+  {
+    "key": "woodbridge",
+    "place": "Woodbridge",
+    "kind": "township",
+    "county": "Middlesex",
+    "prepared": "2026-12-24",
+    "population": {
+      "value": 104355,
+      "marginOfError": 64,
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS table B01003"
+    },
+    "budget": null,
+    "levy": {
+      "year": 2025,
+      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "schools": 207269706,
+      "county": 59006364.23,
+      "town": 108551551,
+      "library": 5640659.95,
+      "total": 380468281.18,
+      "netTaxableValue": 3161614200,
+      "ratePer100": 12.033999999999999,
+      "districts": [
+        {
+          "name": "Fire District F01",
+          "levy": 14491517.31
+        },
+        {
+          "name": "Fire District F02",
+          "levy": 4716459.14
+        },
+        {
+          "name": "Fire District F04",
+          "levy": 2027344.45
+        },
+        {
+          "name": "Fire District F05",
+          "levy": 3507969.69
+        },
+        {
+          "name": "Fire District F07",
+          "levy": 3171575.44
+        },
+        {
+          "name": "Fire District F08",
+          "levy": 1146096.44
+        },
+        {
+          "name": "Fire District F09",
+          "levy": 2221014
+        },
+        {
+          "name": "Fire District F11",
+          "levy": 1500221.1
+        },
+        {
+          "name": "Fire District F12",
+          "levy": 1805982
+        }
+      ]
+    },
+    "taxBaseShares": {
+      "year": 2024,
+      "source": "MOD-IV 2024 tax list",
+      "homes": 0.665,
+      "apartments": 0.064,
+      "businesses": 0.259,
+      "vacantLand": 0.011000000000000001,
+      "farms": 0
+    },
+    "residents": {
+      "years": "ACS 5-year 2020-2024",
+      "source": "Census ACS tables B25033 and B26001",
+      "inHomes": {
+        "estimate": 81041,
+        "marginOfError": 2757.4
+      },
+      "inApartments": {
+        "estimate": 19474,
+        "marginOfError": 1741.2
+      },
+      "inOtherHousing": {
+        "estimate": 642,
+        "marginOfError": 268
+      },
+      "inGroupQuarters": {
+        "estimate": 3198,
+        "marginOfError": 200
+      }
+    },
+    "condominiums": {
+      "year": 2025,
+      "source": "MOD-IV 2025 tax list",
+      "unitsInLargeComplexes": 2786,
+      "shareOfHomesValueInLargeComplexes": 0.06759159155912992
+    },
+    "typicalHome": {
+      "year": 2024,
+      "averageBill": {
+        "value": 9242,
+        "year": 2024,
+        "source": "Taxation AvgTax2024.pdf"
+      },
+      "averageAssessment": null,
+      "averageSalePrice": null,
+      "effectiveRate": {
+        "value": 0.02471,
+        "year": 2024,
+        "source": "Taxation rate report 2024"
+      },
+      "shareOfLevy": 0.000025146495104207343
+    },
+    "equalizedValuePerResident": [
+      {
+        "year": 2022,
+        "value": 124621
+      },
+      {
+        "year": 2024,
+        "value": 142510
+      },
+      {
+        "year": 2025,
+        "value": 163202
+      }
+    ],
+    "debt": null,
+    "notCollected": [
+      "items 2 and 3: municipal budget by line (2024, 2025, 2026)",
+      "item 5: Middlesex County adopted budget (total budget, county tax levy before apportionment) and a printed apportionment ratio",
+      "item 7: condominium parcels in buildings of 5 or more units",
+      "item 8: PILOTs by agreement",
+      "item 8: Annual Debt Statement for December 31, 2025",
+      "Woodbridge surplus on a calendar-year basis",
+      "2026 MOD-IV condominium counts and ACS vintages other than 2020-2024"
+    ]
+  }
+]
