@@ -8,6 +8,8 @@ import type { TownYear } from '../types.ts';
 export const MOCK_METUCHEN: TownYear = {
   townName: 'Metuchen',
   year: 2026,
+  // The one real figure here: the Census estimate for 2020 to 2024 (American Community Survey table B01003).
+  population: 15_144,
   isMock: true,
 
   levies: [
@@ -51,5 +53,23 @@ export const MOCK_METUCHEN: TownYear = {
     { category: 'utilities', amount: 900_000 },
     { category: 'capital', amount: 600_000 },
     { category: 'uncollectedTaxReserve', amount: 400_000 },
+  ],
+
+  schoolRevenues: [
+    { category: 'propertyTax', amount: 62_000_000 },
+    { category: 'stateAid', amount: 8_000_000 },
+    { category: 'federalAid', amount: 1_000_000 },
+    { category: 'otherRevenue', amount: 1_500_000 },
+  ],
+
+  schoolSpending: [
+    { category: 'classroomInstruction', amount: 34_000_000 },
+    { category: 'specialEducation', amount: 10_000_000 },
+    { category: 'studentSupport', amount: 8_000_000 },
+    { category: 'operations', amount: 7_000_000 },
+    { category: 'administration', amount: 5_000_000 },
+    { category: 'debtService', amount: 4_000_000 },
+    { category: 'transportation', amount: 2_000_000 },
+    { category: 'otherSchoolSpending', amount: 2_500_000 },
   ],
 };

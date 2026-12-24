@@ -1,6 +1,7 @@
 /**
- * The page for one town's finances in one year, for now Metuchen with mock data. It answers, in
- * order:
+ * The page for one town's finances in one year, for now Metuchen with mock data. It leads with the
+ * flow diagram: all of the town's money per resident, from where it comes from to what it pays for.
+ * Then it answers, in order:
  *
  * 1. Where the average home's tax bill goes: schools, the town, the county and the rest.
  * 2. Who pays the property tax: homes, apartments, businesses.
@@ -11,6 +12,7 @@
 
 import { useId, useState, type ReactElement } from 'react';
 
+import { buildFlowGraph } from './budget/flows.ts';
 import { averageBillByLevy, costToAverageHome, municipalBudget, totalOf } from './budget/derive.ts';
 import {
   formatMoney,
@@ -23,6 +25,7 @@ import {
   type CategoryLabel,
 } from './budget/labels.ts';
 import { BarList } from './charts/BarList.tsx';
+import { FlowDiagram } from './charts/FlowDiagram.tsx';
 import { SegmentedBar } from './charts/SegmentedBar.tsx';
 import type { ChartPart } from './charts/types.ts';
 import { MOCK_METUCHEN } from './data/mock/metuchen.ts';
@@ -47,6 +50,7 @@ function App(): ReactElement {
   const grantsToggleId = useId();
   const [shouldIncludeGrants, setShouldIncludeGrants] = useState(true);
 
+  const flows = buildFlowGraph(town);
   const bill = averageBillByLevy(town);
   const billTotal = totalOf(bill);
   const schoolShare = amountOf(bill, 'school') / billTotal;
@@ -80,6 +84,19 @@ function App(): ReactElement {
           {town.townName}, {town.year}
         </h1>
       </header>
+
+      <section>
+        <h2>Where the money comes from, and where it goes</h2>
+        <p className="hero-label">Spent by local government each year, per resident</p>
+        <p className="hero">{formatMoney(flows.totalPerResident)}</p>
+        <p className="lede">
+          Everything {town.townName}’s schools, town, county share, library and open space take in and spend, divided by
+          its {town.population.toLocaleString('en-US')} residents. Property tax on homes pays{' '}
+          {formatMoney(flows.homesTaxPerResident)} of it per resident. The rest comes from apartments, businesses, the
+          state and other sources. Point at a band or a box to follow it.
+        </p>
+        <FlowDiagram graph={flows} label={`${town.townName}’s local government money`} />
+      </section>
 
       <section>
         <h2>Where the average home’s tax bill goes</h2>

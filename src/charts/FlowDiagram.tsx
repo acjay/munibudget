@@ -1,0 +1,233 @@
+/**
+ * The flow diagram: a Sankey diagram of a town's money per resident, from where it comes from (left),
+ * through the bodies that spend it (middle), to what they spend it on (right). Each band is as thick
+ * as the money it carries.
+ *
+ * ## Design
+ *
+ * Color shows which body the money belongs to, in the same order as the tax bill chart: schools,
+ * town, county, library, open space. Sources are gray, as they feed several bodies. Bands are a light
+ * wash of their body's color; pointing at a node or band darkens the bands it touches and fades the
+ * rest. Every node has a label with its amount per resident, and a tooltip on hover and keyboard focus
+ * with its description. A table view below lists every flow.
+ *
+ * The diagram needs about 760 pixels of width for its labels. On a narrower screen it scrolls sideways
+ * rather than squeezing the labels together.
+ */
+
+import { sankey, sankeyLinkHorizontal, type SankeyLink, type SankeyNode } from 'd3-sankey';
+import { useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+
+import type { FlowGraph, FlowLink, FlowNode } from '../budget/flows.ts';
+import { formatMoney } from '../budget/labels.ts';
+import type { LevyComponent } from '../data/types.ts';
+import { DataTable } from './DataTable.tsx';
+import { useTooltip } from './tooltip.tsx';
+
+/** The categorical color slot of each body, matching the tax bill chart's order. */
+const BODY_SLOTS: Record<LevyComponent, number> = { school: 1, municipal: 2, county: 3, library: 4, openSpace: 5 };
+
+/** The narrowest the diagram is drawn, in pixels, so its labels fit; narrower screens scroll. */
+const MIN_WIDTH = 760;
+const HEIGHT = 720;
+
+/** Room above the top node and below the bottom one, in pixels, for half a label's height and more. */
+const VERTICAL_MARGIN = 12;
+
+/** Room for the labels left of the sources and right of the uses, in pixels. */
+const LEFT_LABEL_ROOM = 190;
+const RIGHT_LABEL_ROOM = 210;
+
+const NODE_WIDTH = 12;
+
+/** The vertical space between nodes in a column, in pixels, which leaves room for each label. */
+const NODE_PADDING = 14;
+
+/** How far a label sits from its node, in pixels. */
+const LABEL_GAP = 8;
+
+type NodeDatum = FlowNode;
+type LinkDatum = FlowLink & { source: string; target: string; value: number };
+type LaidOutNode = SankeyNode<NodeDatum, LinkDatum>;
+type LaidOutLink = SankeyLink<NodeDatum, LinkDatum>;
+
+/** What the pointer or keyboard focus is on: a node, a link, or nothing. */
+type Highlight = { kind: 'node'; id: string } | { kind: 'link'; key: string } | null;
+
+type FlowDiagramProps = {
+  graph: FlowGraph;
+
+  /** What the diagram shows, for screen readers and the table view. */
+  label: string;
+};
+
+/** A link's identity, from the ids of the nodes it joins. */
+function linkKey(link: FlowLink): string {
+  return `${link.sourceId}>${link.targetId}`;
+}
+
+/** The fill of a node or band: its body's color, or the neutral color for sources. */
+function colorOf(body: LevyComponent | null): string {
+  return body ? `var(--series-${BODY_SLOTS[body]})` : 'var(--flow-source)';
+}
+
+export function FlowDiagram({ graph, label }: FlowDiagramProps): ReactElement {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [containerWidth, setContainerWidth] = useState(MIN_WIDTH);
+  const [highlight, setHighlight] = useState<Highlight>(null);
+  const tooltip = useTooltip();
+  const width = Math.max(containerWidth, MIN_WIDTH);
+
+  // Fit the diagram to its container's width, down to the narrowest it can be drawn.
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) {
+      return;
+    }
+
+    const observer = new ResizeObserver(([entry]) => setContainerWidth(entry.contentRect.width));
+    observer.observe(container);
+
+    return () => observer.disconnect();
+  }, []);
+
+  const layout = useMemo(() => {
+    const generator = sankey<NodeDatum, LinkDatum>()
+      .nodeId((node) => node.id)
+      .nodeWidth(NODE_WIDTH)
+      .nodePadding(NODE_PADDING)
+      .nodeSort(null)
+      .linkSort(null)
+      .extent([
+        [LEFT_LABEL_ROOM, VERTICAL_MARGIN],
+        [width - RIGHT_LABEL_ROOM, HEIGHT - VERTICAL_MARGIN],
+      ]);
+
+    return generator({
+      nodes: graph.nodes.map((node) => ({ ...node })),
+      links: graph.links.map((link) => ({
+        ...link,
+        source: link.sourceId,
+        target: link.targetId,
+        value: link.perResident,
+      })),
+    });
+  }, [graph, width]);
+
+  const nodeName = (node: string | number | LaidOutNode): string => (typeof node === 'object' ? node.name : '');
+  const drawLink = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
+
+  /** Whether a link is lit by the current highlight, dimmed by it, or neither (no highlight). */
+  function linkState(link: LaidOutLink): 'lit' | 'dim' | 'rest' {
+    if (!highlight) {
+      return 'rest';
+    }
+
+    const isLit =
+      highlight.kind === 'link'
+        ? highlight.key === linkKey(link)
+        : highlight.id === link.sourceId || highlight.id === link.targetId;
+
+    return isLit ? 'lit' : 'dim';
+  }
+
+  return (
+    <figure className="flow">
+      {containerWidth < MIN_WIDTH && (
+        <p className="flow-scroll-hint" aria-hidden="true">
+          Scroll sideways to follow the money →
+        </p>
+      )}
+      <div className="flow-scroll" ref={containerRef}>
+        <svg width={width} height={HEIGHT} role="img" aria-label={label} className="flow-svg">
+          <g className="flow-links">
+            {layout.links.map((link) => {
+              const key = linkKey(link);
+              const handlers = tooltip.handlersFor({
+                value: `${formatMoney(link.perResident)} per resident`,
+                name: `${nodeName(link.source)} → ${nodeName(link.target)}`,
+                details: [],
+              });
+
+              return (
+                <path
+                  key={key}
+                  d={drawLink(link) ?? undefined}
+                  className={`flow-link is-${linkState(link)}`}
+                  stroke={colorOf(link.body)}
+                  strokeWidth={Math.max(1, link.width ?? 0)}
+                  onPointerMove={(event) => {
+                    setHighlight({ kind: 'link', key });
+                    handlers.onPointerMove(event);
+                  }}
+                  onPointerLeave={() => {
+                    setHighlight(null);
+                    handlers.onPointerLeave();
+                  }}
+                />
+              );
+            })}
+          </g>
+
+          <g className="flow-nodes">
+            {layout.nodes.map((node) => {
+              const x0 = node.x0 ?? 0;
+              const x1 = node.x1 ?? 0;
+              const y0 = node.y0 ?? 0;
+              const y1 = node.y1 ?? 0;
+              const amount = node.value ?? 0;
+              const isSource = node.column === 'source';
+              const labelX = isSource ? x0 - LABEL_GAP : x1 + LABEL_GAP;
+              const handlers = tooltip.handlersFor({
+                value: `${formatMoney(amount)} per resident`,
+                name: node.name,
+                details: [node.description],
+              });
+
+              return (
+                <g
+                  key={node.id}
+                  className={node.column === 'body' ? 'flow-node is-body' : 'flow-node'}
+                  tabIndex={0}
+                  aria-label={`${node.name}: ${formatMoney(amount)} per resident`}
+                  onPointerMove={(event) => {
+                    setHighlight({ kind: 'node', id: node.id });
+                    handlers.onPointerMove(event);
+                  }}
+                  onPointerLeave={() => {
+                    setHighlight(null);
+                    handlers.onPointerLeave();
+                  }}
+                  onFocus={(event) => {
+                    setHighlight({ kind: 'node', id: node.id });
+                    handlers.onFocus(event);
+                  }}
+                  onBlur={() => {
+                    setHighlight(null);
+                    handlers.onBlur();
+                  }}
+                >
+                  <rect x={x0} y={y0} width={x1 - x0} height={Math.max(1, y1 - y0)} rx={2} fill={colorOf(node.body)} />
+                  <text x={labelX} y={(y0 + y1) / 2} dy="0.35em" textAnchor={isSource ? 'end' : 'start'}>
+                    <tspan className="flow-label-name">{node.name}</tspan>
+                    <tspan className="flow-label-amount" dx={6}>
+                      {formatMoney(amount)}
+                    </tspan>
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        </svg>
+      </div>
+
+      <DataTable
+        caption={`${label}, per resident`}
+        headers={['From', 'To', 'Per resident']}
+        rows={layout.links.map((link) => [nodeName(link.source), nodeName(link.target), formatMoney(link.perResident)])}
+      />
+
+      {tooltip.element}
+    </figure>
+  );
+}

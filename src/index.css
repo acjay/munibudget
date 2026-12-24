@@ -18,6 +18,7 @@
   --series-4: #f2a600;
   --series-5: #ee7fac;
   --bar: var(--series-1);
+  --flow-source: #8a8a8a;
 
   font-family:
     system-ui,
@@ -272,7 +273,7 @@ section {
   font-weight: normal;
 }
 
-.data-table td {
+.data-table td:last-child {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -361,4 +362,75 @@ section {
 .calculator-result {
   margin: 0;
   font-size: 1.1rem;
+}
+
+/* The flow diagram. Bands are a wash of their body's color; a highlight darkens some and fades the rest. */
+.flow {
+  margin: 0;
+}
+
+.flow-scroll {
+  overflow-x: auto;
+}
+
+.flow-scroll-hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.flow-svg {
+  display: block;
+}
+
+.flow-link {
+  fill: none;
+  stroke-opacity: 0.3;
+  transition: stroke-opacity 120ms;
+}
+
+.flow-link.is-lit {
+  stroke-opacity: 0.65;
+}
+
+.flow-link.is-dim {
+  stroke-opacity: 0.1;
+}
+
+.flow-node {
+  cursor: default;
+  outline: none;
+}
+
+.flow-node text {
+  font-size: 12px;
+}
+
+.flow-label-name {
+  fill: var(--text-primary);
+}
+
+.flow-label-amount {
+  fill: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Body labels sit over the bands, so a halo in the surface color keeps them readable. */
+.flow-node.is-body text {
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.flow-node:focus-visible rect {
+  stroke: var(--text-primary);
+  stroke-width: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-link {
+    transition: none;
+  }
 }

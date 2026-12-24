@@ -30,6 +30,20 @@ export type SpendingFunction =
   | 'uncollectedTaxReserve'
   | 'grantFundedPrograms';
 
+/** Where the money in a school district's budget comes from. */
+export type SchoolRevenueSource = 'propertyTax' | 'stateAid' | 'federalAid' | 'otherRevenue';
+
+/** What a school district's budget spends on, grouped as the state's spending guide groups it. */
+export type SchoolSpendingFunction =
+  | 'classroomInstruction'
+  | 'specialEducation'
+  | 'studentSupport'
+  | 'administration'
+  | 'operations'
+  | 'transportation'
+  | 'debtService'
+  | 'otherSchoolSpending';
+
 /** One line of a budget: an amount, labeled by its category. */
 export type BudgetLine<Category extends string> = {
   category: Category;
@@ -40,6 +54,9 @@ export type BudgetLine<Category extends string> = {
 export type TownYear = {
   townName: string;
   year: number;
+
+  /** The number of people who live in the town, for figures per resident. */
+  population: number;
 
   /** Whether these figures are made up for designing the site, rather than taken from sources. */
   isMock: boolean;
@@ -58,4 +75,10 @@ export type TownYear = {
 
   /** The municipal budget's appropriations. */
   municipalSpending: BudgetLine<SpendingFunction>[];
+
+  /** The school district's revenues, which equal its spending. Its property tax is the school levy. */
+  schoolRevenues: BudgetLine<SchoolRevenueSource>[];
+
+  /** The school district's spending. */
+  schoolSpending: BudgetLine<SchoolSpendingFunction>[];
 };
