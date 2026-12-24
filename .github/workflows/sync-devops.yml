@@ -1,0 +1,169 @@
+# Keeps this project's copy of the shared workflow and skills up to date with acjay/devops.
+#
+# Every hour, it copies in the latest shared files. If they changed, it opens a pull request, or
+# updates the one already open. Closing that pull request declines the change: it is not proposed
+# again until the shared files change again, or someone runs this workflow by hand.
+#
+# ## Security
+#
+# This project pulls from devops, so devops needs no access to this project. To keep it that way:
+# - Files from devops are only ever copied. Never run anything from devops here, including its
+#   sync.sh: it would run with this job's write access.
+# - Only .claude/devops/ and the shared skills in .claude/skills/ are changed.
+# - Changes to this file are made and reviewed in this project. The sync cannot change it.
+name: Sync devops
+
+on:
+  schedule:
+    # Hourly. In a private repository, each run is billed as at least one minute, so consider running
+    # it less often, e.g. '17 */6 * * *'.
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-devops
+
+env:
+  # How changes arrive: 'pull-request', or 'commit' to commit straight to the default branch, with no
+  # review. Keep 'pull-request' in any project that handles user data.
+  MODE: pull-request
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # v7.0.1, pinned to its commit because a tag can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Sync
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
+
+          [[ "$MODE" == pull-request || "$MODE" == commit ]] || fail "MODE must be 'pull-request' or 'commit'."
+
+          devops_url=https://github.com/acjay/devops
+          devops="$RUNNER_TEMP/devops"
+          sync_branch=devops-sync
+          shared=.claude/devops
+          skills=.claude/skills
+
+          # Start from the default branch, even when run by hand from another one.
+          default_branch="$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)"
+          git fetch --quiet --depth 1 origin "$default_branch"
+          git checkout --quiet -B "$sync_branch" FETCH_HEAD
+          [[ -f "$shared/skills.txt" ]] || fail "The shared workflow is not set up here yet: run devops' sync.sh once."
+
+          git clone --quiet --depth 1 "$devops_url" "$devops"
+          version="$(git -C "$devops" rev-parse --short=7 HEAD)"
+          old_version="$(sed -nE 's/^Copied from .* at ([0-9a-f]{7,40})\b.*/\1/p' "$shared/SOURCE" || true)"
+
+          # Copying through a symbolic link could put a file from this machine into the project.
+          links="$(find "$devops/WORKFLOW.md" "$devops/skills" -type l)"
+          [[ -z "$links" ]] || fail "devops has symbolic links, which are not copied: $links"
+
+          # Remove the skills from the last sync, then copy in the current ones.
+          while read -r name; do
+            [[ -z "$name" ]] && continue
+
+            [[ "$name" =~ ^[a-z0-9-]+$ ]] || fail "Unexpected skill name in $shared/skills.txt: $name"
+            rm -rf "${skills:?}/$name"
+          done < "$shared/skills.txt"
+
+          mkdir -p "$skills"
+          : > "$shared/skills.txt"
+          for skill in "$devops"/skills/*/; do
+            name="$(basename "$skill")"
+            [[ "$name" =~ ^[a-z0-9-]+$ ]] || fail "Unexpected skill name in devops: $name"
+            [[ ! -e "$skills/$name" ]] || fail "This project has a skill of its own named $name, as devops does."
+            cp -R "$skill" "$skills/$name"
+            echo "$name" >> "$shared/skills.txt"
+          done
+          cp "$devops/WORKFLOW.md" "$shared/WORKFLOW.md"
+
+          # Compare before updating SOURCE: a new version alone is not worth a pull request.
+          git add --all -- "$shared" "$skills"
+          if git diff --cached --quiet; then
+            echo "Already up to date with devops $version."
+            exit 0
+          fi
+
+          # Identifies the proposed files, to recognize a pull request that already proposes them.
+          content="$(git ls-files --stage -- "$shared/WORKFLOW.md" "$shared/skills.txt" "$skills" | sha256sum | cut -d ' ' -f 1)"
+          marker="<!-- devops-sync content: $content -->"
+
+          printf '%s\n' \
+            "Copied from $devops_url at $version." \
+            "Change these files there, not here, then sync again (the devops-sync skill does this)." > "$shared/SOURCE"
+          git add -- "$shared/SOURCE"
+
+          title="Sync the shared workflow from devops $version"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --quiet -m "$title"
+          git show --stat --format=%s HEAD
+
+          if [[ "$MODE" == commit ]]; then
+            git push origin "HEAD:refs/heads/$default_branch"
+            exit 0
+          fi
+
+          # Pull requests from the sync branch, newest first.
+          # https://docs.github.com/en/rest/pulls/pulls#list-pull-requests
+          pulls="$RUNNER_TEMP/pulls.json"
+          gh api "repos/$GITHUB_REPOSITORY/pulls?state=all&per_page=100&head=${GITHUB_REPOSITORY_OWNER}:$sync_branch" > "$pulls"
+          open_pull="$(jq -r 'map(select(.state == "open")) | first | .number // empty' "$pulls")"
+          same_pulls="$(jq -r --arg marker "$marker" \
+            'map(select(.merged_at == null and ((.body // "") | contains($marker))) | .number) | join(" ")' "$pulls")"
+
+          if [[ -n "$open_pull" && " $same_pulls " == *" $open_pull "* ]]; then
+            echo "Pull request $open_pull already proposes this."
+            exit 0
+          fi
+
+          if [[ -z "$open_pull" && -n "$same_pulls" && "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+            echo "A pull request with these changes was closed without merging. Run this workflow by hand to propose them again."
+            exit 0
+          fi
+
+          changes="$devops_url/commit/$version"
+          [[ -n "$old_version" ]] && changes="$devops_url/compare/$old_version...$version"
+          body="$RUNNER_TEMP/body.md"
+          cat > "$body" <<BODY
+          Updates the shared workflow and skills to acjay/devops \`$version\`. **What changed there:** $changes
+
+          Review the diff here before merging. These files are instructions and scripts that agents in this project follow, with whatever access their session has.
+
+          - To decline this change, close the pull request. It comes back only when the shared files change again, or when the workflow is run by hand.
+          - Make edits in acjay/devops, not on this branch: the next sync replaces it.
+
+          ## Verification
+
+          The files were copied, not run. Nothing outside \`$shared/\` and \`$skills/\` is changed. No tests were run by the sync.
+
+          $marker
+          BODY
+
+          # The sync branch holds nothing but the generated commit, so it is replaced each time.
+          git push --force origin "HEAD:refs/heads/$sync_branch"
+
+          # https://docs.github.com/en/rest/pulls/pulls#update-a-pull-request, or #create-a-pull-request
+          if [[ -n "$open_pull" ]]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/pulls/$open_pull" -f title="$title" -F body=@"$body" --jq .html_url
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pulls" -f title="$title" -F body=@"$body" \
+              -f head="$sync_branch" -f base="$default_branch" --jq .html_url ||
+              fail "Could not open the pull request. Check that Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests' is on."
+          fi

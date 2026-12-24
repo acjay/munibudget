@@ -1,0 +1,38 @@
+// Cloudflare Workers configuration, for a project with server code: the Worker serves the
+// built app as static assets, and runs {{SERVER_ENTRY}} for {{API_PATHS}}.
+// Workers Builds (connected to GitHub) runs the build and deploys: the default branch to
+// production, and every other branch to its own preview URL. See docs/hosting.md.
+// For a site with no server code, use wrangler.jsonc instead.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "{{PROJECT}}",
+  "compatibility_date": "{{TODAY}}",
+  "main": "./{{SERVER_ENTRY}}",
+
+  // The Cloudflare Vite plugin points the assets at the app's build, so there's no "directory".
+  "assets": {
+    // Requests for these reach the Worker; everything else is served from the build first.
+    "run_worker_first": ["{{API_PATHS}}"],
+
+    // Unknown paths get the app's index.html, for a single-page app that routes in the browser.
+    // For a site that writes its own 404.html, use "404-page" instead.
+    "not_found_handling": "single-page-application",
+  },
+
+  // Settings that aren't secret, available to the Worker as env.<NAME>. Keys and tokens are
+  // secrets instead: set in Cloudflare's dashboard, and in .dev.vars locally (docs/hosting.md).
+  "vars": {},
+
+  // Logs and errors from the Worker, in the dashboard.
+  "observability": { "enabled": true },
+
+  // Production at https://{{PROJECT}}.{{ACCOUNT}}.workers.dev, and each branch's preview at
+  // https://<branch>-{{PROJECT}}.{{ACCOUNT}}.workers.dev. A custom domain can be added later
+  // (see docs/hosting.md).
+  "workers_dev": true,
+  "preview_urls": true,
+
+  // Required by `wrangler preview` (Worker Previews, the preview builds for branches).
+  // Empty: previews use the same settings as production.
+  "previews": {},
+}
