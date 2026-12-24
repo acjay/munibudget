@@ -1,12 +1,14 @@
 # Keeps this project's copy of the shared workflow and skills up to date with acjay/devops.
 #
-# Every hour, it copies in the latest shared files. If they changed, it opens a pull request, or
-# updates the one already open. Closing that pull request declines the change: it is not proposed
-# again until the shared files change again, or someone runs this workflow by hand.
+# devops starts it when the shared files change there, and anyone can run it by hand. It copies in the
+# latest shared files, and if they changed, opens a pull request, or updates the one already open.
+# Closing that pull request declines the change: it is not proposed again until the shared files
+# change again, or someone runs this workflow by hand.
 #
 # ## Security
 #
-# This project pulls from devops, so devops needs no access to this project. To keep it that way:
+# This project pulls from devops. devops can start this workflow, but cannot write to this project. To
+# keep it that way:
 # - Files from devops are only ever copied. Never run anything from devops here, including its
 #   sync.sh: it would run with this job's write access.
 # - Only .claude/devops/ and the shared skills in .claude/skills/ are changed.
@@ -14,11 +16,12 @@
 name: Sync devops
 
 on:
-  schedule:
-    # Hourly. In a private repository, each run is billed as at least one minute, so consider running
-    # it less often, e.g. '17 */6 * * *'.
-    - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      automatic:
+        description: 'Set by devops. Leave it off to propose changes again that were declined.'
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -44,6 +47,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          AUTOMATIC: ${{ inputs.automatic }}
         run: |
           set -euo pipefail
 
@@ -133,7 +137,7 @@ jobs:
             exit 0
           fi
 
-          if [[ -z "$open_pull" && -n "$same_pulls" && "$GITHUB_EVENT_NAME" != workflow_dispatch ]]; then
+          if [[ -z "$open_pull" && -n "$same_pulls" && "$AUTOMATIC" == true ]]; then
             echo "A pull request with these changes was closed without merging. Run this workflow by hand to propose them again."
             exit 0
           fi
