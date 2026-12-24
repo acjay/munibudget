@@ -20,9 +20,9 @@ type TooltipState = TooltipContent & { left: number; top: number };
 
 /** The event handlers that show a mark's tooltip on hover and on focus. */
 export type TooltipHandlers = {
-  onPointerMove: (event: PointerEvent<HTMLElement>) => void;
+  onPointerMove: (event: PointerEvent<Element>) => void;
   onPointerLeave: () => void;
-  onFocus: (event: FocusEvent<HTMLElement>) => void;
+  onFocus: (event: FocusEvent<Element>) => void;
   onBlur: () => void;
 };
 

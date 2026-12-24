@@ -9,7 +9,7 @@ type DataTableProps = {
   caption: string;
   headers: string[];
 
-  /** The cells of each row, as text. The first cell names the row. */
+  /** The cells of each row, as text. The first cell names the row; each row's cells are unique. */
   rows: string[][];
 };
 
@@ -30,7 +30,7 @@ export function DataTable({ caption, headers, rows }: DataTableProps): ReactElem
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row[0]}>
+            <tr key={row.join('|')}>
               {row.map((cell, index) =>
                 index === 0 ? (
                   <th key={index} scope="row">
