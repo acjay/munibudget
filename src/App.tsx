@@ -5,15 +5,14 @@
  *
  * 1. The opening: the town, its county, its population, and the budgets of its schools, its town
  *    government and its share of the county.
- * 2. What all three spend for each resident: a flow from where the money comes from, through the
- *    schools, the town and the county, to what each pays for.
+ * 2. What all three spend for each resident: a flow from where the money comes from to the schools,
+ *    the town and the county, with a card for each that opens to show what it spends on.
  * 3. Residential property taxes: the shares paid on homes and on apartment buildings, next to where
  *    residents live.
  * 4. Where the property tax goes: the schools, the town, the county and the library.
- * 5. Inside the town's budget: every category of its revenues and spending, per resident.
- * 6. Measures for comparing towns: tax base per resident, and debt.
- * 7. What a new cost would come to on the average home's bill.
- * 8. Where the figures came from, and what is missing.
+ * 5. Measures for comparing towns: tax base per resident, and debt.
+ * 6. What a new cost would come to on the average home's bill.
+ * 7. Where the figures came from, and what is missing.
  *
  * The chosen town is kept in the address (`?town=metuchen`), so a link opens the same town.
  */
@@ -29,7 +28,6 @@ import { PerResident } from './sections/PerResident.tsx';
 import { PropertyTax } from './sections/PropertyTax.tsx';
 import { ResidentialTaxes } from './sections/ResidentialTaxes.tsx';
 import { Sources } from './sections/Sources.tsx';
-import { TownBudget } from './sections/TownBudget.tsx';
 
 /** Every town collected so far, checked when the page loads, sorted by name. */
 const TOWNS = parseTowns(townsJson);
@@ -106,7 +104,6 @@ function App(): ReactElement {
         <PerResident facts={facts} />
         <ResidentialTaxes facts={facts} />
         <PropertyTax facts={facts} />
-        <TownBudget facts={facts} />
         <Measures facts={facts} />
 
         <section>
