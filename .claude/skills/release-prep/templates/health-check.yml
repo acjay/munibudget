@@ -1,0 +1,32 @@
+# Checks the live site once a day (scripts/health-check.sh): that its pages
+# load, its other addresses redirect, HTTPS is enforced, the certificate is
+# not about to expire, and Cloudflare's latest build of the default branch
+# succeeded. A failed run makes GitHub email the repository's owner.
+name: Health check
+
+on:
+  schedule:
+    # Pick a minute other than :00, when GitHub's scheduled runs queue up.
+    - cron: '41 13 * * *'
+  workflow_dispatch:
+  # A change to the check itself runs it, on the pull request that makes it.
+  pull_request:
+    paths:
+      - scripts/health-check.sh
+      - .github/workflows/health-check.yml
+
+permissions:
+  checks: read
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - run: bash scripts/health-check.sh
+        env:
+          GH_TOKEN: ${{ github.token }}

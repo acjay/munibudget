@@ -2,6 +2,7 @@ devops-sync
 new-project
 open-pr
 record-frames
+release-prep
 screenshot-sheet
 verify-refactor
 verify-visual
