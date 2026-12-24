@@ -481,3 +481,82 @@ section {
   margin: -0.4rem 0 1rem;
   max-width: 44rem;
 }
+
+/* The draft notice: the same look as the mock banner, but for real, partial data. */
+.draft-banner {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
+.subtitle {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary);
+}
+
+/* A section drawn with made-up numbers: a dashed frame sets it apart from the real figures. */
+.preview-section {
+  outline: 2px dashed color-mix(in srgb, var(--banner-text) 55%, transparent);
+  outline-offset: -2px;
+}
+
+/* A row of figures under a section's main figure. */
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin: 0 0 1rem;
+}
+
+/* A gap where a chart will go once its data is collected. */
+.not-collected {
+  max-width: 44rem;
+  margin: 1rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px dashed var(--text-secondary);
+  border-radius: 8px;
+  color: var(--text-secondary);
+}
+
+.source-line {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.gap-list {
+  max-width: 44rem;
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+/* The debt meter: the track is the state's limit, and the fill is the town's share of it. */
+.meter {
+  height: 12px;
+  max-width: 32rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text-primary) 10%, transparent);
+  overflow: hidden;
+}
+
+.meter-fill {
+  width: calc(var(--meter-fraction) * 100%);
+  height: 100%;
+  border-radius: 6px;
+  background: var(--series-1);
+}
+
+.meter-scale {
+  display: flex;
+  justify-content: space-between;
+  max-width: 32rem;
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* A second heading inside a section, set apart from the figures above it. */
+h3.subsection {
+  margin-top: 1.75rem;
+}

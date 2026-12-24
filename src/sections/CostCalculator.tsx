@@ -1,41 +1,31 @@
 /**
  * The cost calculator: the reader enters what something would cost the town each year, and sees
  * what that comes to on the average home's tax bill. It answers questions such as "what would it
- * cost me to keep the park restrooms open?", with a few examples to start from.
+ * cost me to keep the park restrooms open?", given a yearly cost from a quote or the town's budget.
+ * A few round amounts give a starting point; they are not the costs of anything in particular.
  */
 
 import { useId, useState, type ChangeEvent, type ReactElement } from 'react';
 
-import { costToAverageHome } from '../budget/derive.ts';
-import { formatMoney } from '../budget/labels.ts';
-import type { TownYear } from '../data/types.ts';
+import { formatMoney, formatMoneyCompact } from '../budget/labels.ts';
 
-/** A starting point for the calculator: a named yearly cost. */
-type ExampleCost = {
-  name: string;
-  yearlyCost: number;
-};
-
-/**
- * Example costs, made up for the design like the rest of the mock data. Real ones would come from
- * the town's budget or from quotes, with their sources.
- */
-const EXAMPLE_COSTS: ExampleCost[] = [
-  { name: 'Staff to open, clean and lock park restrooms daily', yearlyCost: 90_000 },
-  { name: 'One more police officer, with benefits', yearlyCost: 175_000 },
-  { name: 'Repaving a mile of road, paid in cash', yearlyCost: 600_000 },
-];
+/** Round yearly costs to start from, in dollars. */
+const EXAMPLE_COSTS = [50_000, 100_000, 250_000, 1_000_000];
 
 const MONTHS_PER_YEAR = 12;
 
 type CostCalculatorProps = {
-  town: TownYear;
+  /** The fraction of a town-wide levy that the average home pays. */
+  averageHomeShare: number;
+
+  /** The year of the values that share comes from. */
+  year: number;
 };
 
-export function CostCalculator({ town }: CostCalculatorProps): ReactElement {
+export function CostCalculator({ averageHomeShare, year }: CostCalculatorProps): ReactElement {
   const inputId = useId();
-  const [yearlyCost, setYearlyCost] = useState(EXAMPLE_COSTS[0].yearlyCost);
-  const homeCost = costToAverageHome(town, yearlyCost);
+  const [yearlyCost, setYearlyCost] = useState(EXAMPLE_COSTS[1]);
+  const homeCost = yearlyCost * averageHomeShare;
 
   function handleCostChange(event: ChangeEvent<HTMLInputElement>): void {
     const cost = Number(event.target.value.replace(/[^0-9.]/g, ''));
@@ -56,14 +46,14 @@ export function CostCalculator({ town }: CostCalculatorProps): ReactElement {
       </div>
 
       <div className="calculator-examples" role="group" aria-label="Examples">
-        {EXAMPLE_COSTS.map((example) => (
+        {EXAMPLE_COSTS.map((exampleCost) => (
           <button
-            key={example.name}
+            key={exampleCost}
             type="button"
-            aria-pressed={example.yearlyCost === yearlyCost}
-            onClick={() => setYearlyCost(example.yearlyCost)}
+            aria-pressed={exampleCost === yearlyCost}
+            onClick={() => setYearlyCost(exampleCost)}
           >
-            {example.name} <span className="calculator-example-cost">{formatMoney(example.yearlyCost)}</span>
+            {formatMoneyCompact(exampleCost)} a year
           </button>
         ))}
       </div>
@@ -73,8 +63,9 @@ export function CostCalculator({ town }: CostCalculatorProps): ReactElement {
         {formatMoney(homeCost / MONTHS_PER_YEAR)} a month, if property tax paid for all of it.
       </p>
       <p className="note">
-        Businesses and apartment owners would pay their share too, by the value of their property. Under the state’s 2%
-        cap on levy increases, a new cost may also mean cutting another.
+        Worked out from {year}’s values: the average home’s assessed value over all taxable value. Businesses and
+        apartment owners would pay their share too, by the value of their property. Under the state’s 2% cap on levy
+        increases, a new cost may also mean cutting another.
       </p>
     </div>
   );
