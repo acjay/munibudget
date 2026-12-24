@@ -100,10 +100,8 @@ Then add the automatic sync, which opens a pull request when the shared files ch
 1. **Copy `templates/sync-devops.yml`** to `.github/workflows/sync-devops.yml`.
 2. **Check for required checks.** GitHub doesn't start a project's Actions checks by itself for a pull request opened this way. If merging requires a check or status that comes from Actions, add a step that sets the status on the `devops-sync` branch, marked as the project's own, or tell the user they'll need to approve its runs.
 3. **Leave `MODE: pull-request`** unless the user asks for direct commits to this project. Advise against those if the project handles user data.
-4. **Ask the user to allow its pull requests:** on GitHub, **Settings** → **Actions** → **General** → **Workflow permissions**, turn on **Allow GitHub Actions to create and approve pull requests**, and save.
-5. **Ask the user to have devops start it:** add the project to the `SYNC_TOKEN` token and the `SYNC_PROJECTS` variable, as devops's README describes. Without this, the sync only runs by hand, from the project's **Actions** tab.
 
-It can run once it's on the default branch.
+It can run once it's on the default branch, and needs settings that only the user can change: see **On GitHub: the user**, below.
 
 ### 5. Hosting
 
@@ -139,6 +137,18 @@ Use `open-pr`.
 - **The Preview line:** give the URL the branch will have. Note that it works once the user has connected Cloudflare (next).
 - **Under Verification:** the build, the dry run, `npm run format:check`, the type checker and tests.
 
+## On GitHub: the user
+
+Give the user these steps with the values filled in. The automatic sync doesn't work without them.
+
+1. **Let the sync open pull requests.** Do this before merging the setup pull request. Go to `https://github.com/<owner>/<project>/settings/actions`, and at the bottom, under **Workflow permissions**, turn on **Allow GitHub Actions to create and approve pull requests**. Then click that section's own **Save** button, which is easy to miss.
+2. **Let devops start the sync.** Do this after merging, as devops can't start a workflow that isn't on the default branch yet.
+   - **The token:** in the user's own GitHub **Settings** → **Developer settings** → **Personal access tokens** → **Fine-grained tokens**, edit the one saved in devops as `SYNC_TOKEN`, and add the project under **Repository access**. The token itself doesn't change, so there's no need to save it again.
+   - **The list:** in devops, **Settings** → **Secrets and variables** → **Actions** → **Variables**, add `<owner>/<project>` to `SYNC_PROJECTS`, on a line of its own.
+   - **If the project handles user data,** say that the token can start any of its workflows that allows manual runs. The user may prefer to skip this step, and run the sync by hand from the project's **Actions** tab.
+
+If devops's token isn't set up yet, its README has the steps.
+
 ## In Cloudflare: the user
 
 Give the user these steps with the values filled in. They're also in the project's `docs/hosting.md`.
@@ -165,13 +175,17 @@ Give the user these steps with the values filled in. They're also in the project
    - Check it serves the app, and that an unknown path gets the 404 page (or, in a single-page app, the app).
    - With server code, check a request to it works, which shows the secrets are set.
 3. **Merge.** Once the user merges, production deploys from the default branch, to `https://<project>.<account>.workers.dev`.
+4. **Run the sync,** once it's merged and the user has done their steps on GitHub. Ask them to run **Trigger syncs** from devops's **Actions** tab, or **Sync devops** from the project's if devops doesn't start it. Then check the **Sync devops** run in the project's **Actions** tab, as devops only reports that it started.
+   - **Ask the user to confirm the pull request setting is on and saved,** even if the run succeeds. A new project is already up to date, so the run ends before it needs the setting.
+   - **If it fails with "GitHub Actions is not permitted to create or approve pull requests",** the setting is off or wasn't saved. Turn it on, and run the sync again.
 
 ## Done
 
 The project is set up when:
 
 - [ ] `CLAUDE.md` imports the shared workflow, and its Project settings are filled in.
-- [ ] `.github/workflows/sync-devops.yml` is in place, and the user knows to allow Actions to create pull requests, and to add the project to devops's `SYNC_TOKEN` and `SYNC_PROJECTS`.
+- [ ] `.github/workflows/sync-devops.yml` is on the default branch, and a run of it has succeeded.
+- [ ] The user has confirmed that Actions can create pull requests, and has added the project to devops's `SYNC_TOKEN` and `SYNC_PROJECTS`, or chosen to run the sync by hand.
 - [ ] `wrangler.jsonc`, `docs/hosting.md` and `.node-version` are in place, and the dry run passes.
 - [ ] With server code: it runs under `npm run dev`, its types are generated, `.dev.vars.example` lists the secrets, and the user knows to set them in Cloudflare.
 - [ ] Prettier is set up with the shared settings, and the code is formatted. In TypeScript, the regex helpers are in place, or will come with the first pattern.
