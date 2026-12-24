@@ -13,8 +13,11 @@
  * property tax. Every node has a label with its amount per resident, and a tooltip on hover and keyboard focus
  * with its description. A table view below lists every flow.
  *
- * The diagram needs about 760 pixels of width for its labels. On a narrower screen it scrolls sideways
- * rather than squeezing the labels together.
+ * By default the diagram needs about 760 pixels of width for its labels, set on one line beside each
+ * node. On a narrow screen, such as a phone's, it switches to a compact layout instead: each label
+ * wraps onto several short lines, with the amount on a line of its own, and the nodes are spaced
+ * further apart to make room. That uses the screen's height rather than its width, so the diagram
+ * fits without scrolling sideways. Only if the screen is narrower still does it scroll.
  */
 
 import { sankey, sankeyLinkHorizontal, type SankeyLink, type SankeyNode } from 'd3-sankey';
@@ -30,6 +33,7 @@ import {
 } from '../budget/flows.ts';
 import { formatMoney, formatPercent, LEVY_BODY_ORDER, type LevyBody } from '../budget/labels.ts';
 import { DataTable } from './DataTable.tsx';
+import { wrapWords } from './wrapWords.ts';
 import { useTooltip } from './tooltip.tsx';
 
 /** The narrowest the diagram is drawn by default, in pixels, so its labels fit; narrower screens scroll. */
@@ -55,6 +59,32 @@ const NODE_PADDING = 14;
 
 /** How far a label sits from its node, in pixels. */
 const LABEL_GAP = 8;
+
+/** The container width, in pixels, below which the diagram uses its compact layout with wrapped labels. */
+const COMPACT_BELOW = 600;
+
+/** The narrowest the compact layout is drawn, in pixels; narrower screens scroll. */
+const COMPACT_MIN_WIDTH = 300;
+
+/** Room for the wrapped labels in the compact layout, in pixels, left of the sources and right of the last column. */
+const COMPACT_LEFT_LABEL_ROOM = 124;
+const COMPACT_RIGHT_LABEL_ROOM = 84;
+
+/** The most characters on one line of a wrapped label in the compact layout, for the left and right columns. */
+const COMPACT_LEFT_LINE_CHARACTERS = 16;
+const COMPACT_RIGHT_LINE_CHARACTERS = 12;
+
+/** The height of one line of a wrapped label, in pixels. */
+const COMPACT_LINE_HEIGHT = 14;
+
+/**
+ * The vertical space between nodes in the compact layout, in pixels: enough for two neighbouring labels
+ * of up to three lines each, centered on small nodes, not to overlap.
+ */
+const COMPACT_NODE_PADDING = 32;
+
+/** The height the compact layout allows for each node in its fullest column, in pixels. */
+const COMPACT_ROW_HEIGHT = 64;
 
 type NodeDatum = FlowNode;
 type LinkDatum = FlowLink & { source: string; target: string; value: number };
@@ -107,13 +137,20 @@ export function FlowDiagram({
   const [containerWidth, setContainerWidth] = useState(minWidth);
   const [highlight, setHighlight] = useState<Highlight>(null);
   const tooltip = useTooltip();
-  const width = Math.max(containerWidth, minWidth);
+  const isCompact = containerWidth < COMPACT_BELOW;
+  const narrowest = isCompact ? COMPACT_MIN_WIDTH : minWidth;
+  const width = Math.max(containerWidth, narrowest);
+  const leftRoom = isCompact ? COMPACT_LEFT_LABEL_ROOM : leftLabelRoom;
+  const rightRoom = isCompact ? COMPACT_RIGHT_LABEL_ROOM : rightLabelRoom;
   const fullestColumn = Math.max(
     ...(['source', 'body', 'use'] as const).map(
       (column) => graph.nodes.filter((node) => node.column === column).length,
     ),
   );
-  const height = Math.max(MIN_HEIGHT, fullestColumn * ROW_HEIGHT + 2 * VERTICAL_MARGIN);
+  const height = Math.max(
+    MIN_HEIGHT,
+    fullestColumn * (isCompact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT) + 2 * VERTICAL_MARGIN,
+  );
 
   // Fit the diagram to its container's width, down to the narrowest it can be drawn.
   useLayoutEffect(() => {
@@ -132,12 +169,12 @@ export function FlowDiagram({
     const generator = sankey<NodeDatum, LinkDatum>()
       .nodeId((node) => node.id)
       .nodeWidth(NODE_WIDTH)
-      .nodePadding(NODE_PADDING)
+      .nodePadding(isCompact ? COMPACT_NODE_PADDING : NODE_PADDING)
       .nodeSort(null)
       .linkSort(null)
       .extent([
-        [leftLabelRoom, VERTICAL_MARGIN],
-        [width - rightLabelRoom, height - VERTICAL_MARGIN],
+        [leftRoom, VERTICAL_MARGIN],
+        [width - rightRoom, height - VERTICAL_MARGIN],
       ]);
 
     return generator({
@@ -149,7 +186,7 @@ export function FlowDiagram({
         value: link.perResident,
       })),
     });
-  }, [graph, width, height, leftLabelRoom, rightLabelRoom]);
+  }, [graph, width, height, leftRoom, rightRoom, isCompact]);
 
   const nodeName = (node: string | number | LaidOutNode): string => (typeof node === 'object' ? node.name : '');
   const drawLink = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
@@ -177,7 +214,7 @@ export function FlowDiagram({
 
   return (
     <figure className="flow">
-      {containerWidth < minWidth && (
+      {containerWidth < narrowest && (
         <p className="flow-scroll-hint" aria-hidden="true">
           Scroll sideways to follow the money →
         </p>
@@ -265,17 +302,31 @@ export function FlowDiagram({
                   }}
                 >
                   <rect x={x0} y={y0} width={x1 - x0} height={Math.max(1, y1 - y0)} rx={2} fill={colorOf(node.body)} />
-                  <text x={labelX} y={(y0 + y1) / 2} dy="0.35em" textAnchor={isSource ? 'end' : 'start'}>
-                    <tspan className="flow-label-name">{node.name}</tspan>
-                    <tspan className="flow-label-amount" dx={6}>
-                      {formatMoney(amount)}
-                    </tspan>
-                    {shouldShowShares && (
-                      <tspan className="flow-label-share" dx={6}>
-                        {formatPercent(share)}
+                  {isCompact ? (
+                    <CompactLabel
+                      x={labelX}
+                      centerY={(y0 + y1) / 2}
+                      anchor={isSource ? 'end' : 'start'}
+                      nameLines={wrapWords(
+                        node.name,
+                        isSource ? COMPACT_LEFT_LINE_CHARACTERS : COMPACT_RIGHT_LINE_CHARACTERS,
+                      )}
+                      amount={formatMoney(amount)}
+                      share={shouldShowShares ? formatPercent(share) : null}
+                    />
+                  ) : (
+                    <text x={labelX} y={(y0 + y1) / 2} dy="0.35em" textAnchor={isSource ? 'end' : 'start'}>
+                      <tspan className="flow-label-name">{node.name}</tspan>
+                      <tspan className="flow-label-amount" dx={6}>
+                        {formatMoney(amount)}
                       </tspan>
-                    )}
-                  </text>
+                      {shouldShowShares && (
+                        <tspan className="flow-label-share" dx={6}>
+                          {formatPercent(share)}
+                        </tspan>
+                      )}
+                    </text>
+                  )}
                 </g>
               );
             })}
@@ -291,5 +342,47 @@ export function FlowDiagram({
 
       {tooltip.element}
     </figure>
+  );
+}
+
+type CompactLabelProps = {
+  /** Where the label's lines start or end, beside the node, in pixels. */
+  x: number;
+
+  /** The node's vertical center, in pixels, which the label's lines are centered on. */
+  centerY: number;
+
+  /** Which side of `x` the lines sit on: `end` for labels left of their node, `start` for right. */
+  anchor: 'start' | 'end';
+
+  /** The node's name, already wrapped into lines. */
+  nameLines: string[];
+
+  /** The node's amount, formatted, and its share of the total, if shown. */
+  amount: string;
+  share: string | null;
+};
+
+/** A node's label in the compact layout: its name on one or more lines, then its amount on a line of its own. */
+function CompactLabel({ x, centerY, anchor, nameLines, amount, share }: CompactLabelProps): ReactElement {
+  const lineCount = nameLines.length + 1;
+  const firstLineY = centerY - ((lineCount - 1) * COMPACT_LINE_HEIGHT) / 2;
+
+  return (
+    <text x={x} y={firstLineY} textAnchor={anchor}>
+      {nameLines.map((line, index) => (
+        <tspan key={line} className="flow-label-name" x={x} dy={index === 0 ? '0.35em' : COMPACT_LINE_HEIGHT}>
+          {line}
+        </tspan>
+      ))}
+      <tspan className="flow-label-amount" x={x} dy={COMPACT_LINE_HEIGHT}>
+        {amount}
+      </tspan>
+      {share && (
+        <tspan className="flow-label-share" dx={5}>
+          {share}
+        </tspan>
+      )}
+    </text>
   );
 }
