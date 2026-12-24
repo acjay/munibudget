@@ -226,8 +226,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
       </h2>
       <p className="lede">
         That is the schools’, the town’s and the county’s spending on {facts.place}, divided by its{' '}
-        {population.toLocaleString('en-US')} residents. Property tax pays <MetricValue id="propertyTaxPerResident" /> of
-        it, and property tax on homes and apartments alone pays{' '}
+        <MetricValue id="population" /> residents. Property tax pays <MetricValue id="propertyTaxPerResident" /> of it,
+        and property tax on homes and apartments alone pays{' '}
         <strong>
           <MetricValue id="residentialShareOfSpending" />
         </strong>
@@ -268,7 +268,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           summary={
             students !== null ? (
               <>
-                {students.toLocaleString('en-US')} students, <MetricValue id="studentShareOfResidents" /> of residents.{' '}
+                <MetricValue id="studentCount" /> students, <MetricValue id="studentShareOfResidents" /> of residents.{' '}
                 <strong>
                   <MetricValue id="schoolSpendingPerStudent" /> per student
                 </strong>

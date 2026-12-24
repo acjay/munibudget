@@ -5,7 +5,7 @@
 
 import type { CSSProperties, ReactElement } from 'react';
 
-import { formatMoney, formatMoneyCompact, formatPercentPrecise, formatRate } from '../budget/labels.ts';
+import { formatMoney, formatPercentPrecise, formatRate } from '../budget/labels.ts';
 import type { TownFacts } from '../data/townFacts.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
 import { NotCollected, SourceLine } from './notes.tsx';
@@ -51,8 +51,8 @@ export function Measures({ facts }: MeasuresProps): ReactElement {
       {debt ? (
         <>
           <p className="lede">
-            {facts.place}’s net debt is {formatMoneyCompact(debt.netDebt)}, or <MetricValue id="debtShareOfValue" /> of
-            its equalized value. State law limits a town’s net debt to {formatPercentPrecise(MUNICIPAL_DEBT_LIMIT)}.
+            {facts.place}’s net debt is <MetricValue id="netDebt" />, or <MetricValue id="debtShareOfValue" /> of its
+            equalized value. State law limits a town’s net debt to {formatPercentPrecise(MUNICIPAL_DEBT_LIMIT)}.
           </p>
           <div
             className="meter"

@@ -11,7 +11,7 @@
 
 import type { ReactElement } from 'react';
 
-import { formatMoneyCompact, formatPercent, formatPercentPrecise } from '../budget/labels.ts';
+import { formatPercent, formatPercentPrecise } from '../budget/labels.ts';
 import { residentialShareOfTaxBase, residentialTaxFigures } from '../budget/townFigures.ts';
 import { SegmentedBar } from '../charts/SegmentedBar.tsx';
 import type { TownFacts } from '../data/townFacts.ts';
@@ -39,7 +39,7 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
         Homes and apartment buildings hold{' '}
         <MetricValue id="housingShareOfTaxBase">{formatPercentPrecise(residentialShareOfTaxBase(facts))}</MetricValue>{' '}
         of {facts.place}’s taxable value, so they pay that share of all its property tax: the schools’, the town’s and
-        the county’s. In {facts.levy.year}, that was {formatMoneyCompact(figures.residentialTax)}.
+        the county’s. In {facts.levy.year}, that was <MetricValue id="residentialTaxTotal" />.
       </p>
       <p className="lede">
         Of the taxes collected from housing,{' '}
@@ -128,11 +128,11 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
         </li>
         <li>
           Condominium units are taxed as homes, but the Census counts the residents of a building with five or more
-          units as living in an apartment building. In {facts.place},{' '}
-          {condominiums.unitsInLargeComplexes.toLocaleString('en-US')} condominium units are in complexes of five or
-          more units, holding {formatPercent(condominiums.shareOfHomesValueInLargeComplexes)} of homes’ taxable value.
-          Some of their residents may be counted as living in apartments, which would make apartment residents look as
-          if they pay less than they do.
+          units as living in an apartment building. In {facts.place}, <MetricValue id="condominiumsInLargeComplexes" />{' '}
+          condominium units are in complexes of five or more units, holding{' '}
+          {formatPercent(condominiums.shareOfHomesValueInLargeComplexes)} of homes’ taxable value. Some of their
+          residents may be counted as living in apartments, which would make apartment residents look as if they pay
+          less than they do.
         </li>
         <li>
           The residents are Census estimates, with margins of error: {formatResidents(residents.inApartments.estimate)}{' '}

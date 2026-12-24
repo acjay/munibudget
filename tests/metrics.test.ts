@@ -9,6 +9,15 @@ const towns = parseTowns(townsJson);
 
 /** Every metric the page can open, for the categories that appear in the data. */
 const ALL_METRIC_IDS: MetricId[] = [
+  'population',
+  'schoolBudgetTotal',
+  'townBudgetTotal',
+  'countyLevyTotal',
+  'studentCount',
+  'residentialTaxTotal',
+  'specialDistrictsTotal',
+  'condominiumsInLargeComplexes',
+  'netDebt',
   'spendingPerResident',
   'propertyTaxPerResident',
   'residentialShareOfSpending',

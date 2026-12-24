@@ -5,7 +5,7 @@
 
 import type { ReactElement } from 'react';
 
-import { formatMoney, formatMoneyCompact, LEVY_BODY_LABELS, LEVY_BODY_ORDER } from '../budget/labels.ts';
+import { formatMoney, LEVY_BODY_LABELS, LEVY_BODY_ORDER } from '../budget/labels.ts';
 import { distinctSources } from '../budget/townFigures.ts';
 import { SegmentedBar } from '../charts/SegmentedBar.tsx';
 import type { SourcedFigure, TownFacts } from '../data/townFacts.ts';
@@ -20,7 +20,6 @@ export function PropertyTax({ facts }: PropertyTaxProps): ReactElement {
   const levy = facts.levy;
   const home = facts.typicalHome;
   const population = facts.population.value;
-  const districtsTotal = levy.districts.reduce((total, district) => total + district.levy, 0);
   const homeFigures = [home.averageBill, home.averageAssessment, home.averageSalePrice, home.effectiveRate].filter(
     (figure): figure is SourcedFigure => figure !== null,
   );
@@ -49,7 +48,8 @@ export function PropertyTax({ facts }: PropertyTaxProps): ReactElement {
       {levy.districts.length > 0 && (
         <p className="note">
           Parts of the town also pay levies for special districts, which are not shown above:{' '}
-          {levy.districts.map((district) => district.name).join(', ')}, {formatMoneyCompact(districtsTotal)} in all.
+          {levy.districts.map((district) => district.name).join(', ')}, <MetricValue id="specialDistrictsTotal" /> in
+          all.
         </p>
       )}
 

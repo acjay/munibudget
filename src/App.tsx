@@ -25,11 +25,11 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement } from 'react';
 import { z } from 'zod';
 
-import { formatMoneyCompact } from './budget/labels.ts';
 import { parseTowns, type TownFacts } from './data/townFacts.ts';
 import townsJson from './data/towns.json';
 import { MAX_COMPARED_TOWNS, MetricContext, type MetricState } from './metrics/metricContext.ts';
 import { MetricDrawer } from './metrics/MetricDrawer.tsx';
+import { MetricValue } from './metrics/MetricValue.tsx';
 import type { MetricId } from './metrics/metrics.ts';
 import { ComparePicker } from './sections/ComparePicker.tsx';
 import { CostCalculator } from './sections/CostCalculator.tsx';
@@ -168,15 +168,18 @@ function App(): ReactElement {
           <h1>{facts.place}</h1>
           <ComparePicker towns={TOWNS} focal={facts} comparedKeys={comparedKeys} onToggle={toggleCompared} />
           <p className="lede opening">
-            {facts.place} is a {facts.kind} in {facts.county} County, with{' '}
-            {facts.population.value.toLocaleString('en-US')} residents. Its school district’s budget for{' '}
-            {facts.schools.schoolYear} is {formatMoneyCompact(facts.schools.total)}
-            {facts.budget
-              ? `, the town’s budget for ${facts.budget.year} is ${formatMoneyCompact(facts.budget.total)}`
-              : ', the town’s budget is not collected yet'}
+            {facts.place} is a {facts.kind} in {facts.county} County, with <MetricValue id="population" /> residents.
+            Its school district’s budget for {facts.schools.schoolYear} is <MetricValue id="schoolBudgetTotal" />
+            {facts.budget ? (
+              <>
+                , the town’s budget for {facts.budget.year} is <MetricValue id="townBudgetTotal" />
+              </>
+            ) : (
+              ', the town’s budget is not collected yet'
+            )}
             , and its share of {facts.county} County’s taxes in {facts.levy.year} is{' '}
-            {formatMoneyCompact(facts.levy.county)}. Here is what all of that looks like from the perspective of a
-            single resident.
+            <MetricValue id="countyLevyTotal" />. Here is what all of that looks like from the perspective of a single
+            resident.
           </p>
         </header>
 

@@ -18,6 +18,7 @@ import { BUDGET_ID, buildBudgetFlow, isResidentialLink, residentialShareOf, type
 import {
   APPROPRIATION_LABELS,
   formatMoney,
+  formatMoneyCompact,
   formatPercent,
   formatRate,
   LEVY_BODY_LABELS,
@@ -39,6 +40,15 @@ import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '.
 
 /** The name of a comparable figure. Parameterized ids name one category or source of a family. */
 export type MetricId =
+  | 'population'
+  | 'schoolBudgetTotal'
+  | 'townBudgetTotal'
+  | 'countyLevyTotal'
+  | 'studentCount'
+  | 'residentialTaxTotal'
+  | 'specialDistrictsTotal'
+  | 'condominiumsInLargeComplexes'
+  | 'netDebt'
   | 'spendingPerResident'
   | 'propertyTaxPerResident'
   | 'residentialShareOfSpending'
@@ -68,8 +78,11 @@ export type MetricId =
   | 'taxBasePerResident'
   | 'debtShareOfValue';
 
-/** How a metric's values are written. */
-export type MetricFormat = 'money' | 'percent' | 'rate';
+/**
+ * How a metric's values are written: dollars ("$6,566"), large dollar totals ("$61.2M"), a percentage
+ * ("62%"), a tax rate ("2.46%"), or a count ("15,144").
+ */
+export type MetricFormat = 'money' | 'moneyCompact' | 'percent' | 'rate' | 'count';
 
 /** One town's value for a metric, with the year and the sources it comes from. */
 export type MetricReading = {
@@ -105,6 +118,10 @@ export function formatMetric(format: MetricFormat, value: number): string {
   switch (format) {
     case 'money':
       return formatMoney(value);
+    case 'moneyCompact':
+      return formatMoneyCompact(value);
+    case 'count':
+      return Math.round(value).toLocaleString('en-US');
     case 'percent':
       return formatPercent(value);
     case 'rate':
@@ -171,8 +188,120 @@ function perStudent(town: TownFacts, amount: number): MetricReading | null {
   };
 }
 
+/**
+ * A note for the totals: a total grows with a town's size, so it compares towns' scale rather than
+ * what they spend on each resident.
+ */
+const TOTAL_METHOD =
+  'A total grows with the town’s size. To compare what towns spend on each resident, tap a figure per resident instead.';
+
 /** The fixed metrics, by id. */
 const FIXED_METRICS: Metric[] = [
+  {
+    id: 'population',
+    name: 'Population',
+    definition: 'The number of people who live in the town, as the Census Bureau estimates it.',
+    method: 'An estimate from the American Community Survey, averaged over five years, with a margin of error.',
+    format: 'count',
+    read: (town) => ({
+      value: town.population.value,
+      year: `Census ${town.population.years}`,
+      sources: [town.population.source],
+    }),
+  },
+  {
+    id: 'schoolBudgetTotal',
+    name: 'School district budget',
+    definition:
+      'The school district’s whole budget for the school year: all its funds (operating, grants and debt), with money moved between them counted once.',
+    method: TOTAL_METHOD,
+    format: 'moneyCompact',
+    read: (town) => ({
+      value: town.schools.total,
+      year: `${town.schools.schoolYear} school year`,
+      sources: [town.schools.source],
+    }),
+  },
+  {
+    id: 'townBudgetTotal',
+    name: 'Town budget',
+    definition: 'The town’s own adopted budget for the year, including its library.',
+    method: TOTAL_METHOD,
+    format: 'moneyCompact',
+    read: (town) =>
+      town.budget ? { value: town.budget.total, year: String(town.budget.year), sources: [town.budget.source] } : null,
+  },
+  {
+    id: 'countyLevyTotal',
+    name: 'Share of county property tax',
+    definition:
+      'The property tax the town’s owners pay to the county in a year. Each town pays a share of the county’s levy by its property value.',
+    method: TOTAL_METHOD,
+    format: 'moneyCompact',
+    read: (town) => ({ value: town.levy.county, year: String(town.levy.year), sources: [town.levy.source] }),
+  },
+  {
+    id: 'studentCount',
+    name: 'Students',
+    definition: 'The school district’s students on roll in the school year, as the district estimated in its budget.',
+    format: 'count',
+    read: (town) =>
+      town.schools.enrolled
+        ? {
+            value: town.schools.enrolled,
+            year: `${town.schools.schoolYear} school year`,
+            sources: [town.schools.source],
+          }
+        : null,
+  },
+  {
+    id: 'residentialTaxTotal',
+    name: 'Property tax on housing',
+    definition:
+      'All the property tax paid on houses, condominiums and apartment buildings in a year, for the schools, the town and the county.',
+    method: TOTAL_METHOD,
+    format: 'moneyCompact',
+    read: (town) => ({
+      value: residentialTaxFigures(town).residentialTax,
+      year: `${town.levy.year} levy, ${town.taxBaseShares.year} tax list`,
+      sources: [town.levy.source, town.taxBaseShares.source],
+    }),
+  },
+  {
+    id: 'specialDistrictsTotal',
+    name: 'Special district levies',
+    definition:
+      'Levies that parts of the town pay for special districts, such as a fire district or a business improvement district, on top of the town-wide levy.',
+    method: TOTAL_METHOD,
+    format: 'moneyCompact',
+    read: (town) => ({
+      value: town.levy.districts.reduce((total, district) => total + district.levy, 0),
+      year: String(town.levy.year),
+      sources: [town.levy.source],
+    }),
+  },
+  {
+    id: 'condominiumsInLargeComplexes',
+    name: 'Condominium units in complexes of five or more',
+    definition:
+      'Condominium units in complexes of five or more units. They are taxed as homes, but the Census may count their residents as living in apartment buildings.',
+    format: 'count',
+    read: (town) => ({
+      value: town.condominiums.unitsInLargeComplexes,
+      year: String(town.taxBaseShares.year),
+      sources: [town.condominiums.source],
+    }),
+  },
+  {
+    id: 'netDebt',
+    name: 'Net debt',
+    definition:
+      'The town’s debt, less what the law lets it deduct, such as debt for school buildings and self-supporting utilities.',
+    method: TOTAL_METHOD,
+    format: 'moneyCompact',
+    read: (town) =>
+      town.debt ? { value: town.debt.netDebt, year: String(town.debt.year), sources: [town.debt.source] } : null,
+  },
   {
     id: 'spendingPerResident',
     name: 'Spending per resident',
