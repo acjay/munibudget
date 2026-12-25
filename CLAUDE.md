@@ -7,6 +7,7 @@
 munibudget explains New Jersey towns' finances to residents, and lets them compare towns fairly: who pays the property tax (homes, apartments, businesses), what it pays for (the town, schools, the county), what comes from the state and from grants, and what residents get in return. It starts with Metuchen and the towns around it, and grows outward in tiers.
 
 - **The data plan:** [`docs/data-collection.md`](docs/data-collection.md) lists the sources, the town tiers, the tables to produce, and the checks. Follow it when collecting data.
+- **The data pipeline:** [`docs/data-pipeline.md`](docs/data-pipeline.md) is the plan for where data is stored (R2 and the `acjay/munibudget-data` repository), how every figure traces to its source, and how the fetch session and this repository's session work together.
 - **Never invent figures.** Every number shown must trace to a source file. A missing figure stays blank and is logged.
 
 ## Project settings
