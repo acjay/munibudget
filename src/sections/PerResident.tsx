@@ -14,11 +14,13 @@
  * it spends the same on each student. It leads with what the district actually budgets per student,
  * and its detail splits that into the costs the state counts in its cost per pupil (the figure for
  * comparing districts) and the other costs.
+ *
+ * Every number in the section, including the diagram's nodes and the bars in the cards' detail, can
+ * be tapped to open the metric drawer (see `MetricDrawer`).
  */
 
 import { useEffect, useId, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
-import { BUDGET_ID, buildBudgetFlow, isResidentialLink, residentialShareOf } from '../budget/flows.ts';
 import {
   APPROPRIATION_LABELS,
   formatMoney,
@@ -26,12 +28,23 @@ import {
   LEVY_BODY_ORDER,
   SCHOOL_SPENDING_LABELS,
 } from '../budget/labels.ts';
-import { bodyPerResident, buildLocalFlow, propertyTaxPerResident, type SpendingBody } from '../budget/localFlow.ts';
+import {
+  bodyId,
+  bodyPerResident,
+  buildLocalFlow,
+  FLOW_SOURCES,
+  SPENDING_BODIES,
+  type SpendingBody,
+} from '../budget/localFlow.ts';
+import { buildBudgetFlow, sourceId } from '../budget/flows.ts';
 import { groupByStateCost } from '../budget/townFigures.ts';
 import { BarList } from '../charts/BarList.tsx';
 import { FlowDiagram } from '../charts/FlowDiagram.tsx';
 import type { ChartPart } from '../charts/types.ts';
-import type { TownFacts } from '../data/townFacts.ts';
+import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '../data/townFacts.ts';
+import { useMetrics } from '../metrics/metricContext.ts';
+import type { MetricId } from '../metrics/metrics.ts';
+import { MetricValue } from '../metrics/MetricValue.tsx';
 import { SourceLine } from './notes.tsx';
 
 /**
@@ -47,14 +60,38 @@ type PerResidentProps = {
   facts: TownFacts;
 };
 
-/** The sum of some lines' amounts. */
-function sumOf(lines: { amount: number }[]): number {
-  return lines.reduce((sum, line) => sum + line.amount, 0);
-}
-
 /** Each source once, in the order first named. */
 function distinctSources(sources: string[]): string[] {
   return [...new Set(sources)];
+}
+
+/** The metric a node of the main diagram stands for, from its id, e.g. `source:stateAid` → `flowSource:stateAid`. */
+function metricOfNode(nodeId: string): MetricId | null {
+  const source = FLOW_SOURCES.find((candidate) => sourceId(candidate) === nodeId);
+  if (source) {
+    return `flowSource:${source}`;
+  }
+
+  const body = SPENDING_BODIES.find((candidate) => bodyId(candidate) === nodeId);
+
+  return body ? `body:${body}` : null;
+}
+
+/** The id of the main diagram's node that a metric stands for, if any. */
+function nodeOfMetric(metric: MetricId | null): string | null {
+  for (const source of FLOW_SOURCES) {
+    if (metric === `flowSource:${source}`) {
+      return sourceId(source);
+    }
+  }
+
+  for (const body of SPENDING_BODIES) {
+    if (metric === `body:${body}`) {
+      return bodyId(body);
+    }
+  }
+
+  return null;
 }
 
 /** The color of a body, matching its bands in the diagram. */
@@ -65,7 +102,6 @@ function colorOfBody(body: SpendingBody): string {
 type BodyCardProps = {
   body: SpendingBody;
   name: string;
-  perResident: number;
 
   /** The body's share of all the money in the diagram. */
   shareOfTotal: number;
@@ -82,37 +118,34 @@ type BodyCardProps = {
 };
 
 /**
- * A card for one body: its figure per resident and a short summary. The whole card is a button that
- * opens or closes the body's detail in the panel below the cards.
+ * A card for one body: its figure per resident, which opens the metric drawer, a short summary, and a
+ * button that opens or closes the body's detail in the panel below the cards.
  */
-function BodyCard({
-  body,
-  name,
-  perResident,
-  shareOfTotal,
-  summary,
-  isOpen,
-  panelId,
-  onToggle,
-}: BodyCardProps): ReactElement {
+function BodyCard({ body, name, shareOfTotal, summary, isOpen, panelId, onToggle }: BodyCardProps): ReactElement {
   return (
-    <button
-      type="button"
+    <div
       className={isOpen ? 'body-card is-open' : 'body-card'}
       style={{ '--body-color': colorOfBody(body) } as CSSProperties}
-      aria-expanded={isOpen}
-      aria-controls={panelId}
-      onClick={onToggle}
     >
       <span className="body-card-heading">
         <span className="body-card-swatch" aria-hidden="true" />
         <span className="body-card-name">{name}</span>
       </span>
-      <span className="body-card-figure">{formatMoney(perResident)}</span>
+      <span className="body-card-figure">
+        <MetricValue id={`body:${body}`} />
+      </span>
       <span className="body-card-caption">per resident, {formatPercent(shareOfTotal)} of the total</span>
       <span className="body-card-summary">{summary}</span>
-      <span className="body-card-more">{isOpen ? 'Hide what it spends on' : 'Show what it spends on'}</span>
-    </button>
+      <button
+        type="button"
+        className="body-card-more"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={onToggle}
+      >
+        {isOpen ? 'Hide what it spends on' : 'Show what it spends on'}
+      </button>
+    </div>
   );
 }
 
@@ -127,12 +160,12 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
     panelRef.current?.scrollIntoView({ block: 'nearest' });
   }, [openBody]);
   const [shouldHighlightResidential, setShouldHighlightResidential] = useState(true);
+  const { selected, openMetric } = useMetrics();
   const graph = buildLocalFlow(facts);
   const population = facts.population.value;
   const schools = facts.schools;
   const budget = facts.budget;
   const total = graph.totalPerResident;
-  const residentialPerResident = graph.links.filter(isResidentialLink).reduce((sum, link) => sum + link.perResident, 0);
   const qualifier = budget ? '' : 'at least ';
 
   const schoolsPerResident = bodyPerResident(graph, 'schools');
@@ -154,6 +187,32 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
     }));
   }
 
+  // The bar rows' keys are category names; open the metric of the category that was tapped.
+  const selectedSchoolCategory =
+    schools.spending.find((line) => selected === `schoolCategory:${line.category}`)?.category ?? null;
+  const selectedTownCategory =
+    budget?.appropriations.find((line) => selected === `townCategory:${line.category}`)?.category ?? null;
+
+  /** Opens the metric of a school spending category, from its bar row's key. */
+  function openSchoolCategory(key: string, element: HTMLElement): void {
+    const category: SchoolSpendingCategory | undefined = schools.spending.find(
+      (line) => line.category === key,
+    )?.category;
+    if (category) {
+      openMetric(`schoolCategory:${category}`, element);
+    }
+  }
+
+  /** Opens the metric of a town spending category, from its bar row's key. */
+  function openTownCategory(key: string, element: HTMLElement): void {
+    const category: AppropriationCategory | undefined = budget?.appropriations.find(
+      (line) => line.category === key,
+    )?.category;
+    if (category) {
+      openMetric(`townCategory:${category}`, element);
+    }
+  }
+
   /** Opens a body's detail, or closes it if it is already open. */
   function toggleBody(body: SpendingBody): void {
     setOpenBody((current) => (current === body ? null : body));
@@ -163,13 +222,16 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
     <section>
       <h2>
         {facts.place} spends {qualifier}
-        {formatMoney(total)} for each resident
+        <MetricValue id="spendingPerResident" /> for each resident
       </h2>
       <p className="lede">
         That is the schools’, the town’s and the county’s spending on {facts.place}, divided by its{' '}
-        {population.toLocaleString('en-US')} residents. Property tax pays {formatMoney(propertyTaxPerResident(graph))}{' '}
-        of it, and property tax on homes and apartments alone pays{' '}
-        <strong>{formatPercent(residentialPerResident / total)}</strong>.
+        <MetricValue id="population" /> residents. Property tax pays <MetricValue id="propertyTaxPerResident" /> of it,
+        and property tax on homes and apartments alone pays{' '}
+        <strong>
+          <MetricValue id="residentialShareOfSpending" />
+        </strong>
+        .
       </p>
 
       <div className="toggle">
@@ -189,20 +251,35 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
         leftLabelRoom={DIAGRAM_LEFT_LABEL_ROOM}
         rightLabelRoom={DIAGRAM_RIGHT_LABEL_ROOM}
         shouldShowShares
+        selectedNodeId={nodeOfMetric(selected)}
+        onSelectNode={(nodeId, element) => {
+          const metric = metricOfNode(nodeId);
+          if (metric) {
+            openMetric(metric, element);
+          }
+        }}
       />
 
       <div className="body-cards">
         <BodyCard
           body="schools"
           name="Schools"
-          perResident={schoolsPerResident}
           shareOfTotal={schoolsPerResident / total}
           summary={
             students !== null ? (
               <>
-                {students.toLocaleString('en-US')} students, {formatPercent(students / population)} of residents.{' '}
-                <strong>{formatMoney(schools.total / students)} per student</strong>, all costs
-                {schools.costPerPupil ? `; ${formatMoney(schools.costPerPupil.value)} by the state’s measure.` : '.'}
+                <MetricValue id="studentCount" /> students, <MetricValue id="studentShareOfResidents" /> of residents.{' '}
+                <strong>
+                  <MetricValue id="schoolSpendingPerStudent" /> per student
+                </strong>
+                , all costs
+                {schools.costPerPupil ? (
+                  <>
+                    ; <MetricValue id="stateCostPerPupil" /> by the state’s measure.
+                  </>
+                ) : (
+                  '.'
+                )}
               </>
             ) : (
               `${schools.district}, ${schools.schoolYear}.`
@@ -216,13 +293,12 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
         <BodyCard
           body="town"
           name="Town"
-          perResident={townPerResident}
           shareOfTotal={townPerResident / total}
           summary={
             budget && townGraph ? (
               <>
                 Its {budget.year} budget, with the library. Property tax on homes and apartments pays{' '}
-                {formatPercent(residentialShareOf(townGraph, BUDGET_ID))} of it.
+                <MetricValue id="townResidentialShare" /> of it.
               </>
             ) : (
               'Property tax only: the town’s budget line by line is not collected yet.'
@@ -236,7 +312,6 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
         <BodyCard
           body="county"
           name="County"
-          perResident={countyPerResident}
           shareOfTotal={countyPerResident / total}
           summary={`${facts.place}’s share of ${facts.county} County’s property tax.`}
           isOpen={openBody === 'county'}
@@ -257,12 +332,12 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
               {students !== null ? (
                 <>
                   <p>
-                    Per student, {schools.district} budgets {formatMoney(schools.total / students)} for the{' '}
+                    Per student, {schools.district} budgets <MetricValue id="schoolSpendingPerStudent" /> for the{' '}
                     {schools.schoolYear} school year, in all. The state’s cost per pupil, used to compare districts,
                     counts only some of it.
                   </p>
                   <h3 className="subsection">
-                    Counted in the state’s cost per pupil: {formatMoney(sumOf(schoolGroups.countedByState) / students)}
+                    Counted in the state’s cost per pupil: <MetricValue id="schoolCountedPerStudent" />
                   </h3>
                   <BarList
                     label={`${schools.district}’s spending per student that the state counts, ${schools.schoolYear}`}
@@ -270,16 +345,18 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                     scaleMax={schoolScaleMax}
                     formatAmount={formatMoney}
                     extraDetails={(row) => [`${formatMoney((row.amount * students) / population)} per resident`]}
+                    selectedKey={selectedSchoolCategory}
+                    onSelectRow={(key, element) => openSchoolCategory(key, element)}
                   />
                   {schools.costPerPupil && (
                     <p className="note">
-                      The state’s own figure for the district is {formatMoney(schools.costPerPupil.value)}. It is worked
+                      The state’s own figure for the district is <MetricValue id="stateCostPerPupil" />. It is worked
                       out from the state’s count of students and its own accounts, so it can differ a little from the
                       sum above.
                     </p>
                   )}
                   <h3 className="subsection">
-                    Other costs: {formatMoney(sumOf(schoolGroups.leftOutByState) / students)}
+                    Other costs: <MetricValue id="schoolOtherPerStudent" />
                   </h3>
                   <p className="note">
                     The state leaves these out so that districts can be compared: they depend on when a district built,
@@ -291,6 +368,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                     scaleMax={schoolScaleMax}
                     formatAmount={formatMoney}
                     extraDetails={(row) => [`${formatMoney((row.amount * students) / population)} per resident`]}
+                    selectedKey={selectedSchoolCategory}
+                    onSelectRow={(key, element) => openSchoolCategory(key, element)}
                   />
                 </>
               ) : (
@@ -314,6 +393,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                       }))}
                     scaleMax={Math.max(...budget.appropriations.map((line) => line.amount / population))}
                     formatAmount={formatMoney}
+                    selectedKey={selectedTownCategory}
+                    onSelectRow={(key, element) => openTownCategory(key, element)}
                   />
                 </>
               ) : (

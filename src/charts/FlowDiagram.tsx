@@ -21,7 +21,7 @@
  */
 
 import { sankey, sankeyLinkHorizontal, type SankeyLink, type SankeyNode } from 'd3-sankey';
-import { useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 
 import {
   isResidentialLink,
@@ -112,6 +112,15 @@ type FlowDiagramProps = {
 
   /** Whether each label also shows its node's share of all the money in the diagram, e.g. "69%". */
   shouldShowShares?: boolean;
+
+  /**
+   * Called when a node is tapped, clicked, or chosen with Enter or Space, with the node's id and its
+   * element. Without it, nodes are not selectable.
+   */
+  onSelectNode?: (nodeId: string, element: SVGGElement) => void;
+
+  /** The id of the node shown as selected, if any. */
+  selectedNodeId?: string | null;
 };
 
 /** A link's identity, from the ids of the nodes it joins. */
@@ -132,6 +141,8 @@ export function FlowDiagram({
   leftLabelRoom = DEFAULT_LEFT_LABEL_ROOM,
   rightLabelRoom = DEFAULT_RIGHT_LABEL_ROOM,
   shouldShowShares = false,
+  onSelectNode,
+  selectedNodeId = null,
 }: FlowDiagramProps): ReactElement {
   const containerRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(minWidth);
@@ -189,6 +200,14 @@ export function FlowDiagram({
   }, [graph, width, height, leftRoom, rightRoom, isCompact]);
 
   const nodeName = (node: string | number | LaidOutNode): string => (typeof node === 'object' ? node.name : '');
+
+  /** Chooses a node with Enter or Space, as a button does. */
+  function handleNodeKeyDown(event: KeyboardEvent<SVGGElement>, nodeId: string): void {
+    if (onSelectNode && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      onSelectNode(nodeId, event.currentTarget);
+    }
+  }
   const drawLink = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
 
   /**
@@ -260,19 +279,22 @@ export function FlowDiagram({
               const isSource = node.column === 'source';
               const labelX = isSource ? x0 - LABEL_GAP : x1 + LABEL_GAP;
               const share = graph.totalPerResident > 0 ? amount / graph.totalPerResident : 0;
-              const handlers = tooltip.handlersFor({
-                value: shouldShowShares
-                  ? `${formatMoney(amount)} per resident, ${formatPercent(share)} of the total`
-                  : `${formatMoney(amount)} per resident`,
-                name: node.name,
-                details:
-                  node.column === 'body'
-                    ? [
-                        node.description,
-                        `${formatPercent(residentialShareOf(graph, node.id))} paid by residential property tax`,
-                      ]
-                    : [node.description],
-              });
+              const handlers = tooltip.handlersFor(
+                {
+                  value: shouldShowShares
+                    ? `${formatMoney(amount)} per resident, ${formatPercent(share)} of the total`
+                    : `${formatMoney(amount)} per resident`,
+                  name: node.name,
+                  details:
+                    node.column === 'body'
+                      ? [
+                          node.description,
+                          `${formatPercent(residentialShareOf(graph, node.id))} paid by residential property tax`,
+                        ]
+                      : [node.description],
+                },
+                { isSelectable: onSelectNode !== undefined },
+              );
 
               return (
                 <g
@@ -281,8 +303,14 @@ export function FlowDiagram({
                     'flow-node',
                     node.column === 'body' ? 'is-body' : '',
                     shouldHighlightResidential && isResidentialSource(node.id) ? 'is-residential' : '',
+                    onSelectNode ? 'is-selectable' : '',
+                    selectedNodeId === node.id ? 'is-selected' : '',
                   ].join(' ')}
                   tabIndex={0}
+                  role={onSelectNode ? 'button' : undefined}
+                  aria-pressed={onSelectNode ? selectedNodeId === node.id : undefined}
+                  onClick={onSelectNode ? (event) => onSelectNode(node.id, event.currentTarget) : undefined}
+                  onKeyDown={(event) => handleNodeKeyDown(event, node.id)}
                   aria-label={`${node.name}: ${formatMoney(amount)} per resident${shouldShowShares ? `, ${formatPercent(share)} of the total` : ''}`}
                   onPointerMove={(event) => {
                     setHighlight({ kind: 'node', id: node.id });

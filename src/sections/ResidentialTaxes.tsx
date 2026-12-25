@@ -11,10 +11,11 @@
 
 import type { ReactElement } from 'react';
 
-import { formatMoney, formatMoneyCompact, formatPercent, formatPercentPrecise } from '../budget/labels.ts';
+import { formatPercent, formatPercentPrecise } from '../budget/labels.ts';
 import { residentialShareOfTaxBase, residentialTaxFigures } from '../budget/townFigures.ts';
 import { SegmentedBar } from '../charts/SegmentedBar.tsx';
 import type { TownFacts } from '../data/townFacts.ts';
+import { MetricValue } from '../metrics/MetricValue.tsx';
 import { SourceLine } from './notes.tsx';
 
 type ResidentialTaxesProps = {
@@ -35,15 +36,29 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
     <section>
       <h2>Residential property taxes</h2>
       <p className="lede">
-        Homes and apartment buildings hold {formatPercentPrecise(residentialShareOfTaxBase(facts))} of {facts.place}’s
-        taxable value, so they pay that share of all its property tax: the schools’, the town’s and the county’s. In{' '}
-        {facts.levy.year}, that was {formatMoneyCompact(figures.residentialTax)}.
+        Homes and apartment buildings hold{' '}
+        <MetricValue id="housingShareOfTaxBase">{formatPercentPrecise(residentialShareOfTaxBase(facts))}</MetricValue>{' '}
+        of {facts.place}’s taxable value, so they pay that share of all its property tax: the schools’, the town’s and
+        the county’s. In {facts.levy.year}, that was <MetricValue id="residentialTaxTotal" />.
       </p>
       <p className="lede">
-        Of the taxes collected from housing, <strong>{formatPercent(figures.homesShareOfTax)}</strong> come from homes
-        and <strong>{formatPercent(figures.apartmentsShareOfTax)}</strong> from apartment buildings. By comparison,{' '}
-        <strong>{formatPercent(figures.homesShareOfResidents)}</strong> of residents live in homes and{' '}
-        <strong>{formatPercent(figures.apartmentsShareOfResidents)}</strong> live in apartment buildings.
+        Of the taxes collected from housing,{' '}
+        <strong>
+          <MetricValue id="homesShareOfHousingTax" />
+        </strong>{' '}
+        come from homes and{' '}
+        <strong>
+          <MetricValue id="apartmentsShareOfHousingTax" />
+        </strong>{' '}
+        from apartment buildings. By comparison,{' '}
+        <strong>
+          <MetricValue id="homesShareOfResidents" />
+        </strong>{' '}
+        of residents live in homes and{' '}
+        <strong>
+          <MetricValue id="apartmentsShareOfResidents" />
+        </strong>{' '}
+        live in apartment buildings.
       </p>
 
       <div className="compare-bars">
@@ -94,11 +109,15 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
       <div className="stat-row">
         <div>
           <p className="share-label">Property tax on homes, per resident of a home</p>
-          <p className="share-value">{formatMoney(figures.homesTaxPerResident)}</p>
+          <p className="share-value">
+            <MetricValue id="homesTaxPerResident" />
+          </p>
         </div>
         <div>
           <p className="share-label">Property tax on apartment buildings, per resident of one</p>
-          <p className="share-value">{formatMoney(figures.apartmentsTaxPerResident)}</p>
+          <p className="share-value">
+            <MetricValue id="apartmentsTaxPerResident" />
+          </p>
         </div>
       </div>
 
@@ -109,11 +128,11 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
         </li>
         <li>
           Condominium units are taxed as homes, but the Census counts the residents of a building with five or more
-          units as living in an apartment building. In {facts.place},{' '}
-          {condominiums.unitsInLargeComplexes.toLocaleString('en-US')} condominium units are in complexes of five or
-          more units, holding {formatPercent(condominiums.shareOfHomesValueInLargeComplexes)} of homes’ taxable value.
-          Some of their residents may be counted as living in apartments, which would make apartment residents look as
-          if they pay less than they do.
+          units as living in an apartment building. In {facts.place}, <MetricValue id="condominiumsInLargeComplexes" />{' '}
+          condominium units are in complexes of five or more units, holding{' '}
+          {formatPercent(condominiums.shareOfHomesValueInLargeComplexes)} of homes’ taxable value. Some of their
+          residents may be counted as living in apartments, which would make apartment residents look as if they pay
+          less than they do.
         </li>
         <li>
           The residents are Census estimates, with margins of error: {formatResidents(residents.inApartments.estimate)}{' '}

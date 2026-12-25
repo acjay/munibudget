@@ -29,7 +29,13 @@ export type TooltipHandlers = {
 /** What `useTooltip` returns: the element to render, and a way to attach a mark to it. */
 export type Tooltip = {
   element: ReactNode;
-  handlersFor: (content: TooltipContent) => TooltipHandlers;
+
+  /**
+   * The handlers for one mark. For a mark that `isSelectable` (one that opens the metric drawer when
+   * tapped), a touch or a tap's focus shows no tooltip, since the drawer shows the same and more; a
+   * mouse pointer and keyboard focus still do.
+   */
+  handlersFor: (content: TooltipContent, options?: { isSelectable?: boolean }) => TooltipHandlers;
 };
 
 /** How far the tooltip sits from the pointer, in pixels, so it does not cover the mark. */
@@ -39,12 +45,21 @@ const POINTER_OFFSET = 14;
 export function useTooltip(): Tooltip {
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
 
-  function handlersFor(content: TooltipContent): TooltipHandlers {
+  function handlersFor(content: TooltipContent, { isSelectable = false } = {}): TooltipHandlers {
     return {
-      onPointerMove: (event) =>
-        setTooltip({ ...content, left: event.clientX + POINTER_OFFSET, top: event.clientY + POINTER_OFFSET }),
+      onPointerMove: (event) => {
+        if (isSelectable && event.pointerType === 'touch') {
+          return;
+        }
+
+        setTooltip({ ...content, left: event.clientX + POINTER_OFFSET, top: event.clientY + POINTER_OFFSET });
+      },
       onPointerLeave: () => setTooltip(null),
       onFocus: (event) => {
+        if (isSelectable && !event.currentTarget.matches(':focus-visible')) {
+          return;
+        }
+
         const bounds = event.currentTarget.getBoundingClientRect();
         setTooltip({ ...content, left: bounds.left, top: bounds.bottom + POINTER_OFFSET / 2 });
       },

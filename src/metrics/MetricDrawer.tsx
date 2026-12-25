@@ -1,0 +1,269 @@
+/**
+ * The metric drawer: a panel fixed to the bottom of the screen that explains the number the reader
+ * last tapped. It has two tabs:
+ *
+ * - **Compare:** the focal town's value next to the compared towns' values, largest first, with a bar
+ *   for each and a line saying where the focal town ranks.
+ * - **About:** what the number is, how the site works it out, and the years and sources of the focal
+ *   town's value.
+ *
+ * ## Interaction design
+ *
+ * The drawer is not modal: the page stays scrollable and tappable behind it, so the reader can tap
+ * another number and the drawer switches to it. It opens on the Compare tab, and remembers the tab the
+ * reader chose for the next number. While it is open, the page is padded at the bottom by the drawer's
+ * height, so nothing is hidden under it. The close button or the Escape key closes it, and keyboard
+ * focus returns to the number that opened it.
+ */
+
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+
+import type { TownFacts } from '../data/townFacts.ts';
+import { useMetrics } from './metricContext.ts';
+import { formatMetric, metricFor, type Metric, type MetricReading } from './metrics.ts';
+
+/** The drawer's tabs, in order. */
+type DrawerTab = 'compare' | 'about';
+
+const TAB_LABELS: Record<DrawerTab, string> = { compare: 'Compare towns', about: 'About this number' };
+
+const TABS: DrawerTab[] = ['compare', 'about'];
+
+/** The CSS variable on the page's root that holds the open drawer's height, for the page's bottom padding. */
+const DRAWER_HEIGHT_VARIABLE = '--drawer-height';
+
+/** An ordinal for a rank, e.g. "1st", "2nd", "3rd", "4th". */
+function ordinal(rank: number): string {
+  const lastTwo = rank % 100;
+  if (lastTwo >= 11 && lastTwo <= 13) {
+    return `${rank}th`;
+  }
+
+  const suffixes: Record<number, string> = { 1: 'st', 2: 'nd', 3: 'rd' };
+
+  return `${rank}${suffixes[rank % 10] ?? 'th'}`;
+}
+
+/** One town's row in the comparison. */
+type ComparisonRow = { town: TownFacts; reading: MetricReading | null; isFocal: boolean };
+
+/** The comparison's rows: towns with a value, largest first, then towns without one. */
+function comparisonRows(metric: Metric, focal: TownFacts, compared: TownFacts[]): ComparisonRow[] {
+  const rows = [focal, ...compared].map((town) => ({ town, reading: metric.read(town), isFocal: town === focal }));
+
+  return rows.sort((first, second) => {
+    if (!first.reading || !second.reading) {
+      return (first.reading ? 0 : 1) - (second.reading ? 0 : 1);
+    }
+
+    return second.reading.value - first.reading.value;
+  });
+}
+
+/** The sentence saying where the focal town ranks among the towns with a value. */
+function rankSentence(rows: ComparisonRow[], focal: TownFacts): string | null {
+  const withValues = rows.filter((row) => row.reading !== null);
+  const position = withValues.findIndex((row) => row.isFocal);
+  if (position < 0 || withValues.length < 2) {
+    return null;
+  }
+
+  if (position === 0) {
+    return `${focal.place} is the highest of the ${withValues.length} towns shown.`;
+  }
+
+  if (position === withValues.length - 1) {
+    return `${focal.place} is the lowest of the ${withValues.length} towns shown.`;
+  }
+
+  return `${focal.place} is ${ordinal(position + 1)} highest of the ${withValues.length} towns shown.`;
+}
+
+/** The Compare tab: every town's value, with bars on one scale. */
+function ComparePanel({ metric }: { metric: Metric }): ReactElement {
+  const { focal, compared } = useMetrics();
+  const rows = comparisonRows(metric, focal, compared);
+  const scaleMax = Math.max(...rows.map((row) => Math.abs(row.reading?.value ?? 0)));
+  const focalYear = metric.read(focal)?.year;
+  const sentence = rankSentence(rows, focal);
+
+  if (compared.length === 0) {
+    return <p className="note">Choose towns to compare with, under the town’s name at the top of the page.</p>;
+  }
+
+  return (
+    <>
+      {sentence && <p className="metric-rank">{sentence}</p>}
+      <ul className="metric-compare" aria-label={`${metric.name}, by town`}>
+        {rows.map(({ town, reading, isFocal }) => (
+          <li key={town.key} className={isFocal ? 'metric-compare-row is-focal' : 'metric-compare-row'}>
+            <span className="metric-compare-name">
+              {town.place}
+              {reading && reading.year !== focalYear && <span className="metric-compare-year">{reading.year}</span>}
+            </span>
+            <span className="metric-compare-track">
+              {reading && (
+                <span
+                  className="metric-compare-bar"
+                  style={{ width: `${scaleMax > 0 ? (Math.abs(reading.value) / scaleMax) * 100 : 0}%` }}
+                />
+              )}
+            </span>
+            <span className="metric-compare-value">
+              {reading ? formatMetric(metric.format, reading.value) : 'Not collected'}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {rows.some((row) => row.reading?.caveat) && (
+        <ul className="note-list">
+          {rows
+            .filter((row) => row.reading?.caveat)
+            .map((row) => (
+              <li key={row.town.key}>
+                {row.town.place}: {row.reading?.caveat}
+              </li>
+            ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** The About tab: the metric's definition, method, and the focal town's years and sources. */
+function AboutPanel({ metric }: { metric: Metric }): ReactElement {
+  const { focal } = useMetrics();
+  const reading = metric.read(focal);
+
+  return (
+    <>
+      <p>{metric.definition}</p>
+      {metric.method && <p className="note">{metric.method}</p>}
+      {reading ? (
+        <>
+          <p className="note">
+            {focal.place}’s value is from {reading.year}.{reading.caveat ? ` ${reading.caveat}` : ''}
+          </p>
+          <p className="note">Sources: {reading.sources.join('; ')}.</p>
+        </>
+      ) : (
+        <p className="note">{focal.place}’s value is not collected yet.</p>
+      )}
+    </>
+  );
+}
+
+export function MetricDrawer(): ReactElement | null {
+  const { focal, selected, closeMetric } = useMetrics();
+  const [tab, setTab] = useState<DrawerTab>('compare');
+  const headingId = useId();
+  const tabIdBase = useId();
+  const drawerRef = useRef<HTMLElement>(null);
+  const tabRefs = useRef<Record<DrawerTab, HTMLButtonElement | null>>({ compare: null, about: null });
+
+  // Pad the page by the drawer's height while it is open, so nothing is hidden under it.
+  useLayoutEffect(() => {
+    const drawer = drawerRef.current;
+    const root = document.documentElement;
+    if (!drawer) {
+      root.style.setProperty(DRAWER_HEIGHT_VARIABLE, '0px');
+
+      return;
+    }
+
+    const observer = new ResizeObserver(([entry]) =>
+      root.style.setProperty(DRAWER_HEIGHT_VARIABLE, `${entry.borderBoxSize[0]?.blockSize ?? 0}px`),
+    );
+    observer.observe(drawer);
+
+    return () => {
+      observer.disconnect();
+      root.style.setProperty(DRAWER_HEIGHT_VARIABLE, '0px');
+    };
+  }, [selected]);
+
+  // Close on Escape, wherever focus is.
+  useEffect(() => {
+    if (!selected) {
+      return;
+    }
+
+    function handleKeyDown(event: globalThis.KeyboardEvent): void {
+      if (event.key === 'Escape') {
+        closeMetric();
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown);
+
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [selected, closeMetric]);
+
+  if (!selected) {
+    return null;
+  }
+
+  const metric = metricFor(selected);
+  const reading = metric.read(focal);
+
+  /** Moves between the tabs with the arrow keys, as a tab list does. */
+  function handleTabKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+      return;
+    }
+
+    const next = TABS[(TABS.indexOf(tab) + (event.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
+    setTab(next);
+    tabRefs.current[next]?.focus();
+  }
+
+  return (
+    <aside ref={drawerRef} className="metric-drawer" aria-labelledby={headingId}>
+      <div className="metric-drawer-header">
+        <div>
+          <h2 id={headingId} className="metric-drawer-name">
+            {metric.name}
+          </h2>
+          <p className="metric-drawer-value">
+            {focal.place}: <strong>{reading ? formatMetric(metric.format, reading.value) : 'not collected'}</strong>
+            {reading && <span className="metric-drawer-year"> · {reading.year}</span>}
+          </p>
+        </div>
+        <button type="button" className="metric-drawer-close" aria-label="Close" onClick={closeMetric}>
+          ×
+        </button>
+      </div>
+
+      <div className="metric-drawer-tabs" role="tablist" aria-label="About the number">
+        {TABS.map((candidate) => (
+          <button
+            key={candidate}
+            ref={(element) => {
+              tabRefs.current[candidate] = element;
+            }}
+            type="button"
+            role="tab"
+            id={`${tabIdBase}-${candidate}`}
+            aria-selected={tab === candidate}
+            aria-controls={`${tabIdBase}-${candidate}-panel`}
+            tabIndex={tab === candidate ? 0 : -1}
+            className={tab === candidate ? 'metric-drawer-tab is-active' : 'metric-drawer-tab'}
+            onClick={() => setTab(candidate)}
+            onKeyDown={handleTabKeyDown}
+          >
+            {TAB_LABELS[candidate]}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className="metric-drawer-body"
+        role="tabpanel"
+        id={`${tabIdBase}-${tab}-panel`}
+        aria-labelledby={`${tabIdBase}-${tab}`}
+      >
+        {tab === 'compare' ? <ComparePanel metric={metric} /> : <AboutPanel metric={metric} />}
+      </div>
+    </aside>
+  );
+}
