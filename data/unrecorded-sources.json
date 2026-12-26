@@ -1,0 +1,15 @@
+{
+  "_about": "Sources that the site's figures cite and the data repository has no source record of yet. Remove each one when its record arrives; the build says so.",
+  "sources": [
+    {
+      "id": "census/acs-5-year/2024/b25033",
+      "title": "American Community Survey 5-year estimates to 2024, table B25033",
+      "publisher": "U.S. Census Bureau"
+    },
+    {
+      "id": "census/acs-5-year/2024/b26001",
+      "title": "American Community Survey 5-year estimates to 2024, table B26001",
+      "publisher": "U.S. Census Bureau"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "piscataway-township/municipal-budget/2026/2026-municipal-budget-certified",
+  "title": "Piscataway Township municipal budget, 2026 (2026 municipal budget certified)",
+  "publisher": "Piscataway Township",
+  "covers": {
+    "year": "2026",
+    "towns": "1217"
+  },
+  "originalUrl": "https://www.piscatawaynj.org/Document_Center/Department/Finance/Financial%20Documents/Budgets/2026%20municipal%20budget%20certified.pdf?t=202607210831340",
+  "foundAt": "https://www.piscatawaynj.org/departments/finance_department/financial_documents.php",
+  "recipe": "towns/piscataway-township",
+  "versions": [
+    {
+      "sha256": "76e40d74e7d2ab2d4ef024476e84e1fa9b8ea5f1774840432f470c8c3ec3b07d",
+      "bytes": 1663336,
+      "mediaType": "application/pdf",
+      "retrievedAt": "2026-12-26T03:07:53Z",
+      "etag": "\"bdbb1413d19dd1:0\"",
+      "lastModified": "2026-07-21T12:33:03Z",
+      "origin": "fetched"
+    }
+  ]
+}

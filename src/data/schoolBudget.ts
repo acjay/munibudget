@@ -17,6 +17,7 @@
 
 import { z } from 'zod';
 
+import type { SourceId } from './sources.ts';
 import type { BudgetCategoryTotal, SchoolBudget, SchoolSpendingCategory } from './townFacts.ts';
 
 /** How far apart two dollar figures may be and still agree, allowing for rounding in the sources. */
@@ -24,9 +25,6 @@ const DOLLAR_TOLERANCE = 1;
 
 /** How many of a category's lines the site keeps, to name in its tooltip. */
 const LARGEST_LINES_KEPT = 3;
-
-/** The source of the state's cost per pupil. */
-const COST_PER_PUPIL_SOURCE = 'NJ Department of Education, Taxpayers’ Guide to Education Spending 2026';
 
 /**
  * The spending category of each account code, by the start of the code, checked in order so the first
@@ -103,11 +101,16 @@ export const schoolDistrictSchema = z.object({
   }),
   spending_lines: z.array(schoolLineSchema),
   enrollment: z.record(z.string(), z.object({ '2025-26_estimate': z.number().nullable().optional() })),
-  cost_per_pupil_tges: z.object({ budgetary_cost_per_pupil: z.object({ per_pupil: perPupilSchema }) }).optional(),
+  cost_per_pupil_tges: z
+    .object({ budgetary_cost_per_pupil: z.object({ file: z.string(), per_pupil: perPupilSchema }) })
+    .optional(),
 });
 
 type SchoolDistrict = z.infer<typeof schoolDistrictSchema>;
 type SchoolLine = z.infer<typeof schoolLineSchema>;
+
+/** Gives the source of a file path, and throws if it is not in the data repository's list. */
+type SourceOfPath = (path: string) => SourceId;
 
 /** The category of an account code, or null if the site does not know the code. */
 function categoryOfAccount(account: string): SchoolSpendingCategory | null {
@@ -207,19 +210,19 @@ function spendingOf(district: SchoolDistrict, townName: string): BudgetCategoryT
 }
 
 /** The latest of the state's per-pupil amounts, which is the budgeted one for the school year. */
-function costPerPupilOf(district: SchoolDistrict): SchoolBudget['costPerPupil'] {
-  const amounts = Object.values(district.cost_per_pupil_tges?.budgetary_cost_per_pupil.per_pupil ?? {});
-  const latest = amounts.at(-1);
+function costPerPupilOf(district: SchoolDistrict, sourceOfPath: SourceOfPath): SchoolBudget['costPerPupil'] {
+  const table = district.cost_per_pupil_tges?.budgetary_cost_per_pupil;
+  const latest = Object.values(table?.per_pupil ?? {}).at(-1);
 
-  return latest ? { value: latest.value, source: COST_PER_PUPIL_SOURCE } : null;
+  return table && latest ? { value: latest.value, sources: [sourceOfPath(table.file)] } : null;
 }
 
 /**
- * The site's `SchoolBudget` for a collected school district. Takes the district's entry and the town's
- * name, for error messages. Throws if the spending does not add up to the printed total, or if the
+ * The site's `SchoolBudget` for a collected school district. Takes the district's entry, the town's
+ * name, for error messages, and a function that gives the source of a file the entry cites. Throws if the spending does not add up to the printed total, or if the
  * revenues the site splits out add up to more than it.
  */
-export function schoolBudgetFrom(district: SchoolDistrict, townName: string): SchoolBudget {
+export function schoolBudgetFrom(district: SchoolDistrict, townName: string, sourceOfPath: SourceOfPath): SchoolBudget {
   const spending = spendingOf(district, townName);
   const total = spending.reduce((sum, line) => sum + line.amount, 0);
   const generalFund = district.revenues_general_fund;
@@ -231,7 +234,8 @@ export function schoolBudgetFrom(district: SchoolDistrict, townName: string): Sc
   return {
     district: district.district,
     schoolYear: district.year.split(' ')[0].replace('-', '–'),
-    source: `NJ Department of Education, User Friendly Budget Summary, ${district.district}`,
+    // The entry names the file first, then describes it in parentheses.
+    sources: [sourceOfPath(district.source.split(' (')[0])],
     total,
     revenues: {
       propertyTax: generalFund.local_levy_total,
@@ -241,6 +245,6 @@ export function schoolBudgetFrom(district: SchoolDistrict, townName: string): Sc
     },
     spending,
     enrolled: district.enrollment['On Roll Subtotal']?.['2025-26_estimate'] ?? null,
-    costPerPupil: costPerPupilOf(district),
+    costPerPupil: costPerPupilOf(district, sourceOfPath),
   };
 }

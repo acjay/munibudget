@@ -45,6 +45,7 @@ import {
   residentialTaxFigures,
   specialDistrictsLevy,
 } from '../budget/townFigures.ts';
+import type { SourceId } from '../data/sources.ts';
 import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '../data/townFacts.ts';
 
 /** The name of a comparable fact about a town that is a word rather than a number. */
@@ -106,7 +107,7 @@ export type MetricFormat = 'money' | 'moneyCompact' | 'percent' | 'rate' | 'coun
 export type MetricReading<Value = number> = {
   value: Value;
   year: string;
-  sources: string[];
+  sources: SourceId[];
 
   /** A short caveat about this town's value, e.g. that its town budget is missing. */
   caveat?: string;
@@ -212,10 +213,10 @@ function localFlowProvenance(
     year: `${town.schools.schoolYear} schools, ${townYear} town, ${town.levy.year} county`,
     sources: [
       ...new Set([
-        town.schools.source,
-        town.budget ? town.budget.source : town.levy.source,
-        town.levy.source,
-        ...(isPerResident ? [town.taxBaseShares.source, town.population.source] : []),
+        ...town.schools.sources,
+        ...(town.budget ?? town.levy).sources,
+        ...town.levy.sources,
+        ...(isPerResident ? [...town.taxBaseShares.sources, ...town.population.sources] : []),
       ]),
     ],
     caveat: town.budget ? undefined : 'Its town budget is not collected, so its town counts property tax only.',
@@ -242,7 +243,7 @@ function perStudent(town: TownFacts, amount: number): MetricReading | null {
   return {
     value: amount / students,
     year: `${town.schools.schoolYear} school year`,
-    sources: [town.schools.source],
+    sources: [...town.schools.sources],
   };
 }
 
@@ -254,9 +255,9 @@ const TOTAL_METHOD =
   'A total grows with the town’s size. To compare what towns spend on each resident, tap a figure per resident instead.';
 
 /** The state's list of municipalities, which gives each town's name, with its type, and its county. */
-const MUNICIPALITY_LIST = {
+export const MUNICIPALITY_LIST: { year: string; sources: SourceId[] } = {
   year: '2026',
-  sources: ['NJ Division of Local Government Services, municipal information sheets (Muniinfo_sheets_2026.xlsx)'],
+  sources: ['nj-dlgs/municipal-information/2026/statewide'],
 };
 
 /** The plural of each type of municipality. */
@@ -320,7 +321,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.population.value,
       year: `Census ${town.population.years}`,
-      sources: [town.population.source],
+      sources: [...town.population.sources],
     }),
   },
   {
@@ -331,7 +332,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.landArea.value,
       year: String(town.landArea.year),
-      sources: [town.landArea.source],
+      sources: [...town.landArea.sources],
     }),
   },
   {
@@ -344,7 +345,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.population.value / town.landArea.value,
       year: `Census ${town.population.years}, land area ${town.landArea.year}`,
-      sources: [town.population.source, town.landArea.source],
+      sources: [...town.population.sources, ...town.landArea.sources],
     }),
   },
   {
@@ -366,7 +367,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.schools.total,
       year: `${town.schools.schoolYear} school year`,
-      sources: [town.schools.source],
+      sources: [...town.schools.sources],
     }),
   },
   {
@@ -376,7 +377,9 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     method: TOTAL_METHOD,
     format: 'moneyCompact',
     read: (town) =>
-      town.budget ? { value: town.budget.total, year: String(town.budget.year), sources: [town.budget.source] } : null,
+      town.budget
+        ? { value: town.budget.total, year: String(town.budget.year), sources: [...town.budget.sources] }
+        : null,
   },
   {
     id: 'countyLevyTotal',
@@ -385,7 +388,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
       'The property tax the town’s owners pay to the county in a year. Each town pays a share of the county’s levy by its property value.',
     method: TOTAL_METHOD,
     format: 'moneyCompact',
-    read: (town) => ({ value: town.levy.county, year: String(town.levy.year), sources: [town.levy.source] }),
+    read: (town) => ({ value: town.levy.county, year: String(town.levy.year), sources: [...town.levy.sources] }),
   },
   {
     id: 'studentCount',
@@ -397,7 +400,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
         ? {
             value: town.schools.enrolled,
             year: `${town.schools.schoolYear} school year`,
-            sources: [town.schools.source],
+            sources: [...town.schools.sources],
           }
         : null,
   },
@@ -411,7 +414,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: residentialTaxFigures(town).residentialTax,
       year: `${town.levy.year} levy, ${town.taxBaseShares.year} tax list`,
-      sources: [town.levy.source, town.taxBaseShares.source],
+      sources: [...town.levy.sources, ...town.taxBaseShares.sources],
     }),
   },
   {
@@ -424,7 +427,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: specialDistrictsLevy(town),
       year: String(town.levy.year),
-      sources: [town.levy.source],
+      sources: [...town.levy.sources],
     }),
   },
   {
@@ -436,7 +439,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.condominiums.unitsInLargeComplexes,
       year: String(town.taxBaseShares.year),
-      sources: [town.condominiums.source],
+      sources: [...town.condominiums.sources],
     }),
   },
   {
@@ -447,7 +450,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     method: TOTAL_METHOD,
     format: 'moneyCompact',
     read: (town) =>
-      town.debt ? { value: town.debt.netDebt, year: String(town.debt.year), sources: [town.debt.source] } : null,
+      town.debt ? { value: town.debt.netDebt, year: String(town.debt.year), sources: [...town.debt.sources] } : null,
   },
   {
     id: 'spendingPerResident',
@@ -493,7 +496,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
         ? {
             value: town.schools.enrolled / town.population.value,
             year: `${town.schools.schoolYear} school year`,
-            sources: [town.schools.source, town.population.source],
+            sources: [...town.schools.sources, ...town.population.sources],
           }
         : null,
   },
@@ -516,7 +519,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
         ? {
             value: town.schools.costPerPupil.value,
             year: `${town.schools.schoolYear} school year`,
-            sources: [town.schools.costPerPupil.source],
+            sources: [...town.schools.costPerPupil.sources],
           }
         : null,
   },
@@ -554,7 +557,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
       return {
         value: residentialShareOf(graph, BUDGET_ID),
         year: String(town.budget.year),
-        sources: [town.budget.source, town.taxBaseShares.source],
+        sources: [...town.budget.sources, ...town.taxBaseShares.sources],
       };
     },
   },
@@ -567,7 +570,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.taxBaseShares.homes + town.taxBaseShares.apartments,
       year: String(town.taxBaseShares.year),
-      sources: [town.taxBaseShares.source],
+      sources: [...town.taxBaseShares.sources],
     }),
   },
   {
@@ -579,7 +582,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: residentialTaxFigures(town).apartmentsShareOfTax,
       year: String(town.taxBaseShares.year),
-      sources: [town.taxBaseShares.source],
+      sources: [...town.taxBaseShares.sources],
     }),
   },
   {
@@ -591,7 +594,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: residentialTaxFigures(town).apartmentsShareOfResidents,
       year: `Census ${town.residents.years}`,
-      sources: [town.residents.source],
+      sources: [...town.residents.sources],
     }),
   },
   {
@@ -602,7 +605,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: (town.levy.town + town.levy.library) / town.levy.total,
       year: String(town.levy.year),
-      sources: [town.levy.source],
+      sources: [...town.levy.sources],
     }),
   },
   {
@@ -614,7 +617,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: residentialTaxFigures(town).homesShareOfTax,
       year: String(town.taxBaseShares.year),
-      sources: [town.taxBaseShares.source],
+      sources: [...town.taxBaseShares.sources],
     }),
   },
   {
@@ -626,7 +629,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: residentialTaxFigures(town).homesShareOfResidents,
       year: `Census ${town.residents.years}`,
-      sources: [town.residents.source],
+      sources: [...town.residents.sources],
     }),
   },
   {
@@ -638,7 +641,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: residentialTaxFigures(town).homesTaxPerResident,
       year: `${town.levy.year} levy, Census ${town.residents.years}`,
-      sources: [town.levy.source, town.taxBaseShares.source, town.residents.source],
+      sources: [...town.levy.sources, ...town.taxBaseShares.sources, ...town.residents.sources],
     }),
   },
   {
@@ -650,7 +653,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: residentialTaxFigures(town).apartmentsTaxPerResident,
       year: `${town.levy.year} levy, Census ${town.residents.years}`,
-      sources: [town.levy.source, town.taxBaseShares.source, town.residents.source],
+      sources: [...town.levy.sources, ...town.taxBaseShares.sources, ...town.residents.sources],
     }),
   },
   {
@@ -662,7 +665,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.levy.total / town.population.value,
       year: String(town.levy.year),
-      sources: [town.levy.source, town.population.source],
+      sources: [...town.levy.sources, ...town.population.sources],
     }),
   },
   {
@@ -673,7 +676,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.typicalHome.averageBill.value,
       year: String(town.typicalHome.averageBill.year),
-      sources: [town.typicalHome.averageBill.source],
+      sources: [...town.typicalHome.averageBill.sources],
     }),
   },
   {
@@ -686,7 +689,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
         ? {
             value: town.typicalHome.averageSalePrice.value,
             year: String(town.typicalHome.averageSalePrice.year),
-            sources: [town.typicalHome.averageSalePrice.source],
+            sources: [...town.typicalHome.averageSalePrice.sources],
           }
         : null,
   },
@@ -699,7 +702,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => ({
       value: town.typicalHome.effectiveRate.value,
       year: String(town.typicalHome.effectiveRate.year),
-      sources: [town.typicalHome.effectiveRate.source],
+      sources: [...town.typicalHome.effectiveRate.sources],
     }),
   },
   {
@@ -715,7 +718,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
         ? {
             value: latest.value,
             year: String(latest.year),
-            sources: ['NJ Division of Taxation, equalized valuations', town.population.source],
+            sources: [...latest.sources, ...town.population.sources],
           }
         : null;
     },
@@ -728,7 +731,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     format: 'rate',
     read: (town) =>
       town.debt
-        ? { value: town.debt.shareOfEqualizedValue, year: String(town.debt.year), sources: [town.debt.source] }
+        ? { value: town.debt.shareOfEqualizedValue, year: String(town.debt.year), sources: [...town.debt.sources] }
         : null,
   },
 ];
@@ -761,21 +764,24 @@ const BODY_DEFINITIONS: Record<SpendingBody, string> = {
 function bodyProvenance(town: TownFacts, body: SpendingBody): Pick<MetricReading, 'year' | 'sources' | 'caveat'> {
   switch (body) {
     case 'schools':
-      return { year: `${town.schools.schoolYear} school year`, sources: [town.schools.source, town.population.source] };
+      return {
+        year: `${town.schools.schoolYear} school year`,
+        sources: [...town.schools.sources, ...town.population.sources],
+      };
     case 'town':
       return town.budget
-        ? { year: String(town.budget.year), sources: [town.budget.source, town.population.source] }
+        ? { year: String(town.budget.year), sources: [...town.budget.sources, ...town.population.sources] }
         : {
             year: String(town.levy.year),
-            sources: [town.levy.source, town.population.source],
+            sources: [...town.levy.sources, ...town.population.sources],
             caveat: 'Its town budget is not collected, so this is its town property tax only.',
           };
     case 'county':
-      return { year: String(town.levy.year), sources: [town.levy.source, town.population.source] };
+      return { year: String(town.levy.year), sources: [...town.levy.sources, ...town.population.sources] };
     case 'districts':
       return {
         year: String(town.levy.year),
-        sources: [town.levy.source, town.population.source],
+        sources: [...town.levy.sources, ...town.population.sources],
         caveat: town.levy.districts.some((district) => district.kind === 'improvement')
           ? 'Its business improvement district is not counted.'
           : undefined,
@@ -829,7 +835,7 @@ function townCategoryMetric(category: AppropriationCategory): NumberMetric {
             value:
               sumOf(town.budget.appropriations.filter((line) => line.category === category)) / town.population.value,
             year: String(town.budget.year),
-            sources: [town.budget.source, town.population.source],
+            sources: [...town.budget.sources, ...town.population.sources],
           }
         : null,
   };
@@ -846,7 +852,7 @@ function levyShareMetric(body: LevyBody): NumberMetric {
     read: (town) => ({
       value: town.levy[body] / town.levy.total,
       year: String(town.levy.year),
-      sources: [town.levy.source],
+      sources: [...town.levy.sources],
     }),
   };
 }

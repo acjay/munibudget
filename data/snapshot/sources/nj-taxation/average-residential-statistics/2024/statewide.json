@@ -1,0 +1,22 @@
+{
+  "id": "nj-taxation/average-residential-statistics/2024/statewide",
+  "title": "2024 average residential statistics",
+  "publisher": "New Jersey Division of Taxation",
+  "covers": {
+    "year": "2024",
+    "towns": "statewide"
+  },
+  "originalUrl": "https://www.nj.gov/treasury/taxation/pdf/lpt/class4/2024AvgResStat.pdf",
+  "recipe": "nj-taxation/average-residential-statistics",
+  "versions": [
+    {
+      "sha256": "8b3b2e3c921c2a8df573d628667e55baf0afda35ffce3b77602f920a1f8ab8a6",
+      "bytes": 280729,
+      "mediaType": "application/pdf",
+      "retrievedAt": "2026-12-26T03:10:35Z",
+      "etag": "\"44899-68d5786f\"",
+      "lastModified": "2025-09-25T17:14:23Z",
+      "origin": "fetched"
+    }
+  ]
+}

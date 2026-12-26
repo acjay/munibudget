@@ -1,34 +1,36 @@
 /**
- * Builds the site's data files:
+ * Builds the site's data files from the snapshot of the data repository in `data/snapshot/` (see
+ * `scripts/pull-snapshot.ts`, which updates it):
  *
- * - `src/data/towns.json`, the figures the site shows for each town, sorted by name. It reads the
- *   collected file (`data/collected/tier1-2025.json`) and the towns' land areas
- *   (`data/collected/land-area-2024.json`); see `src/data/collected.ts`.
- * - `src/data/municipalities.json`, every municipality in the state, for the town chooser. It reads
- *   `data/collected/municipalities.json`; see `src/data/municipalityDirectory.ts`.
+ * - `src/data/towns.json`, the figures the site shows for each town, sorted by name;
+ * - `src/data/municipalities.json`, every municipality in the state, for the town chooser;
+ * - `src/data/sources.json`, the sources that the figures cite.
  *
- * Run it with `npm run data` after a collected file changes. Fails, writing nothing, if a collected
- * file does not match what the site expects.
+ * Run it with `npm run data`. Fails, writing nothing, if the snapshot does not match what the site
+ * expects, or if a figure cites a source that is not described.
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 
-import { townFactsFromCollected } from '../src/data/collected.ts';
-import { directoryFromCollected } from '../src/data/municipalityDirectory.ts';
+import { directoryFromSnapshot, sourceIdsIn, sourcesFromRecords, townsFromSnapshot } from '../src/data/snapshot.ts';
+import { MUNICIPALITY_LIST } from '../src/metrics/metrics.ts';
+import { readJson, readSnapshotFiles, readSourceRecords, SNAPSHOT_FOLDER } from './snapshot-files.ts';
 
-const COLLECTED_FILE = 'data/collected/tier1-2025.json';
-const LAND_AREA_FILE = 'data/collected/land-area-2024.json';
-const MUNICIPALITIES_FILE = 'data/collected/municipalities.json';
-const SITE_FILE = 'src/data/towns.json';
-const SITE_DIRECTORY_FILE = 'src/data/municipalities.json';
-
-const towns = townFactsFromCollected(
-  JSON.parse(readFileSync(COLLECTED_FILE, 'utf8')),
-  JSON.parse(readFileSync(LAND_AREA_FILE, 'utf8')),
+const files = readSnapshotFiles(SNAPSHOT_FOLDER);
+const towns = townsFromSnapshot(files);
+const directory = directoryFromSnapshot(files.municipalitiesCsv, readJson('data/municipality-name-corrections.json'));
+const sourceIds = sourceIdsIn([towns, MUNICIPALITY_LIST]);
+const sources = sourcesFromRecords(
+  sourceIds,
+  readSourceRecords(SNAPSHOT_FOLDER, sourceIds),
+  readJson('data/unrecorded-sources.json'),
 );
-towns.sort((first, second) => first.place.localeCompare(second.place));
-const directory = directoryFromCollected(JSON.parse(readFileSync(MUNICIPALITIES_FILE, 'utf8')));
 
-writeFileSync(SITE_FILE, `${JSON.stringify(towns, null, 2)}\n`);
-writeFileSync(SITE_DIRECTORY_FILE, `${JSON.stringify(directory, null, 2)}\n`);
-console.log(`Wrote ${towns.length} towns to ${SITE_FILE}, and ${directory.length} to ${SITE_DIRECTORY_FILE}.`);
+for (const [path, contents] of Object.entries({
+  'src/data/towns.json': towns,
+  'src/data/municipalities.json': directory,
+  'src/data/sources.json': sources,
+})) {
+  writeFileSync(path, `${JSON.stringify(contents, null, 2)}\n`);
+  console.log(`Wrote ${contents.length} entries to ${path}.`);
+}

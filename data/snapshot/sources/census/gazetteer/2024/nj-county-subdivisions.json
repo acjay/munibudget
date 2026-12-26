@@ -1,0 +1,21 @@
+{
+  "id": "census/gazetteer/2024/nj-county-subdivisions",
+  "title": "Gazetteer, New Jersey county subdivisions, 2024",
+  "publisher": "U.S. Census Bureau",
+  "covers": {
+    "year": "2024",
+    "towns": "statewide"
+  },
+  "originalUrl": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_gaz_cousubs_34.txt",
+  "recipe": "census/gazetteer",
+  "versions": [
+    {
+      "sha256": "858cdb105d49188f827783dd34354ae3affd474b35e0b2e466b66d0bd3700779",
+      "bytes": 114560,
+      "mediaType": "text/plain",
+      "retrievedAt": "2026-12-26T03:10:27Z",
+      "lastModified": "2024-08-30T18:35:29Z",
+      "origin": "fetched"
+    }
+  ]
+}

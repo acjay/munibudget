@@ -6,7 +6,6 @@
 import type { ReactElement } from 'react';
 
 import { formatMoney, LEVY_BODY_LABELS, LEVY_BODY_ORDER } from '../budget/labels.ts';
-import { distinctSources } from '../budget/townFigures.ts';
 import { SegmentedBar } from '../charts/SegmentedBar.tsx';
 import type { SourcedFigure, TownFacts } from '../data/townFacts.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
@@ -79,8 +78,8 @@ export function PropertyTax({ facts }: PropertyTaxProps): ReactElement {
         The tax rate on market value is the one to compare between towns. Towns assess property at different fractions
         of its market value, so their printed rates do not compare.
       </p>
-      <SourceLine year={levy.year} sources={[levy.source]} />
-      <SourceLine year={home.year} sources={distinctSources(homeFigures)} />
+      <SourceLine year={levy.year} sources={levy.sources} />
+      <SourceLine year={home.year} sources={homeFigures.flatMap((figure) => figure.sources)} />
     </section>
   );
 }

@@ -6,4 +6,5 @@ How New Jersey towns raise and spend their money, side by side. It aims to make 
 
 - **The data plan:** [`docs/data-collection.md`](docs/data-collection.md)
 - **Hosting:** [`docs/hosting.md`](docs/hosting.md), on Cloudflare Workers at https://munibudget.alanjay1.workers.dev
+- **Updating the data:** `npm run data:pull` copies what the site uses from [acjay/munibudget-data](https://github.com/acjay/munibudget-data) into `data/snapshot/`, then `npm run data` builds the site's data files from it. Commit both.
 - **Developing:** `npm install`, then `npm run dev`. Before committing: `npm run format`, `npm run lint`, `npm run check`, `npm test`.

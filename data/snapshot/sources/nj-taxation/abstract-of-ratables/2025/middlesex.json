@@ -1,0 +1,22 @@
+{
+  "id": "nj-taxation/abstract-of-ratables/2025/middlesex",
+  "title": "2025 Abstract of Ratables, Middlesex County",
+  "publisher": "New Jersey Division of Taxation",
+  "covers": {
+    "year": "2025",
+    "towns": "county:12"
+  },
+  "originalUrl": "https://www.nj.gov/treasury/taxation/lpt/absractratables/Middlesex2025.xlsx",
+  "recipe": "nj-taxation/abstract-of-ratables",
+  "versions": [
+    {
+      "sha256": "b3c56438c94460bfb80a60ccc1e4b87708e7017f8b882d3e0997f31622d190ab",
+      "bytes": 67948,
+      "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "retrievedAt": "2026-12-26T03:09:17Z",
+      "etag": "\"1096c-69540b7c\"",
+      "lastModified": "2025-12-30T17:27:24Z",
+      "origin": "fetched"
+    }
+  ]
+}

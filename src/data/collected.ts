@@ -1,17 +1,17 @@
 /**
- * The reader for the files the data-collection work produces (see `docs/data-collection.md`), such
- * as `data/collected/tier1-2025.json`: one entry per town, each section with its own year and source,
- * its budget line by line, and the checks the collection ran.
+ * The reader for a town's file from the data repository's `data/munibudget/` folder: the town's figures,
+ * each section with its own year, and its budget line by line.
  *
  * `townFactsFromCollected` checks such a file against the schema below, which names only the fields
- * the site uses, and turns each town into the site's `TownFacts`. It throws a Zod error naming the
- * field when the file does not match, and an `Error` when a town lacks a figure the site cannot do
- * without, such as the levy for the year of its average tax bill.
+ * the site uses, and turns it into the site's `TownFacts`. It throws a Zod error naming the field when
+ * the file does not match, and an `Error` when the town lacks a figure the site cannot do without, such
+ * as the levy for the year of its average tax bill.
  *
- * The towns' land areas come from a second file, `data/collected/land-area-2024.json`, matched to the
- * towns by their state (DLGS) code.
+ * ## Sources
  *
- * `scripts/build-town-data.ts` runs it and writes the result to `src/data/towns.json`.
+ * Each figure cites the source records of the documents it came from (see `src/data/sources.ts`). Where
+ * the file names a document, such as a town's budget, the data repository's list of paths gives its
+ * source. The state and Census tables follow a fixed pattern, so those ids are written out here.
  */
 
 import { z } from 'zod';
@@ -22,9 +22,11 @@ import type {
   CensusEstimate,
   MunicipalBudget,
   RevenueCategory,
+  SourcedFigure,
   SpecialDistrictKind,
   TownFacts,
 } from './townFacts.ts';
+import type { SourceId } from './sources.ts';
 import { schoolBudgetFrom, schoolDistrictSchema } from './schoolBudget.ts';
 
 /** The number of percentage points in a whole, to turn percentages into fractions. */
@@ -42,8 +44,16 @@ const MUNICIPALITY_KINDS = ['Borough', 'Township', 'City', 'Town', 'Village'];
 /** The Financial Chart of Accounts code of a budget's total revenues. */
 const TOTAL_REVENUES_CODE = '13-299';
 
+/** The year of the Census Gazetteer that the data repository's land areas come from. */
+const GAZETTEER_YEAR = 2024;
+
+/**
+ * The first year whose abstract of ratables comes from the Division of Taxation, one file for each
+ * county. Earlier years come from the Division of Local Government Services, one file for the state.
+ */
+const FIRST_YEAR_OF_COUNTY_ABSTRACTS = 2023;
+
 const valueSchema = z.object({ value: z.number() });
-const valueWithSourceSchema = z.object({ value: z.number(), source: z.string() });
 const censusSchema = z.object({ estimate: z.number(), margin_of_error: z.number() });
 
 const budgetLineSchema = z.object({
@@ -82,6 +92,7 @@ const levyFiguresSchema = z.object({
 });
 
 const municipalitySchema = z.object({
+  prepared: z.string(),
   town: z.object({ name: z.string(), dlgs_code: z.string(), county: z.string() }),
   site_opening: z.object({
     population: z.object({ value: z.number().positive(), margin_of_error: z.number(), year: z.string() }),
@@ -90,7 +101,6 @@ const municipalitySchema = z.object({
     equalized_value_per_resident: z.array(z.object({ year: z.number().int(), value: z.number() })),
     share_of_taxable_value_pct: z.object({
       year: z.number().int(),
-      source: z.string(),
       residential_class_2: z.number(),
       commercial_industrial_4A_4B: z.number(),
       apartments_4C: z.number(),
@@ -100,23 +110,24 @@ const municipalitySchema = z.object({
   }),
   taxes_for_a_typical_home: z.object({
     year: z.number().int(),
-    average_residential_tax_bill: valueWithSourceSchema,
-    average_assessment: valueWithSourceSchema.optional(),
-    average_sales_price: valueWithSourceSchema.optional(),
-    effective_rate_pct_of_true_value: valueWithSourceSchema,
+    average_residential_tax_bill: valueSchema,
+    average_assessment: valueSchema.optional(),
+    average_sales_price: valueSchema.optional(),
+    effective_rate_pct_of_true_value: valueSchema,
   }),
   debt: z
     .object({
       year: z.number().int(),
-      source: z.string(),
       net_debt: valueSchema,
       net_debt_pct_of_basis: valueSchema,
     })
     .nullable()
     .optional(),
+
+  // Each statement's name ends with its year, e.g. "metuchen_2024".
+  debt_detail: z.object({ annual_debt_statements: z.record(z.string(), z.object({ source_file: z.string() })) }),
   levy_split: z.object({
     year: z.number().int(),
-    source: z.string(),
     figures: levyFiguresSchema,
     special_and_fire_districts: z.array(z.object({ name: z.string(), levy: z.number() })).optional(),
     other_years: z.record(z.string(), z.object({ figures: levyFiguresSchema })).optional(),
@@ -139,7 +150,6 @@ const municipalitySchema = z.object({
   }),
   condominiums: z.object({
     year: z.number().int(),
-    source: z.string(),
     units_in_master_lots_with_5plus_condo_units: z.number(),
     value_in_master_lots_with_5plus_condo_units: z.number(),
     class2_net_value_all: z.number().positive(),
@@ -147,18 +157,15 @@ const municipalitySchema = z.object({
   missing_from_this_draft: z.array(z.union([z.string(), z.object({ item: z.string() })])),
 });
 
-const collectedFileSchema = z.object({
-  prepared: z.string(),
-  municipalities: z.array(municipalitySchema),
-});
+/** What a town's figures need from outside its own file. */
+export type CollectedContext = {
+  /** Each municipality's land area in square miles, by its state code. */
+  landAreaByCode: Map<string, number>;
 
-const landAreaFileSchema = z.object({
-  year: z.number().int(),
-  source: z.string(),
-  towns: z.array(z.object({ dlgs_code: z.string(), land_area_sq_mi: z.number().positive() })),
-});
+  /** The source of each file path that the towns' files cite. */
+  sourceByPath: Map<string, SourceId>;
+};
 
-type LandAreaFile = z.infer<typeof landAreaFileSchema>;
 type Municipality = z.infer<typeof municipalitySchema>;
 type BudgetYear = z.infer<typeof budgetYearSchema>;
 type BudgetSide = z.infer<typeof budgetSideSchema>;
@@ -244,7 +251,7 @@ function categoryTotals<Category extends string>(
 }
 
 /** The town's budget for the preferred year, or the nearest year with lines on both sides; null if none. */
-function budgetOf(municipality: Municipality): MunicipalBudget | null {
+function budgetOf(municipality: Municipality, context: CollectedContext): MunicipalBudget | null {
   for (const year of BUDGET_YEARS_BY_PREFERENCE) {
     const revenues = budgetYearOf(municipality.budget_revenues, year);
     const appropriations = budgetYearOf(municipality.budget_appropriations, year);
@@ -258,7 +265,7 @@ function budgetOf(municipality: Municipality): MunicipalBudget | null {
 
     return {
       year: revenues.year,
-      source: `${revenues.year} adopted budget (${revenues.source ?? municipality.budget_revenues.source ?? 'file not named'})`,
+      sources: [sourceOfPath(revenues.source ?? municipality.budget_revenues.source, context, municipality.town.name)],
       total,
       revenues: revenueTotals,
       appropriations: categoryTotals<AppropriationCategory>(
@@ -270,6 +277,33 @@ function budgetOf(municipality: Municipality): MunicipalBudget | null {
   }
 
   return null;
+}
+
+/** The source a file path stands for. Throws if the path is missing, or the data repository does not list it. */
+function sourceOfPath(path: string | undefined, context: CollectedContext, townName: string): SourceId {
+  const source = path === undefined ? undefined : context.sourceByPath.get(path);
+  if (source === undefined) {
+    throw new Error(`${townName} cites ${path ?? 'no file'}, which is not in the data repository's list of sources.`);
+  }
+
+  return source;
+}
+
+/** The state's abstract of ratables for a year: every town's taxable value and levies. */
+function abstractOfRatables(year: number, county: string): SourceId {
+  return year < FIRST_YEAR_OF_COUNTY_ABSTRACTS
+    ? `nj-dlgs/property-tax-abstract/${year}/statewide`
+    : `nj-taxation/abstract-of-ratables/${year}/${county.toLowerCase().replaceAll(' ', '-')}`;
+}
+
+/** The state's list of every taxed property for a year, which it calls MOD-IV. */
+function taxList(year: number): SourceId {
+  return `nj-taxation/mod-iv/${year}/statewide`;
+}
+
+/** A Census table, from the period its figures cover, written as "ACS 5-year 2020-2024". */
+function censusTable(table: string, period: string): SourceId {
+  return `census/acs-5-year/${period.slice(-4)}/${table}`;
 }
 
 /** The levy figures for a tax year, from the collected year or `other_years`. Throws if there are none. */
@@ -305,18 +339,26 @@ function districtKindOf(name: string): SpecialDistrictKind {
   return match[1];
 }
 
-/** A town's land area, matched by its state code. Throws if the land area file does not have the town. */
-function landAreaOf(municipality: Municipality, landAreas: LandAreaFile): TownFacts['landArea'] {
-  const entry = landAreas.towns.find((candidate) => candidate.dlgs_code === municipality.town.dlgs_code);
-  if (!entry) {
+/** A town's land area, matched by its state code. Throws if the table does not have the town. */
+function landAreaOf(municipality: Municipality, context: CollectedContext): TownFacts['landArea'] {
+  const value = context.landAreaByCode.get(municipality.town.dlgs_code);
+  if (value === undefined) {
     throw new Error(`${municipality.town.name} has no land area.`);
   }
 
-  return { value: entry.land_area_sq_mi, year: landAreas.year, source: landAreas.source };
+  return { value, year: GAZETTEER_YEAR, sources: [`census/gazetteer/${GAZETTEER_YEAR}/nj-county-subdivisions`] };
+}
+
+/** The source of a town's annual debt statement for a year. Throws if the file does not name the statement. */
+function debtStatementSource(municipality: Municipality, year: number, context: CollectedContext): SourceId {
+  const statements = Object.entries(municipality.debt_detail.annual_debt_statements);
+  const statement = statements.find(([name]) => name.endsWith(`_${year}`));
+
+  return sourceOfPath(statement?.[1].source_file, context, municipality.town.name);
 }
 
 /** One town's entry, in the site's names and units. */
-function toTownFacts(municipality: Municipality, prepared: string, landAreas: LandAreaFile): TownFacts {
+function toTownFacts(municipality: Municipality, context: CollectedContext): TownFacts {
   const { place, kind } = splitName(municipality.town.name);
   const population = municipality.site_opening.population;
   const levy = municipality.levy_split;
@@ -327,9 +369,13 @@ function toTownFacts(municipality: Municipality, prepared: string, landAreas: La
   const condominiums = municipality.condominiums;
   const debt = municipality.debt;
 
-  /** A figure whose year is the typical-home section's. */
-  function ofHomeYear(figure: { value: number; source: string }, divisor = 1): TownFacts['typicalHome']['averageBill'] {
-    return { value: figure.value / divisor, year: home.year, source: figure.source };
+  /** A figure whose year is the typical-home section's, from one of the Division of Taxation's yearly reports. */
+  function ofHomeYear(figure: { value: number }, series: string, divisor = 1): SourcedFigure {
+    return {
+      value: figure.value / divisor,
+      year: home.year,
+      sources: [`nj-taxation/${series}/${home.year}/statewide`],
+    };
   }
 
   return {
@@ -338,19 +384,21 @@ function toTownFacts(municipality: Municipality, prepared: string, landAreas: La
     place,
     kind,
     county: municipality.town.county,
-    prepared,
+    prepared: municipality.prepared,
     population: {
       value: population.value,
       marginOfError: population.margin_of_error,
       years: population.year,
-      source: 'Census ACS table B01003',
+      sources: [censusTable('b01003', population.year)],
     },
-    landArea: landAreaOf(municipality, landAreas),
-    budget: budgetOf(municipality),
-    schools: schoolBudgetFrom(municipality.school_district, municipality.town.name),
+    landArea: landAreaOf(municipality, context),
+    budget: budgetOf(municipality, context),
+    schools: schoolBudgetFrom(municipality.school_district, municipality.town.name, (path) =>
+      sourceOfPath(path, context, municipality.town.name),
+    ),
     levy: {
       year: levy.year,
-      source: levy.source,
+      sources: [abstractOfRatables(levy.year, municipality.town.county)],
       schools:
         figures.school_district.value + figures.school_regional_consolidated_joint.value + figures.school_local.value,
       county:
@@ -371,7 +419,7 @@ function toTownFacts(municipality: Municipality, prepared: string, landAreas: La
     },
     taxBaseShares: {
       year: shares.year,
-      source: shares.source,
+      sources: [taxList(shares.year)],
       homes: shares.residential_class_2 / PERCENT,
       apartments: shares.apartments_4C / PERCENT,
       businesses: shares.commercial_industrial_4A_4B / PERCENT,
@@ -380,7 +428,7 @@ function toTownFacts(municipality: Municipality, prepared: string, landAreas: La
     },
     residents: {
       years: municipality.census_acs.year,
-      source: 'Census ACS tables B25033 and B26001',
+      sources: ['b25033', 'b26001'].map((table) => censusTable(table, municipality.census_acs.year)),
       inHomes: toEstimate(housing.homes_1_to_4_units),
       inApartments: toEstimate(housing.apartments_5_or_more_units),
       inOtherHousing: toEstimate(housing.mobile_home_boat_rv_other),
@@ -388,27 +436,30 @@ function toTownFacts(municipality: Municipality, prepared: string, landAreas: La
     },
     condominiums: {
       year: condominiums.year,
-      // The file names the raw tax list file; the site names the list itself.
-      source: `MOD-IV ${condominiums.year} tax list`,
+      sources: [taxList(condominiums.year)],
       unitsInLargeComplexes: condominiums.units_in_master_lots_with_5plus_condo_units,
       shareOfHomesValueInLargeComplexes:
         condominiums.value_in_master_lots_with_5plus_condo_units / condominiums.class2_net_value_all,
     },
     typicalHome: {
       year: home.year,
-      averageBill: ofHomeYear(home.average_residential_tax_bill),
-      averageAssessment: home.average_assessment ? ofHomeYear(home.average_assessment) : null,
-      averageSalePrice: home.average_sales_price ? ofHomeYear(home.average_sales_price) : null,
-      effectiveRate: ofHomeYear(home.effective_rate_pct_of_true_value, PERCENT),
+      averageBill: ofHomeYear(home.average_residential_tax_bill, 'average-residential-tax'),
+      averageAssessment: home.average_assessment
+        ? ofHomeYear(home.average_assessment, 'average-residential-statistics')
+        : null,
+      averageSalePrice: home.average_sales_price
+        ? ofHomeYear(home.average_sales_price, 'average-residential-statistics')
+        : null,
+      effectiveRate: ofHomeYear(home.effective_rate_pct_of_true_value, 'general-tax-rates', PERCENT),
       shareOfLevy: home.average_residential_tax_bill.value / levyFiguresFor(municipality, home.year).total_levy.value,
     },
-    equalizedValuePerResident: [...municipality.property_base.equalized_value_per_resident].sort(
-      (first, second) => first.year - second.year,
-    ),
+    equalizedValuePerResident: municipality.property_base.equalized_value_per_resident
+      .map(({ year, value }) => ({ year, value, sources: [abstractOfRatables(year, municipality.town.county)] }))
+      .sort((first, second) => first.year - second.year),
     debt: debt
       ? {
           year: debt.year,
-          source: debt.source,
+          sources: [debtStatementSource(municipality, debt.year, context)],
           netDebt: debt.net_debt.value,
           shareOfEqualizedValue: debt.net_debt_pct_of_basis.value / PERCENT,
         }
@@ -418,13 +469,10 @@ function toTownFacts(municipality: Municipality, prepared: string, landAreas: La
 }
 
 /**
- * Reads a collected file and returns each town's facts, in the file's order. Takes the parsed JSON of
- * the collected file and of the land area file. Throws a Zod error naming each field that is missing or of the wrong type, or an `Error` for a
- * town that lacks a figure the site needs.
+ * Reads a town's file and returns the town's facts. Takes the file's parsed JSON, and what the figures
+ * need from outside it. Throws a Zod error naming each field that is missing or of the wrong type, or an
+ * `Error` for a town that lacks a figure or a source the site needs.
  */
-export function townFactsFromCollected(json: unknown, landAreaJson: unknown): TownFacts[] {
-  const file = collectedFileSchema.parse(json);
-  const landAreas = landAreaFileSchema.parse(landAreaJson);
-
-  return file.municipalities.map((municipality) => toTownFacts(municipality, file.prepared, landAreas));
+export function townFactsFromCollected(json: unknown, context: CollectedContext): TownFacts {
+  return toTownFacts(municipalitySchema.parse(json), context);
 }

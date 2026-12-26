@@ -5,21 +5,21 @@
     "place": "Edison",
     "kind": "township",
     "county": "Middlesex",
-    "prepared": "2026-12-24",
+    "prepared": "2026-12-23",
     "population": {
       "value": 108164,
       "marginOfError": 89,
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS table B01003"
+      "sources": ["census/acs-5-year/2024/b01003"]
     },
     "landArea": {
       "value": 30.082,
       "year": 2024,
-      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+      "sources": ["census/gazetteer/2024/nj-county-subdivisions"]
     },
     "budget": {
       "year": 2025,
-      "source": "2025 adopted budget (town_edison/1205_certifiedadoptbudget_2025.pdf)",
+      "sources": ["edison-township/municipal-budget/2025/1205-certifiedadoptbudget-2025"],
       "total": 175549332.89,
       "revenues": [
         {
@@ -359,7 +359,7 @@
     "schools": {
       "district": "Edison Township School District",
       "schoolYear": "2025–26",
-      "source": "NJ Department of Education, User Friendly Budget Summary, Edison Township School District",
+      "sources": ["nj-doe/school-user-friendly-budget/2025-2026/edison"],
       "total": 378167002,
       "revenues": {
         "propertyTax": 235013168,
@@ -517,12 +517,12 @@
       "enrolled": 16981,
       "costPerPupil": {
         "value": 16832,
-        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+        "sources": ["nj-doe/taxpayers-guide-to-education-spending/2026/csg1"]
       }
     },
     "levy": {
       "year": 2025,
-      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"],
       "schools": 235013168,
       "county": 74092242.16000001,
       "town": 112410743.15,
@@ -540,7 +540,7 @@
     },
     "taxBaseShares": {
       "year": 2024,
-      "source": "MOD-IV 2024 tax list",
+      "sources": ["nj-taxation/mod-iv/2024/statewide"],
       "homes": 0.629,
       "apartments": 0.066,
       "businesses": 0.29,
@@ -549,7 +549,7 @@
     },
     "residents": {
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS tables B25033 and B26001",
+      "sources": ["census/acs-5-year/2024/b25033", "census/acs-5-year/2024/b26001"],
       "inHomes": {
         "estimate": 79367,
         "marginOfError": 2797.6
@@ -569,7 +569,7 @@
     },
     "condominiums": {
       "year": 2025,
-      "source": "MOD-IV 2025 tax list",
+      "sources": ["nj-taxation/mod-iv/2025/statewide"],
       "unitsInLargeComplexes": 4942,
       "shareOfHomesValueInLargeComplexes": 0.12540759595012693
     },
@@ -578,34 +578,37 @@
       "averageBill": {
         "value": 10513,
         "year": 2024,
-        "source": "Taxation AvgTax2024.pdf"
+        "sources": ["nj-taxation/average-residential-tax/2024/statewide"]
       },
       "averageAssessment": null,
       "averageSalePrice": null,
       "effectiveRate": {
         "value": 0.02086,
         "year": 2024,
-        "source": "Taxation rate report 2024"
+        "sources": ["nj-taxation/general-tax-rates/2024/statewide"]
       },
       "shareOfLevy": 0.00002470864113061668
     },
     "equalizedValuePerResident": [
       {
         "year": 2022,
-        "value": 178430
+        "value": 178430,
+        "sources": ["nj-dlgs/property-tax-abstract/2022/statewide"]
       },
       {
         "year": 2024,
-        "value": 188614
+        "value": 188614,
+        "sources": ["nj-taxation/abstract-of-ratables/2024/middlesex"]
       },
       {
         "year": 2025,
-        "value": 197576
+        "value": 197576,
+        "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"]
       }
     ],
     "debt": {
       "year": 2025,
-      "source": "Annual Debt Statement",
+      "sources": ["edison-township/annual-debt-statement/2025/1205-ads-2025-filed"],
       "netDebt": 198585707,
       "shareOfEqualizedValue": 0.00895
     },
@@ -622,23 +625,23 @@
     "place": "Highland Park",
     "kind": "borough",
     "county": "Middlesex",
-    "prepared": "2026-12-24",
+    "prepared": "2026-12-23",
     "population": {
       "value": 15121,
       "marginOfError": 33,
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS table B01003"
+      "sources": ["census/acs-5-year/2024/b01003"]
     },
     "landArea": {
       "value": 1.821,
       "year": 2024,
-      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+      "sources": ["census/gazetteer/2024/nj-county-subdivisions"]
     },
     "budget": null,
     "schools": {
       "district": "Highland Park Boro School District",
       "schoolYear": "2025–26",
-      "source": "NJ Department of Education, User Friendly Budget Summary, Highland Park Boro School District",
+      "sources": ["nj-doe/school-user-friendly-budget/2025-2026/highland-park"],
       "total": 49399462,
       "revenues": {
         "propertyTax": 35642962,
@@ -801,12 +804,12 @@
       "enrolled": 1595,
       "costPerPupil": {
         "value": 23126,
-        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+        "sources": ["nj-doe/taxpayers-guide-to-education-spending/2026/csg1"]
       }
     },
     "levy": {
       "year": 2025,
-      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"],
       "schools": 35642962,
       "county": 7228995.76,
       "town": 14841753.48,
@@ -824,7 +827,7 @@
     },
     "taxBaseShares": {
       "year": 2024,
-      "source": "MOD-IV 2024 tax list",
+      "sources": ["nj-taxation/mod-iv/2024/statewide"],
       "homes": 0.713,
       "apartments": 0.21,
       "businesses": 0.07200000000000001,
@@ -833,7 +836,7 @@
     },
     "residents": {
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS tables B25033 and B26001",
+      "sources": ["census/acs-5-year/2024/b25033", "census/acs-5-year/2024/b26001"],
       "inHomes": {
         "estimate": 11672,
         "marginOfError": 1273.2
@@ -853,7 +856,7 @@
     },
     "condominiums": {
       "year": 2025,
-      "source": "MOD-IV 2025 tax list",
+      "sources": ["nj-taxation/mod-iv/2025/statewide"],
       "unitsInLargeComplexes": 500,
       "shareOfHomesValueInLargeComplexes": 0.13834137129511379
     },
@@ -862,29 +865,32 @@
       "averageBill": {
         "value": 12310,
         "year": 2024,
-        "source": "Taxation AvgTax2024.pdf"
+        "sources": ["nj-taxation/average-residential-tax/2024/statewide"]
       },
       "averageAssessment": null,
       "averageSalePrice": null,
       "effectiveRate": {
         "value": 0.02881,
         "year": 2024,
-        "source": "Taxation rate report 2024"
+        "sources": ["nj-taxation/general-tax-rates/2024/statewide"]
       },
       "shareOfLevy": 0.00022387216594523752
     },
     "equalizedValuePerResident": [
       {
         "year": 2022,
-        "value": 93948
+        "value": 93948,
+        "sources": ["nj-dlgs/property-tax-abstract/2022/statewide"]
       },
       {
         "year": 2024,
-        "value": 126209
+        "value": 126209,
+        "sources": ["nj-taxation/abstract-of-ratables/2024/middlesex"]
       },
       {
         "year": 2025,
-        "value": 137843
+        "value": 137843,
+        "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"]
       }
     ],
     "debt": null,
@@ -904,21 +910,21 @@
     "place": "Metuchen",
     "kind": "borough",
     "county": "Middlesex",
-    "prepared": "2026-12-24",
+    "prepared": "2026-12-23",
     "population": {
       "value": 15144,
       "marginOfError": 39,
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS table B01003"
+      "sources": ["census/acs-5-year/2024/b01003"]
     },
     "landArea": {
       "value": 2.837,
       "year": 2024,
-      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+      "sources": ["census/gazetteer/2024/nj-county-subdivisions"]
     },
     "budget": {
       "year": 2025,
-      "source": "2025 adopted budget (town_metuchen/2025/1308-2025-adopted-budget__pdf_2025_Adopted_Budget__pdf_1.16_MB.pdf)",
+      "sources": ["metuchen-borough/municipal-budget/2025/2025-adopted-budget"],
       "total": 26578725.97,
       "revenues": [
         {
@@ -1252,7 +1258,7 @@
     "schools": {
       "district": "Metuchen Public School District",
       "schoolYear": "2025–26",
-      "source": "NJ Department of Education, User Friendly Budget Summary, Metuchen Public School District",
+      "sources": ["nj-doe/school-user-friendly-budget/2025-2026/metuchen"],
       "total": 61222057,
       "revenues": {
         "propertyTax": 49747297,
@@ -1415,12 +1421,12 @@
       "enrolled": 2430,
       "costPerPupil": {
         "value": 19293,
-        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+        "sources": ["nj-doe/taxpayers-guide-to-education-spending/2026/csg1"]
       }
     },
     "levy": {
       "year": 2025,
-      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"],
       "schools": 49054060,
       "county": 11631664.09,
       "town": 17833176.01,
@@ -1438,7 +1444,7 @@
     },
     "taxBaseShares": {
       "year": 2024,
-      "source": "MOD-IV 2024 tax list",
+      "sources": ["nj-taxation/mod-iv/2024/statewide"],
       "homes": 0.7959999999999999,
       "apartments": 0.055999999999999994,
       "businesses": 0.141,
@@ -1447,7 +1453,7 @@
     },
     "residents": {
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS tables B25033 and B26001",
+      "sources": ["census/acs-5-year/2024/b25033", "census/acs-5-year/2024/b26001"],
       "inHomes": {
         "estimate": 13504,
         "marginOfError": 681.8
@@ -1467,7 +1473,7 @@
     },
     "condominiums": {
       "year": 2025,
-      "source": "MOD-IV 2025 tax list",
+      "sources": ["nj-taxation/mod-iv/2025/statewide"],
       "unitsInLargeComplexes": 668,
       "shareOfHomesValueInLargeComplexes": 0.09013390733929795
     },
@@ -1476,42 +1482,45 @@
       "averageBill": {
         "value": 13204,
         "year": 2024,
-        "source": "Taxation AvgTax2024.pdf"
+        "sources": ["nj-taxation/average-residential-tax/2024/statewide"]
       },
       "averageAssessment": {
         "value": 189842,
         "year": 2024,
-        "source": "Taxation average residential report 2024"
+        "sources": ["nj-taxation/average-residential-statistics/2024/statewide"]
       },
       "averageSalePrice": {
         "value": 643092,
         "year": 2024,
-        "source": "same Taxation file"
+        "sources": ["nj-taxation/average-residential-statistics/2024/statewide"]
       },
       "effectiveRate": {
         "value": 0.024620000000000003,
         "year": 2024,
-        "source": "Taxation rate report 2024"
+        "sources": ["nj-taxation/general-tax-rates/2024/statewide"]
       },
       "shareOfLevy": 0.00017309351160007391
     },
     "equalizedValuePerResident": [
       {
         "year": 2022,
-        "value": 182175
+        "value": 182175,
+        "sources": ["nj-dlgs/property-tax-abstract/2022/statewide"]
       },
       {
         "year": 2024,
-        "value": 204581
+        "value": 204581,
+        "sources": ["nj-taxation/abstract-of-ratables/2024/middlesex"]
       },
       {
         "year": 2025,
-        "value": 221509
+        "value": 221509,
+        "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"]
       }
     ],
     "debt": {
       "year": 2024,
-      "source": "Annual Debt Statement 2024 (town_metuchen/2024)",
+      "sources": ["metuchen-borough/annual-debt-statement/2024/2024-annual-debt-statement"],
       "netDebt": 43527495,
       "shareOfEqualizedValue": 0.013859999999999999
     },
@@ -1529,21 +1538,21 @@
     "place": "Piscataway",
     "kind": "township",
     "county": "Middlesex",
-    "prepared": "2026-12-24",
+    "prepared": "2026-12-23",
     "population": {
       "value": 61297,
       "marginOfError": 67,
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS table B01003"
+      "sources": ["census/acs-5-year/2024/b01003"]
     },
     "landArea": {
       "value": 18.794,
       "year": 2024,
-      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+      "sources": ["census/gazetteer/2024/nj-county-subdivisions"]
     },
     "budget": {
       "year": 2026,
-      "source": "2026 adopted budget (town_piscataway/2026_municipal_budget_certified.pdf)",
+      "sources": ["piscataway-township/municipal-budget/2026/2026-municipal-budget-certified"],
       "total": 98666033.61,
       "revenues": [
         {
@@ -1887,7 +1896,7 @@
     "schools": {
       "district": "Piscataway Township School District",
       "schoolYear": "2025–26",
-      "source": "NJ Department of Education, User Friendly Budget Summary, Piscataway Township School District",
+      "sources": ["nj-doe/school-user-friendly-budget/2025-2026/piscataway"],
       "total": 162126846,
       "revenues": {
         "propertyTax": 109813456,
@@ -2045,12 +2054,12 @@
       "enrolled": 7282,
       "costPerPupil": {
         "value": 19650,
-        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+        "sources": ["nj-doe/taxpayers-guide-to-education-spending/2026/csg1"]
       }
     },
     "levy": {
       "year": 2025,
-      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"],
       "schools": 106953481,
       "county": 41217778.33,
       "town": 51578686.86,
@@ -2083,7 +2092,7 @@
     },
     "taxBaseShares": {
       "year": 2024,
-      "source": "MOD-IV 2024 tax list",
+      "sources": ["nj-taxation/mod-iv/2024/statewide"],
       "homes": 0.5920000000000001,
       "apartments": 0.077,
       "businesses": 0.318,
@@ -2092,7 +2101,7 @@
     },
     "residents": {
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS tables B25033 and B26001",
+      "sources": ["census/acs-5-year/2024/b25033", "census/acs-5-year/2024/b26001"],
       "inHomes": {
         "estimate": 40879,
         "marginOfError": 1972.3
@@ -2112,7 +2121,7 @@
     },
     "condominiums": {
       "year": 2025,
-      "source": "MOD-IV 2025 tax list",
+      "sources": ["nj-taxation/mod-iv/2025/statewide"],
       "unitsInLargeComplexes": 2993,
       "shareOfHomesValueInLargeComplexes": 0.18271569968511422
     },
@@ -2121,34 +2130,37 @@
       "averageBill": {
         "value": 8520,
         "year": 2024,
-        "source": "Taxation AvgTax2024.pdf"
+        "sources": ["nj-taxation/average-residential-tax/2024/statewide"]
       },
       "averageAssessment": null,
       "averageSalePrice": null,
       "effectiveRate": {
         "value": 0.018009999999999998,
         "year": 2024,
-        "source": "Taxation rate report 2024"
+        "sources": ["nj-taxation/general-tax-rates/2024/statewide"]
       },
       "shareOfLevy": 0.000043366842662760294
     },
     "equalizedValuePerResident": [
       {
         "year": 2022,
-        "value": 152035
+        "value": 152035,
+        "sources": ["nj-dlgs/property-tax-abstract/2022/statewide"]
       },
       {
         "year": 2024,
-        "value": 177931
+        "value": 177931,
+        "sources": ["nj-taxation/abstract-of-ratables/2024/middlesex"]
       },
       {
         "year": 2025,
-        "value": 194561
+        "value": 194561,
+        "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"]
       }
     ],
     "debt": {
       "year": 2025,
-      "source": "Annual Debt Statement",
+      "sources": ["piscataway-township/annual-debt-statement/2025/2025-annual-debt-statement"],
       "netDebt": 158474000,
       "shareOfEqualizedValue": 0.01316
     },
@@ -2166,21 +2178,21 @@
     "place": "South Plainfield",
     "kind": "borough",
     "county": "Middlesex",
-    "prepared": "2026-12-24",
+    "prepared": "2026-12-23",
     "population": {
       "value": 24473,
       "marginOfError": 44,
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS table B01003"
+      "sources": ["census/acs-5-year/2024/b01003"]
     },
     "landArea": {
       "value": 8.296,
       "year": 2024,
-      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+      "sources": ["census/gazetteer/2024/nj-county-subdivisions"]
     },
     "budget": {
       "year": 2025,
-      "source": "2025 adopted budget (town_south_plainfield/2025/2025_Municipal_Budget_Adoption.unsigned.pdf)",
+      "sources": ["south-plainfield-borough/municipal-budget/2025/2025-municipal-budget-adoption-unsigned"],
       "total": 42832191.49,
       "revenues": [
         {
@@ -2516,7 +2528,7 @@
     "schools": {
       "district": "South Plainfield School District",
       "schoolYear": "2025–26",
-      "source": "NJ Department of Education, User Friendly Budget Summary, South Plainfield School District",
+      "sources": ["nj-doe/school-user-friendly-budget/2025-2026/south-plainfield"],
       "total": 87943071,
       "revenues": {
         "propertyTax": 64496231,
@@ -2671,12 +2683,12 @@
       "enrolled": 3923,
       "costPerPupil": {
         "value": 18731,
-        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+        "sources": ["nj-doe/taxpayers-guide-to-education-spending/2026/csg1"]
       }
     },
     "levy": {
       "year": 2025,
-      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"],
       "schools": 61065639,
       "county": 19162440.369999997,
       "town": 29903152.189999998,
@@ -2688,7 +2700,7 @@
     },
     "taxBaseShares": {
       "year": 2024,
-      "source": "MOD-IV 2024 tax list",
+      "sources": ["nj-taxation/mod-iv/2024/statewide"],
       "homes": 0.624,
       "apartments": 0.021,
       "businesses": 0.34700000000000003,
@@ -2697,7 +2709,7 @@
     },
     "residents": {
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS tables B25033 and B26001",
+      "sources": ["census/acs-5-year/2024/b25033", "census/acs-5-year/2024/b26001"],
       "inHomes": {
         "estimate": 22159,
         "marginOfError": 971
@@ -2717,7 +2729,7 @@
     },
     "condominiums": {
       "year": 2025,
-      "source": "MOD-IV 2025 tax list",
+      "sources": ["nj-taxation/mod-iv/2025/statewide"],
       "unitsInLargeComplexes": 647,
       "shareOfHomesValueInLargeComplexes": 0.07532879689517127
     },
@@ -2726,34 +2738,37 @@
       "averageBill": {
         "value": 8707,
         "year": 2024,
-        "source": "Taxation AvgTax2024.pdf"
+        "sources": ["nj-taxation/average-residential-tax/2024/statewide"]
       },
       "averageAssessment": null,
       "averageSalePrice": null,
       "effectiveRate": {
         "value": 0.02038,
         "year": 2024,
-        "source": "Taxation rate report 2024"
+        "sources": ["nj-taxation/general-tax-rates/2024/statewide"]
       },
       "shareOfLevy": 0.00008275191676156318
     },
     "equalizedValuePerResident": [
       {
         "year": 2022,
-        "value": 191292
+        "value": 191292,
+        "sources": ["nj-dlgs/property-tax-abstract/2022/statewide"]
       },
       {
         "year": 2024,
-        "value": 210953
+        "value": 210953,
+        "sources": ["nj-taxation/abstract-of-ratables/2024/middlesex"]
       },
       {
         "year": 2025,
-        "value": 226145
+        "value": 226145,
+        "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"]
       }
     ],
     "debt": {
       "year": 2024,
-      "source": "Annual Debt Statement",
+      "sources": ["south-plainfield-borough/annual-debt-statement/2024/2024-annual-debt-statement"],
       "netDebt": 33235660,
       "shareOfEqualizedValue": 0.006690000000000001
     },
@@ -2771,23 +2786,23 @@
     "place": "Woodbridge",
     "kind": "township",
     "county": "Middlesex",
-    "prepared": "2026-12-24",
+    "prepared": "2026-12-23",
     "population": {
       "value": 104355,
       "marginOfError": 64,
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS table B01003"
+      "sources": ["census/acs-5-year/2024/b01003"]
     },
     "landArea": {
       "value": 23.258,
       "year": 2024,
-      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+      "sources": ["census/gazetteer/2024/nj-county-subdivisions"]
     },
     "budget": null,
     "schools": {
       "district": "Woodbridge Township School District",
       "schoolYear": "2025–26",
-      "source": "NJ Department of Education, User Friendly Budget Summary, Woodbridge Township School District",
+      "sources": ["nj-doe/school-user-friendly-budget/2025-2026/woodbridge"],
       "total": 378539753,
       "revenues": {
         "propertyTax": 211807366,
@@ -2950,12 +2965,12 @@
       "enrolled": 14377,
       "costPerPupil": {
         "value": 21066,
-        "source": "NJ Department of Education, Taxpayers’ Guide to Education Spending 2026"
+        "sources": ["nj-doe/taxpayers-guide-to-education-spending/2026/csg1"]
       }
     },
     "levy": {
       "year": 2025,
-      "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+      "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"],
       "schools": 207269706,
       "county": 59006364.23,
       "town": 108551551,
@@ -3013,7 +3028,7 @@
     },
     "taxBaseShares": {
       "year": 2024,
-      "source": "MOD-IV 2024 tax list",
+      "sources": ["nj-taxation/mod-iv/2024/statewide"],
       "homes": 0.665,
       "apartments": 0.064,
       "businesses": 0.259,
@@ -3022,7 +3037,7 @@
     },
     "residents": {
       "years": "ACS 5-year 2020-2024",
-      "source": "Census ACS tables B25033 and B26001",
+      "sources": ["census/acs-5-year/2024/b25033", "census/acs-5-year/2024/b26001"],
       "inHomes": {
         "estimate": 81041,
         "marginOfError": 2757.4
@@ -3042,7 +3057,7 @@
     },
     "condominiums": {
       "year": 2025,
-      "source": "MOD-IV 2025 tax list",
+      "sources": ["nj-taxation/mod-iv/2025/statewide"],
       "unitsInLargeComplexes": 2786,
       "shareOfHomesValueInLargeComplexes": 0.06759159155912992
     },
@@ -3051,29 +3066,32 @@
       "averageBill": {
         "value": 9242,
         "year": 2024,
-        "source": "Taxation AvgTax2024.pdf"
+        "sources": ["nj-taxation/average-residential-tax/2024/statewide"]
       },
       "averageAssessment": null,
       "averageSalePrice": null,
       "effectiveRate": {
         "value": 0.02471,
         "year": 2024,
-        "source": "Taxation rate report 2024"
+        "sources": ["nj-taxation/general-tax-rates/2024/statewide"]
       },
       "shareOfLevy": 0.000025146495104207343
     },
     "equalizedValuePerResident": [
       {
         "year": 2022,
-        "value": 124621
+        "value": 124621,
+        "sources": ["nj-dlgs/property-tax-abstract/2022/statewide"]
       },
       {
         "year": 2024,
-        "value": 142510
+        "value": 142510,
+        "sources": ["nj-taxation/abstract-of-ratables/2024/middlesex"]
       },
       {
         "year": 2025,
-        "value": 163202
+        "value": 163202,
+        "sources": ["nj-taxation/abstract-of-ratables/2025/middlesex"]
       }
     ],
     "debt": null,

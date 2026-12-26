@@ -7,4 +7,4 @@ dist/
 
 # Downloaded source files, kept exactly as they came.
 data/raw/
-data/collected/
+data/snapshot/

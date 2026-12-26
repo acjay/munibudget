@@ -1,0 +1,70 @@
+{
+  "_about": "Slips in the state's list: a doubled \"City\", a stray period, a misspelling, or the wrong type of municipality. The corrected types and spellings match the names in the Division of Taxation's average residential tax reports (2020-2026).",
+  "corrections": [
+    {
+      "code": "0113",
+      "listed": "Hammonton Township",
+      "corrected": "Hammonton Town"
+    },
+    {
+      "code": "0115",
+      "listed": "Longport City",
+      "corrected": "Longport Borough"
+    },
+    {
+      "code": "0117",
+      "listed": "Mullica City",
+      "corrected": "Mullica Township"
+    },
+    {
+      "code": "0319",
+      "listed": "Maple Shade Borough",
+      "corrected": "Maple Shade Township"
+    },
+    {
+      "code": "0414",
+      "listed": "Gloucester City City",
+      "corrected": "Gloucester City"
+    },
+    {
+      "code": "0419",
+      "listed": "Hi-nella Borough",
+      "corrected": "Hi-Nella Borough"
+    },
+    {
+      "code": "0425",
+      "listed": "Mount Ephrain Borough",
+      "corrected": "Mount Ephraim Borough"
+    },
+    {
+      "code": "0508",
+      "listed": "Ocean City City",
+      "corrected": "Ocean City"
+    },
+    {
+      "code": "0605",
+      "listed": "Fairfield Borough",
+      "corrected": "Fairfield Township"
+    },
+    {
+      "code": "0707",
+      "listed": "Fairfield Borough",
+      "corrected": "Fairfield Township"
+    },
+    {
+      "code": "0711",
+      "listed": "Maplewood Township.",
+      "corrected": "Maplewood Township"
+    },
+    {
+      "code": "0906",
+      "listed": "Jersey City City",
+      "corrected": "Jersey City"
+    },
+    {
+      "code": "0910",
+      "listed": "Union City City",
+      "corrected": "Union City"
+    }
+  ]
+}

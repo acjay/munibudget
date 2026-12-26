@@ -1,0 +1,22 @@
+{
+  "id": "nj-dlgs/municipal-information/2026/statewide",
+  "title": "Municipal information sheets, 2026",
+  "publisher": "New Jersey Division of Local Government Services",
+  "covers": {
+    "year": "2026",
+    "towns": "statewide"
+  },
+  "originalUrl": "https://www.nj.gov/dca/dlgs/programs/mc_budget_docs/2026/Muniinfo_sheets_2026.xlsx",
+  "recipe": "nj-dlgs/municipal-information",
+  "versions": [
+    {
+      "sha256": "758eb10720cca56e701fb7c7403aeeccb502dc6dabbb5d32cd3aba01ac535f6e",
+      "bytes": 293717,
+      "mediaType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "retrievedAt": "2026-12-26T03:05:42Z",
+      "etag": "\"47b55-69ea3a0b\"",
+      "lastModified": "2026-04-23T15:26:03Z",
+      "origin": "fetched"
+    }
+  ]
+}

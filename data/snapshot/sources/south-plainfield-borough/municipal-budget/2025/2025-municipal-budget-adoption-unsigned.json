@@ -1,0 +1,23 @@
+{
+  "id": "south-plainfield-borough/municipal-budget/2025/2025-municipal-budget-adoption-unsigned",
+  "title": "South Plainfield Borough municipal budget, 2025 (2025 Municipal Budget Adoption.unsigned)",
+  "publisher": "South Plainfield Borough",
+  "covers": {
+    "year": "2025",
+    "towns": "1222"
+  },
+  "originalUrl": "https://www.southplainfieldnj.com/spnj/Mayor%20%26%20Council/Budget%20Information/Archives/2025%20Budget%20%26%20Audit/2025%20Municipal%20Budget%20Adoption.unsigned.pdf?1797954728",
+  "foundAt": "https://www.southplainfieldnj.com/spnj/Mayor%20%26%20Council/Budget%20Information/Archives/2025%20Budget%20%26%20Audit/",
+  "recipe": "towns/south-plainfield-borough",
+  "versions": [
+    {
+      "sha256": "2a2145ae640b74403bee6c6cd91f8e6f07f2d1122934813b7301c5e0a5089745",
+      "bytes": 903680,
+      "mediaType": "application/pdf",
+      "retrievedAt": "2026-12-26T03:08:56Z",
+      "etag": "\"dca00-6353fbec0909c\"",
+      "lastModified": "2025-05-16T12:15:59Z",
+      "origin": "fetched"
+    }
+  ]
+}

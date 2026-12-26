@@ -1,0 +1,5365 @@
+{
+ "_about": "DRAFT, partial. Extends the Metuchen draft to the 44 municipalities collected so far (Tiers 1-3), using only figures already written in the project docs (report.md, ocr-results.md, gaps.md). The tidy tables (revenue and appropriation categories, levy components, per-year budget totals and debt rows for Tiers 2 and 3) could not be read because the desktop connection was offline, so they are not here. A key is omitted where its figure is not in the docs; nothing is estimated and nothing is null-filled. Years differ by measure; each item carries its own year and source. Each municipality lists what is missing under `missing`.",
+ "prepared": "2026-12-23",
+ "town": {
+  "name": "Piscataway Township",
+  "tier": 1,
+  "dlgs_code": "1217",
+  "population": {
+   "value": 61297,
+   "year": "ACS 5-year 2020-2024",
+   "source": "Census ACS B01003"
+  },
+  "county": "Middlesex"
+ },
+ "property_base": {
+  "equalized_value": {
+   "value": 10906627250,
+   "year": 2024,
+   "unit": "USD",
+   "source": "Taxation Abstract, Net Valuation for County"
+  },
+  "equalized_value_per_resident": [
+   {
+    "year": 2022,
+    "value": 152035
+   },
+   {
+    "year": 2024,
+    "value": 177931
+   },
+   {
+    "year": 2025,
+    "value": 194561
+   }
+  ],
+  "equalization_ratio_pct": [
+   {
+    "year": 2022,
+    "value": 92.75
+   },
+   {
+    "year": 2024,
+    "value": 95.31
+   },
+   {
+    "year": 2025,
+    "value": 97.99
+   }
+  ],
+  "share_of_taxable_value_pct": {
+   "year": 2024,
+   "source": "MOD-IV 2024 tax list",
+   "residential_class_2": 59.2,
+   "commercial_industrial_4A_4B": 31.8,
+   "apartments_4C": 7.7,
+   "vacant_class_1": 1.3,
+   "farm_3A_3B": 0.0
+  }
+ },
+ "taxes_for_a_typical_home": {
+  "year": 2024,
+  "average_residential_tax_bill": {
+   "value": 8520,
+   "unit": "USD",
+   "source": "Taxation AvgTax2024.pdf"
+  },
+  "general_tax_rate_nominal_per_100": {
+   "value": 1.898,
+   "source": "Taxation general tax rates 2024"
+  },
+  "effective_rate_pct_of_true_value": {
+   "value": 1.801,
+   "source": "Taxation rate report 2024"
+  }
+ },
+ "municipal_budget": {
+  "year": 2026,
+  "source": "adopted-budget PDF, state-format budget",
+  "total_revenues": {
+   "value": 98666033.61,
+   "unit": "USD",
+   "fcoa": "13-299"
+  },
+  "total_appropriations": {
+   "value": 98666033.61,
+   "unit": "USD",
+   "fcoa": "34-499"
+  },
+  "amount_to_be_raised_by_taxes": {
+   "value": 57043330.91,
+   "unit": "USD",
+   "fcoa": "07-199",
+   "check": "equals Taxation municipal + library levy to the cent"
+  },
+  "share_of_budget_raised_by_taxes_pct": {
+   "value": 57.81,
+   "derived": "raised by taxes / total revenues"
+  },
+  "note": "PDF total; the UFB database shows 98,666,033.38"
+ },
+ "debt": {
+  "year": 2025,
+  "source": "Annual Debt Statement",
+  "net_debt": {
+   "value": 158474000,
+   "unit": "USD"
+  },
+  "equalized_valuation_basis_3yr_avg": {
+   "value": 12038383979,
+   "unit": "USD"
+  },
+  "net_debt_pct_of_basis": {
+   "value": 1.316,
+   "note": "equals the percent printed on the form"
+  }
+ },
+ "other_items": {
+  "special_district_levy_2025": "Four fire districts, about $4.7 million (2.3% of a $203.7 million general levy)",
+  "shared_services_2025": "about $2.0 million",
+  "pilot": "about $6.8 million for 2025"
+ },
+ "documents": {
+  "collected": "Audits, financial statements, debt statements 2015-2025; budgets 2017-2026",
+  "figures_read_from_pdfs": "Budget totals 2017, 2018, 2020-2022, 2026; debt statements 2018, 2019, 2021, 2024, 2025"
+ },
+ "missing": [
+  "Revenue by category, levy split, gross debt (except Edison)"
+ ],
+ "munibudget_data_request": {
+  "request_file": "2134dce0-munibudget-data-request.md (attached to the chat)",
+  "prepared_on": "2026-12-24",
+  "chosen_year": 2025,
+  "why_this_year": "2025 is the one year in which all of these exist: the Division of Taxation Abstract of Ratables levy split (tax year 2025), ACS 2020-2024 (latest 5-year file), the MOD-IV 2025 tax list, the school district User Friendly Budget 2025-26 and the 2025 Annual Financial Statement or audit; adopted line-level municipal budgets for 2024, 2025 and 2026 exist for Metuchen, Edison and South Plainfield. Where a figure exists for 2026 or 2024 it is given in the section's other_years block.",
+  "year_conventions": {
+   "budget_year": "municipal budgets are calendar-year budgets (Woodbridge reports on a June 30 fiscal year; its budgets were not readable)",
+   "school_year": "school figures are the 2025-26 school year budget; the tax-year 2025 Abstract school levy mixes the 2024-25 and 2025-26 school-year levies, see school_district checks",
+   "acs": "ACS 5-year 2020-2024",
+   "debt": "Annual Debt Statement for budget year N is as of December 31 of year N"
+  },
+  "towns_complete_for_this_stage": false
+ },
+ "site_opening": {
+  "year": 2025,
+  "town": "Piscataway Township",
+  "county": "Middlesex",
+  "population": {
+   "value": 61297,
+   "margin_of_error": 67,
+   "table": "B01003",
+   "row": "Total",
+   "year": "ACS 5-year 2020-2024",
+   "source": "census_acs/2024/acsdt5y2024-<table>.dat"
+  },
+  "budget_total_revenues": null
+ },
+ "levy_split": {
+  "year": 2025,
+  "source": "NJ Division of Taxation, Abstract of Ratables, Middlesex County files (nj_taxation/abstract_of_ratables/Middlesex<year>.xlsx); special districts from tidy tax_levies.csv built from the same file",
+  "figures": {
+   "net_taxable_value": {
+    "value": 11641869053.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 8",
+    "column_header": "6 / Net Taxable Value (Col. 4 + 5)"
+   },
+   "general_tax_rate_per_100": {
+    "value": 1.75,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 9",
+    "column_header": "7 / General Tax Rate per $100"
+   },
+   "county_equalization_ratio": {
+    "value": 97.99,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 10",
+    "column_header": "8 / County Equalization Ratio"
+   },
+   "equalized_value_net_valuation_for_county": {
+    "value": 11925988575.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 15",
+    "column_header": "11 / Net Valuation For County Tax Apportionment (Col 6 - 9A + 9B -10A + 10B)"
+   },
+   "county_general": {
+    "value": 37652473.53,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 21",
+    "column_header": "(iii) / Net County Taxes Apportioned"
+   },
+   "county_library": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 24",
+    "column_header": "SECTION 12-B / (A) Net County Library Taxes Apportioned"
+   },
+   "county_health_service": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 25",
+    "column_header": "(B) Net County Health Service Taxes Apportioned"
+   },
+   "county_open_space": {
+    "value": 3565304.8,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 26",
+    "column_header": "(C) Net County Open Space Taxes Apportioned"
+   },
+   "school_district": {
+    "value": 106953481.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 27",
+    "column_header": "SECTION 12-C / LOCAL TAXES TO BE RAISED FOR: / (i) DISTRICT SCHOOL PURPOSES / (A) District School (adjusted for BPP)"
+   },
+   "school_regional_consolidated_joint": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 28",
+    "column_header": "(B) Reg. Consol. & Joint School (adjusted for BPP)"
+   },
+   "school_local": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 29",
+    "column_header": "(C) Local School (adjusted for BPP)"
+   },
+   "municipal_purpose": {
+    "value": 51578686.86,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 30",
+    "column_header": "SECTION 12-C / LOCAL TAXES TO BE RAISED FOR: / (ii) LOCAL MUNICIPAL PURPOSES / (A) Municipal Budget (adjusted for BPP)"
+   },
+   "municipal_open_space": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 31",
+    "column_header": "(B) Municipal Open Space Budget"
+   },
+   "municipal_library": {
+    "value": 3970315.44,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 32",
+    "column_header": "(C) Municipal Library"
+   },
+   "total_levy": {
+    "value": 203720261.63,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 33",
+    "column_header": "SECTION 12-D / Total Levy on Which Tax Rate Is Computed (Col 12A5 + 12Ba + 12Bb + 12Bc + 12Cia + 12Cib + 12Cic + 12Ciia + 12Ciib + 12Ciic)"
+   }
+  },
+  "special_and_fire_districts": [
+   {
+    "name": "Fire District F01",
+    "kind": "fire_district",
+    "levy": 1492571.0,
+    "rate_per_100_of_district_ratables": 0.028,
+    "district_ratables": 5450700500.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx|row 25|cols 88-92 (rate=col 92, levy=Budget col 91)"
+   },
+   {
+    "name": "Fire District F02",
+    "kind": "fire_district",
+    "levy": 1526699.0,
+    "rate_per_100_of_district_ratables": 0.054,
+    "district_ratables": 2879409900.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx|row 26|cols 88-92 (rate=col 92, levy=Budget col 91)"
+   },
+   {
+    "name": "Fire District F03",
+    "kind": "fire_district",
+    "levy": 340765.0,
+    "rate_per_100_of_district_ratables": 0.048,
+    "district_ratables": 712780900.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx|row 27|cols 88-92 (rate=col 92, levy=Budget col 91)"
+   },
+   {
+    "name": "Fire District F04",
+    "kind": "fire_district",
+    "levy": 1348600.0,
+    "rate_per_100_of_district_ratables": 0.053,
+    "district_ratables": 2574100300.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx|row 28|cols 88-92 (rate=col 92, levy=Budget col 91)"
+   }
+  ],
+  "checks": [
+   {
+    "name": "components sum to published total levy",
+    "result": "passed",
+    "detail": "components 203720261.63 vs total 203720261.63"
+   },
+   {
+    "name": "total levy equals general rate x net taxable value within rounding (published rate has 3 decimals; tolerance one thousandth per $100)",
+    "result": "passed",
+    "detail": "11641869053 x 1.75 / 100 = 203732708.43 vs 203720261.63; difference 12446.80; allowed +/- 116419.69"
+   }
+  ],
+  "other_years": {
+   "2024": {
+    "year": 2024,
+    "figures": {
+     "net_taxable_value": {
+      "value": 10354933184.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 8",
+      "column_header": "6 / Net Taxable Value (Col. 4 + 5)"
+     },
+     "general_tax_rate_per_100": {
+      "value": 1.898,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 9",
+      "column_header": "7 / General Tax Rate per $100"
+     },
+     "county_equalization_ratio": {
+      "value": 95.31,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 10",
+      "column_header": "8 / County Equalization Ratio"
+     },
+     "equalized_value_net_valuation_for_county": {
+      "value": 10906627250.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 15",
+      "column_header": "11 / Net Valuation For County Tax Apportionment (Col 6 - 9A + 9B -10A + 10B)"
+     },
+     "county_general": {
+      "value": 35882123.47,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 21",
+      "column_header": "(iii) / Net County Taxes Apportioned"
+     },
+     "county_library": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 24",
+      "column_header": "SECTION 12-B / (A) Net County Library Taxes Apportioned"
+     },
+     "county_health_service": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 25",
+      "column_header": "(B) Net County Health Service Taxes Apportioned"
+     },
+     "county_open_space": {
+      "value": 3259933.17,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 26",
+      "column_header": "(C) Net County Open Space Taxes Apportioned"
+     },
+     "school_district": {
+      "value": 103578193.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 27",
+      "column_header": "SECTION 12-C / LOCAL TAXES TO BE RAISED FOR: / (i) DISTRICT SCHOOL PURPOSES / (A) District School (adjusted for BPP)"
+     },
+     "school_regional_consolidated_joint": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 28",
+      "column_header": "(B) Reg. Consol. & Joint School (adjusted for BPP)"
+     },
+     "school_local": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 29",
+      "column_header": "(C) Local School (adjusted for BPP)"
+     },
+     "municipal_purpose": {
+      "value": 49968695.31,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 30",
+      "column_header": "SECTION 12-C / LOCAL TAXES TO BE RAISED FOR: / (ii) LOCAL MUNICIPAL PURPOSES / (A) Municipal Budget (adjusted for BPP)"
+     },
+     "municipal_open_space": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 31",
+      "column_header": "(B) Municipal Open Space Budget"
+     },
+     "municipal_library": {
+      "value": 3774516.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 32",
+      "column_header": "(C) Municipal Library"
+     },
+     "total_levy": {
+      "value": 196463460.95,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 33",
+      "column_header": "SECTION 12-D / Total Levy on Which Tax Rate Is Computed (Col 12A5 + 12Ba + 12Bb + 12Bc + 12Cia + 12Cib + 12Cic + 12Ciia + 12Ciib + 12Ciic)"
+     }
+    },
+    "special_and_fire_districts": [
+     {
+      "name": "F01 FIRE DIST 1",
+      "kind": "fire_district",
+      "levy": 1492571.0,
+      "rate_per_100_of_district_ratables": 0.032,
+      "district_ratables": 4813004200.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx|row 25|cols 88-92 (rate=col 92, levy=Budget col 91)"
+     },
+     {
+      "name": "F02 FIRE DIST 1",
+      "kind": "fire_district",
+      "levy": 1504700.0,
+      "rate_per_100_of_district_ratables": 0.059000000000000004,
+      "district_ratables": 2582465100.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx|row 26|cols 88-92 (rate=col 92, levy=Budget col 91)"
+     },
+     {
+      "name": "F03 FIRE DIST 3",
+      "kind": "fire_district",
+      "levy": 337150.0,
+      "rate_per_100_of_district_ratables": 0.055,
+      "district_ratables": 618107000.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx|row 27|cols 88-92 (rate=col 92, levy=Budget col 91)"
+     },
+     {
+      "name": "F04 FIRE DIST 4",
+      "kind": "fire_district",
+      "levy": 1342600.0,
+      "rate_per_100_of_district_ratables": 0.058,
+      "district_ratables": 2317526600.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx|row 28|cols 88-92 (rate=col 92, levy=Budget col 91)"
+     }
+    ],
+    "checks": [
+     {
+      "name": "components sum to published total levy",
+      "result": "passed",
+      "detail": "components 196463460.95 vs total 196463460.95"
+     },
+     {
+      "name": "total levy equals general rate x net taxable value within rounding (published rate has 3 decimals; tolerance one thousandth per $100)",
+      "result": "passed",
+      "detail": "10354933184 x 1.898 / 100 = 196536631.83 vs 196463460.95; difference 73170.88; allowed +/- 103550.33"
+     }
+    ]
+   },
+   "2026": {
+    "year": 2026,
+    "figures": {
+     "net_taxable_value": {
+      "value": 12490950800.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 8",
+      "column_header": "6 / Net Taxable Value (Col. 4 + 5)"
+     },
+     "general_tax_rate_per_100": {
+      "value": 1.708,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 9",
+      "column_header": "7 / General Tax Rate per $100"
+     },
+     "county_equalization_ratio": {
+      "value": 97.84,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 10",
+      "column_header": "8 / County Equalization Ratio"
+     },
+     "equalized_value_net_valuation_for_county": {
+      "value": 12815056486.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 15",
+      "column_header": "11 / Net Valuation For County Tax Apportionment (Col 6 - 9A + 9B -10A + 10B)"
+     },
+     "county_general": {
+      "value": 38374179.76,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 21",
+      "column_header": "(iii) / Net County Taxes Apportioned"
+     },
+     "county_library": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 24",
+      "column_header": "SECTION 12-B / (A) Net County Library Taxes Apportioned"
+     },
+     "county_health_service": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 25",
+      "column_header": "(B) Net County Health Service Taxes Apportioned"
+     },
+     "county_open_space": {
+      "value": 3839703.18,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 26",
+      "column_header": "(C) Net County Open Space Taxes Apportioned"
+     },
+     "school_district": {
+      "value": 114044776.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 27",
+      "column_header": "SECTION 12-C / LOCAL TAXES TO BE RAISED FOR: / (i) DISTRICT SCHOOL PURPOSES / (A) District School (adjusted for BPP)"
+     },
+     "school_regional_consolidated_joint": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 28",
+      "column_header": "(B) Reg. Consol. & Joint School (adjusted for BPP)"
+     },
+     "school_local": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 29",
+      "column_header": "(C) Local School (adjusted for BPP)"
+     },
+     "municipal_purpose": {
+      "value": 52725270.31,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 30",
+      "column_header": "SECTION 12-C / LOCAL TAXES TO BE RAISED FOR: / (ii) LOCAL MUNICIPAL PURPOSES / (A) Municipal Budget (adjusted for BPP)"
+     },
+     "municipal_open_space": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 31",
+      "column_header": "(B) Municipal Open Space Budget"
+     },
+     "municipal_library": {
+      "value": 4318060.6,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 32",
+      "column_header": "(C) Municipal Library"
+     },
+     "total_levy": {
+      "value": 213301989.85,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 33",
+      "column_header": "SECTION 12-D / Total Levy on Which Tax Rate Is Computed (Col 12A5 + 12Ba + 12Bb + 12Bc + 12Cia + 12Cib + 12Cic + 12Ciia + 12Ciib + 12Ciic)"
+     }
+    },
+    "special_and_fire_districts": [
+     {
+      "name": "Fire District F01",
+      "kind": "fire_district",
+      "levy": 1492571.0,
+      "rate_per_100_of_district_ratables": 0.026000000000000002,
+      "district_ratables": 5818550700.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx|row 26|cols 88-92 (rate=col 92, levy=Budget col 91)"
+     },
+     {
+      "name": "Fire District F02",
+      "kind": "fire_district",
+      "levy": 1562314.0,
+      "rate_per_100_of_district_ratables": 0.051000000000000004,
+      "district_ratables": 3104586600.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx|row 27|cols 88-92 (rate=col 92, levy=Budget col 91)"
+     },
+     {
+      "name": "Fire District F03",
+      "kind": "fire_district",
+      "levy": 342890.0,
+      "rate_per_100_of_district_ratables": 0.043000000000000003,
+      "district_ratables": 815675800.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx|row 28|cols 88-92 (rate=col 92, levy=Budget col 91)"
+     },
+     {
+      "name": "Fire District F04",
+      "kind": "fire_district",
+      "levy": 1399200.0,
+      "rate_per_100_of_district_ratables": 0.051000000000000004,
+      "district_ratables": 2752137700.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx|row 29|cols 88-92 (rate=col 92, levy=Budget col 91)"
+     }
+    ],
+    "checks": [
+     {
+      "name": "components sum to published total levy",
+      "result": "passed",
+      "detail": "components 213301989.85 vs total 213301989.85"
+     },
+     {
+      "name": "total levy equals general rate x net taxable value within rounding (published rate has 3 decimals; tolerance one thousandth per $100)",
+      "result": "passed",
+      "detail": "12490950800 x 1.708 / 100 = 213345439.66 vs 213301989.85; difference 43449.81; allowed +/- 124910.51"
+     }
+    ]
+   }
+  }
+ },
+ "budget_revenues": {
+  "year": 2025,
+  "lines": null,
+  "not_available": "No line-level (FCOA) municipal budget for 2025 was readable for Piscataway.",
+  "other_years": {
+   "2026": {
+    "year": 2026,
+    "source": "town_piscataway/2026_municipal_budget_certified.pdf",
+    "lines": [
+     {
+      "category": "surplus",
+      "label_in_source": "Surplus Anticipated",
+      "fcoa": "08-101",
+      "amount": 17500000.0,
+      "budget_section": "surplus",
+      "category_rule": "FCOA 08-101 surplus anticipated",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Alcoholic Beverages",
+      "fcoa": "08-103",
+      "amount": 51000.0,
+      "budget_section": "A",
+      "category_rule": "budget Section A (local revenues)",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Other",
+      "fcoa": "08-104",
+      "amount": 150000.0,
+      "budget_section": "A",
+      "category_rule": "budget Section A (local revenues)",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Fees and Permits",
+      "fcoa": "08-105",
+      "amount": 825000.0,
+      "budget_section": "A",
+      "category_rule": "budget Section A (local revenues)",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Municipal Court",
+      "fcoa": "08-110",
+      "amount": 490000.0,
+      "budget_section": "A",
+      "category_rule": "budget Section A (local revenues)",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Interest and Costs on Taxes",
+      "fcoa": "08-112",
+      "amount": 375000.0,
+      "budget_section": "A",
+      "category_rule": "budget Section A (local revenues)",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Interest on Investments and Deposits",
+      "fcoa": "08-113",
+      "amount": 2800000.0,
+      "budget_section": "A",
+      "category_rule": "budget Section A (local revenues)",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Rental Registration Fees & Housing Certificate of Inspection",
+      "fcoa": "08-120",
+      "amount": 300000.0,
+      "budget_section": "A",
+      "category_rule": "budget Section A (local revenues)",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "pilots",
+      "label_in_source": "Payment in Lieu of Taxes (PILOT)",
+      "fcoa": "08-210",
+      "amount": 6300000.0,
+      "budget_section": "A",
+      "category_rule": "label names a payment in lieu of taxes",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Hotel Occupancy Tax",
+      "fcoa": "08-107",
+      "amount": 350000.0,
+      "budget_section": "A",
+      "category_rule": "budget Section A (local revenues)",
+      "source_page": 25,
+      "source_sheet": "4"
+     },
+     {
+      "category": "stateAid",
+      "label_in_source": "Energy Receipts Tax (P.L. 1997, Chapters 162 & 167)",
+      "fcoa": "09-202",
+      "amount": 5928439.0,
+      "budget_section": "B",
+      "category_rule": "budget Section B state aid without offsetting appropriations",
+      "source_page": 29,
+      "source_sheet": "5",
+      "state_aid_type": "energy_receipts_tax"
+     },
+     {
+      "category": "localRevenues",
+      "label_in_source": "Uniform Construction Code Fees",
+      "fcoa": "08-160",
+      "amount": 1600000.0,
+      "budget_section": "C",
+      "category_rule": "budget Section C (dedicated Uniform Construction Code fees, mapped to local revenues as in the UFB mapping)",
+      "source_page": 30,
+      "source_sheet": null
+     },
+     {
+      "category": "grants",
+      "label_in_source": "County Arts & History Grant",
+      "fcoa": "10-877",
+      "amount": 7500.0,
+      "budget_section": "F",
+      "category_rule": "budget Section F public and private revenues offset with appropriations",
+      "source_page": 36,
+      "source_sheet": "9"
+     },
+     {
+      "category": "grants",
+      "label_in_source": "Piscataway promotes Safe Streets",
+      "fcoa": null,
+      "amount": 119998.0,
+      "budget_section": "F",
+      "category_rule": "budget Section F public and private revenues offset with appropriations",
+      "source_page": 36,
+      "source_sheet": "9"
+     },
+     {
+      "category": "grants",
+      "label_in_source": "Drive Sober Get Pulled Over",
+      "fcoa": null,
+      "amount": 7000.0,
+      "budget_section": "F",
+      "category_rule": "budget Section F public and private revenues offset with appropriations",
+      "source_page": 36,
+      "source_sheet": "9"
+     },
+     {
+      "category": "grants",
+      "label_in_source": "2025 Body Armor Replacement Fund grant",
+      "fcoa": null,
+      "amount": 7044.03,
+      "budget_section": "F",
+      "category_rule": "budget Section F public and private revenues offset with appropriations",
+      "source_page": 36,
+      "source_sheet": "9"
+     },
+     {
+      "category": "grants",
+      "label_in_source": "Congressional projects - Electric Bus For Senior Center",
+      "fcoa": null,
+      "amount": 256000.0,
+      "budget_section": "F",
+      "category_rule": "budget Section F public and private revenues offset with appropriations",
+      "source_page": 36,
+      "source_sheet": "9"
+     },
+     {
+      "category": "otherRevenue",
+      "label_in_source": "Uniform Fire Safety Act",
+      "fcoa": "08-106",
+      "amount": 250000.0,
+      "budget_section": "G",
+      "category_rule": "budget Section G other special item",
+      "source_page": 38,
+      "source_sheet": "10",
+      "other_name": "Uniform Fire Safety Act"
+     },
+     {
+      "category": "otherRevenue",
+      "label_in_source": "Cable TV Franchise Fee",
+      "fcoa": "08-117",
+      "amount": 150000.0,
+      "budget_section": "G",
+      "category_rule": "budget Section G other special item",
+      "source_page": 38,
+      "source_sheet": "10",
+      "other_name": "Cable TV Franchise Fee"
+     },
+     {
+      "category": "otherRevenue",
+      "label_in_source": "Reserve for Payment of Debt Service - use it for Cell tower debt",
+      "fcoa": "08-227",
+      "amount": 1425807.62,
+      "budget_section": "G",
+      "category_rule": "budget Section G other special item",
+      "source_page": 38,
+      "source_sheet": "10",
+      "other_name": "Reserve for Payment of Debt Service - use it for Cell tower debt"
+     },
+     {
+      "category": "otherRevenue",
+      "label_in_source": "\"Reserve PCTV\" Other Special Items",
+      "fcoa": "08-240",
+      "amount": 27914.05,
+      "budget_section": "G",
+      "category_rule": "budget Section G other special item",
+      "source_page": 38,
+      "source_sheet": "10",
+      "other_name": "\"Reserve PCTV\" Other Special Items"
+     },
+     {
+      "category": "otherRevenue",
+      "label_in_source": "Reserve from police extra duty",
+      "fcoa": "08-244",
+      "amount": 400000.0,
+      "budget_section": "G",
+      "category_rule": "budget Section G other special item",
+      "source_page": 38,
+      "source_sheet": "10",
+      "other_name": "Reserve from police extra duty"
+     },
+     {
+      "category": "otherRevenue",
+      "label_in_source": "Reserve for Tree Contributions",
+      "fcoa": "08-245",
+      "amount": 202000.0,
+      "budget_section": "G",
+      "category_rule": "budget Section G other special item",
+      "source_page": 38,
+      "source_sheet": "10",
+      "other_name": "Reserve for Tree Contributions"
+     },
+     {
+      "category": "otherRevenue",
+      "label_in_source": "Reserve for Tax Appeals",
+      "fcoa": "08-246",
+      "amount": 1000000.0,
+      "budget_section": "G",
+      "category_rule": "budget Section G other special item",
+      "source_page": 38,
+      "source_sheet": "10",
+      "other_name": "Reserve for Tax Appeals"
+     },
+     {
+      "category": "otherRevenue",
+      "label_in_source": "Receipts from Delinquent Taxes",
+      "fcoa": "15-499",
+      "amount": 1100000.0,
+      "budget_section": "summary",
+      "category_rule": "receipts from delinquent taxes (no site category of its own)",
+      "source_page": 40,
+      "source_sheet": "11",
+      "other_name": "Receipts from Delinquent Taxes"
+     },
+     {
+      "category": "propertyTax",
+      "label_in_source": "Local Tax for Municipal Purposes Including Reserve for Uncollected Taxes",
+      "fcoa": "07-190",
+      "amount": 52725270.31,
+      "budget_section": "summary",
+      "category_rule": "FCOA 07-190 amount to be raised by taxes (municipal purposes)",
+      "source_page": 40,
+      "source_sheet": "11",
+      "part": "municipal_purposes"
+     },
+     {
+      "category": "propertyTax",
+      "label_in_source": "Minimum Library Tax",
+      "fcoa": "07-192",
+      "amount": 4318060.6,
+      "budget_section": "summary",
+      "category_rule": "FCOA 07-192 minimum library tax (counted in propertyTax; library part shown separately)",
+      "source_page": 40,
+      "source_sheet": "11",
+      "part": "library"
+     }
+    ],
+    "by_category": {
+     "surplus": 17500000.0,
+     "localRevenues": 6941000.0,
+     "pilots": 6300000.0,
+     "stateAid": 5928439.0,
+     "grants": 397542.03,
+     "otherRevenue": 4555721.67,
+     "propertyTax": 57043330.91
+    },
+    "printed_totals": {
+     "08-100": 17500000.0,
+     "08-001": 11641000.0,
+     "09-001": 5928439.0,
+     "08-002": 1600000.0,
+     "10-001": 397542.03,
+     "08-004": 3455721.67,
+     "08-101": 17500000.0,
+     "13-099": 23022702.7,
+     "13-199": 41622702.7,
+     "07-199": 57043330.91,
+     "13-299": 98666033.61
+    }
+   }
+  }
+ },
+ "budget_appropriations": {
+  "year": 2025,
+  "lines": null,
+  "not_available": "No line-level (FCOA) municipal budget for 2025 was readable for Piscataway.",
+  "other_years": {
+   "2026": {
+    "year": 2026,
+    "source": "town_piscataway/2026_municipal_budget_certified.pdf",
+    "lines": [
+     {
+      "category": "generalGovernment",
+      "label_in_source": "General Administration - Salaries and Wages",
+      "fcoa": "20-100",
+      "amount": 500000.27,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Other Expense",
+      "fcoa": "20-100",
+      "amount": 175000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Human Resources (Personnel) - Salaries and Wages",
+      "fcoa": "20-105",
+      "amount": 157096.14,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Other Expense",
+      "fcoa": "20-105",
+      "amount": 117000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Governing Body - Salaries and Wages",
+      "fcoa": "20-110",
+      "amount": 93000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Other Expense",
+      "fcoa": "20-110",
+      "amount": 29500.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Purchasing - Salaries and Wages",
+      "fcoa": "20-104",
+      "amount": 116715.73,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Other Expense",
+      "fcoa": "20-104",
+      "amount": 100300.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Municipal Clerk - Salaries and Wages",
+      "fcoa": "20-120",
+      "amount": 304499.83,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Other Expense",
+      "fcoa": "20-120",
+      "amount": 59600.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Election - Salaries and Wages",
+      "fcoa": "20-120",
+      "amount": 30000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Other Expense",
+      "fcoa": "20-120",
+      "amount": 40100.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\"",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 41,
+      "source_sheet": "12",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Document Management and Archives of Records - Other Expenses",
+      "fcoa": "20-120",
+      "amount": 50000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Postage - Other Expenses",
+      "fcoa": "20-100",
+      "amount": 115000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Financial Administration - Salaries and Wages",
+      "fcoa": "20-130",
+      "amount": 430441.07,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Financial Administration - Other Expenses",
+      "fcoa": "20-130",
+      "amount": 151250.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Audit Services - Other Expenses",
+      "fcoa": "20-135",
+      "amount": 85000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Computerized Data Processing - Salaries and Wages",
+      "fcoa": "20-140",
+      "amount": 252004.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Computerized Data Processing - Other Expenses",
+      "fcoa": "20-140",
+      "amount": 326400.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Revenue Administration (Tax Collection) - Salaries and Wages",
+      "fcoa": "20-145",
+      "amount": 235437.83,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Revenue Administration (Tax Collection) - Other Expenses",
+      "fcoa": "20-145",
+      "amount": 118400.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Tax Assessment Administration (Tax Assessor) - Salaries and Wages",
+      "fcoa": "20-150",
+      "amount": 332331.82,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Tax Assessment Administration (Tax Assessor) - Other Expenses",
+      "fcoa": "20-150",
+      "amount": 434175.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 42,
+      "source_sheet": "13",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Legal Services - Other Expenses",
+      "fcoa": "20-155",
+      "amount": 1100000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 43,
+      "source_sheet": "14",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Engineering Services - Salaries and Wages",
+      "fcoa": "20-165",
+      "amount": 506153.49,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 43,
+      "source_sheet": "14",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Engineering Services - Other Expenses",
+      "fcoa": "20-165",
+      "amount": 190450.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 43,
+      "source_sheet": "14",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Economic Development - Other Expenses",
+      "fcoa": "20-170",
+      "amount": 5000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 43,
+      "source_sheet": "14",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Piscataway Television Studio - Salaries and Wages",
+      "fcoa": "20-100",
+      "amount": 258809.59,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 43,
+      "source_sheet": "14",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Piscataway Television Studio - Other Expenses",
+      "fcoa": "20-100",
+      "amount": 35900.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 43,
+      "source_sheet": "14",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Board and Commissions - Salaries and Wages",
+      "fcoa": "20-100",
+      "amount": 6000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 43,
+      "source_sheet": "14",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Board and Commissions - Other Expenses",
+      "fcoa": "20-100",
+      "amount": 49000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 43,
+      "source_sheet": "14",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Reserve for Tax Appeals",
+      "fcoa": "20-150",
+      "amount": 850000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 44,
+      "source_sheet": "15",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Planning Board - Salaries and Wages",
+      "fcoa": "21-180",
+      "amount": 13369.38,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Planning Board - Other Expenses",
+      "fcoa": "21-180",
+      "amount": 61950.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Zoning Board of Adjustment - Salaries and Wages",
+      "fcoa": "21-185",
+      "amount": 13369.38,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Zoning Board of Adjustment - Other Expenses",
+      "fcoa": "21-185",
+      "amount": 58900.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Planning - Salaries and Wages",
+      "fcoa": "21-180",
+      "amount": 445496.52,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Planning - Other Expenses",
+      "fcoa": "21-180",
+      "amount": 210000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Zoning Enforcement Property Maintenance - Salaries and Wages",
+      "fcoa": "21-182",
+      "amount": 100822.12,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Zoning Enforcement Property Maintenance - Other Expenses",
+      "fcoa": "21-182",
+      "amount": 114250.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Inspections CCO - Salaries and Wages",
+      "fcoa": "21-183",
+      "amount": 423988.91,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Inspections CCO - Other Expenses",
+      "fcoa": "21-183",
+      "amount": 16000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 45,
+      "source_sheet": "15a",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "insurance",
+      "label_in_source": "Liability Insurance - Other Expenses",
+      "fcoa": "23-210",
+      "amount": 2496013.41,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 23 or insurance heading/label",
+      "source_page": 46,
+      "source_sheet": "15b",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "insurance",
+      "label_in_source": "Employee Group Insurance - Other Expenses",
+      "fcoa": "23-220",
+      "amount": 8676127.3,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 23 or insurance heading/label",
+      "source_page": 46,
+      "source_sheet": "15b",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "library",
+      "label_in_source": "Library Portion of the Health Insurance",
+      "fcoa": "23-220",
+      "amount": 1274396.19,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "label or FCOA 29-390 is the free public library",
+      "source_page": 46,
+      "source_sheet": "15b",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "insurance",
+      "label_in_source": "Health Insurance Waiver - Other Expenses",
+      "fcoa": "23-222",
+      "amount": 220000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 23 or insurance heading/label",
+      "source_page": 46,
+      "source_sheet": "15b",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "library",
+      "label_in_source": "Library Portion of the HB Waivers",
+      "fcoa": "23-222",
+      "amount": 23600.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "label or FCOA 29-390 is the free public library",
+      "source_page": 46,
+      "source_sheet": "15b",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "police",
+      "label_in_source": "Police Department - Salaries and Wages",
+      "fcoa": "25-240",
+      "amount": 14370202.39,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "heading names the police department (court and public defender share FCOA 25-240 but are general government)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "police",
+      "label_in_source": "Police Department - Other Expenses",
+      "fcoa": "25-240",
+      "amount": 735500.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "heading names the police department (court and public defender share FCOA 25-240 but are general government)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "fireAndEms",
+      "label_in_source": "Crossing Guards - Salaries and Wages",
+      "fcoa": "25-252",
+      "amount": 502956.4,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "fire, fire safety, first aid, emergency management, length-of-service awards (LOSAP)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "fireAndEms",
+      "label_in_source": "Crossing Guards - Other Expenses",
+      "fcoa": "25-252",
+      "amount": 8600.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "fire, fire safety, first aid, emergency management, length-of-service awards (LOSAP)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "fireAndEms",
+      "label_in_source": "Office of Emergency Management (OEM) - Salaries and Wages",
+      "fcoa": "25-252",
+      "amount": 111293.38,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "fire, fire safety, first aid, emergency management, length-of-service awards (LOSAP)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "fireAndEms",
+      "label_in_source": "Office of Emergency Management (OEM) - Other Expenses",
+      "fcoa": "25-252",
+      "amount": 19200.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "fire, fire safety, first aid, emergency management, length-of-service awards (LOSAP)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "fireAndEms",
+      "label_in_source": "Fire Department (Fire Prevention, Uniform Fire Code) - Salaries and Wages",
+      "fcoa": "25-265",
+      "amount": 443483.27,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "fire, fire safety, first aid, emergency management, length-of-service awards (LOSAP)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "fireAndEms",
+      "label_in_source": "Fire Department (Fire Prevention, Uniform Fire Code) - Other Expenses",
+      "fcoa": "25-265",
+      "amount": 26000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "fire, fire safety, first aid, emergency management, length-of-service awards (LOSAP)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Municipal Prosecutor's Office - Other Expenses",
+      "fcoa": "25-275",
+      "amount": 130000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "municipal court, public defender and prosecutor are general government (as in the UFB mapping)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "fireAndEms",
+      "label_in_source": "Emergency Medical Services (EMS) - Other Expenses",
+      "fcoa": "25-261",
+      "amount": 455000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "fire, fire safety, first aid, emergency management, length-of-service awards (LOSAP)",
+      "source_page": 47,
+      "source_sheet": "15c",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Street and Road maintenance - Salaries and Wages",
+      "fcoa": "26-290",
+      "amount": 1006737.42,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Street and Road maintenance - Other Expenses",
+      "fcoa": "26-290",
+      "amount": 67500.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Public Works Administration - Salaries and Wages",
+      "fcoa": "26-300",
+      "amount": 487106.52,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Public Works Administration - Other Expenses",
+      "fcoa": "26-300",
+      "amount": 81000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Solid Waste Collection - Salaries and Wages",
+      "fcoa": "26-305",
+      "amount": 428494.52,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Solid Waste Collection - Other Expenses",
+      "fcoa": "26-305",
+      "amount": 10000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Building and Grounds - Salaries and Wages",
+      "fcoa": "26-310",
+      "amount": 251048.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Building and Grounds - Other Expenses",
+      "fcoa": "26-310",
+      "amount": 639000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Vehicle Maintenance - Salaries and Wages",
+      "fcoa": "26-315",
+      "amount": 566437.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Vehicle Maintenance - Other Expenses",
+      "fcoa": "26-315",
+      "amount": 356500.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Traffic/Property Maintenance - Salaries and Wages",
+      "fcoa": "26-300",
+      "amount": 128037.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Traffic/Property Maintenance - Other Expenses",
+      "fcoa": "26-300",
+      "amount": 224510.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 48,
+      "source_sheet": "15d",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Recycling Program - Other Expenses",
+      "fcoa": "26-300",
+      "amount": 10500.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 49,
+      "source_sheet": "15e",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Snow Removal - Salaries and Wages",
+      "fcoa": "26-300",
+      "amount": 19782.77,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 49,
+      "source_sheet": "15e",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Snow Removal - Other Expenses",
+      "fcoa": "26-300",
+      "amount": 3420.22,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 49,
+      "source_sheet": "15e",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Storm Sewer Maintenance - Other Expenses",
+      "fcoa": "26-295",
+      "amount": 19000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 49,
+      "source_sheet": "15e",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Community Services Act - Other Expenses",
+      "fcoa": "26-325",
+      "amount": 115000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 49,
+      "source_sheet": "15e",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Shade Tree - Other Expenses",
+      "fcoa": "26-300",
+      "amount": 10000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 49,
+      "source_sheet": "15e",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Animal Control - Salaries and Wages",
+      "fcoa": "27-340",
+      "amount": 5000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "health and human services",
+      "source_page": 50,
+      "source_sheet": "15f",
+      "expense_type": "salaries_and_wages",
+      "other_name": "Animal Control - Salaries and Wages"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Animal Control - Other Expenses",
+      "fcoa": "27-340",
+      "amount": 357160.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "health and human services",
+      "source_page": 50,
+      "source_sheet": "15f",
+      "expense_type": "other_expenses",
+      "other_name": "Animal Control - Other Expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Welfare/Administration of Public Service - Other Expenses",
+      "fcoa": "27-365",
+      "amount": 15000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "health and human services",
+      "source_page": 50,
+      "source_sheet": "15f",
+      "expense_type": "other_expenses",
+      "other_name": "Welfare/Administration of Public Service - Other Expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Senior Citizen Services and Programs - Salaries and Wages",
+      "fcoa": "27-365",
+      "amount": 749244.67,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "health and human services",
+      "source_page": 50,
+      "source_sheet": "15f",
+      "expense_type": "salaries_and_wages",
+      "other_name": "Senior Citizen Services and Programs - Salaries and Wages"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Senior Citizen Services and Programs - Other Expenses",
+      "fcoa": "27-365",
+      "amount": 96925.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "health and human services",
+      "source_page": 50,
+      "source_sheet": "15f",
+      "expense_type": "other_expenses",
+      "other_name": "Senior Citizen Services and Programs - Other Expenses"
+     },
+     {
+      "category": "parksAndRecreation",
+      "label_in_source": "Recreation Services and Programs - Salaries and Wages",
+      "fcoa": "28-370",
+      "amount": 649199.97,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 28 recreation and parks (as printed, including items such as the cable channel and public events that carry code 28-370)",
+      "source_page": 51,
+      "source_sheet": "15g",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "parksAndRecreation",
+      "label_in_source": "Recreation Services and Programs - Other Expenses",
+      "fcoa": "28-370",
+      "amount": 289750.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 28 recreation and parks (as printed, including items such as the cable channel and public events that carry code 28-370)",
+      "source_page": 51,
+      "source_sheet": "15g",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "parksAndRecreation",
+      "label_in_source": "Maintenance of Parks - Salaries and Wages",
+      "fcoa": "28-375",
+      "amount": 850792.63,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 28 recreation and parks (as printed, including items such as the cable channel and public events that carry code 28-370)",
+      "source_page": 51,
+      "source_sheet": "15g",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "parksAndRecreation",
+      "label_in_source": "Maintenance of Parks - Other Expenses",
+      "fcoa": "28-375",
+      "amount": 722500.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 28 recreation and parks (as printed, including items such as the cable channel and public events that carry code 28-370)",
+      "source_page": 51,
+      "source_sheet": "15g",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "utilities",
+      "label_in_source": "Utilities - Other Expenses",
+      "fcoa": "31-430",
+      "amount": 2958164.2,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "electricity, street lighting, telephone, gas and fuel (FCOA 31 utilities and bulk purchases)",
+      "source_page": 52,
+      "source_sheet": "15h",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Municipal Court - Salaries and Wages",
+      "fcoa": "43-490",
+      "amount": 523897.29,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "municipal court, public defender and prosecutor are general government (as in the UFB mapping)",
+      "source_page": 52,
+      "source_sheet": "15h",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Municipal Court - Other Expenses",
+      "fcoa": "43-490",
+      "amount": 33200.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "municipal court, public defender and prosecutor are general government (as in the UFB mapping)",
+      "source_page": 52,
+      "source_sheet": "15h",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Public Defender - Other Expenses",
+      "fcoa": "43-490",
+      "amount": 100000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "municipal court, public defender and prosecutor are general government (as in the UFB mapping)",
+      "source_page": 52,
+      "source_sheet": "15h",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Construction Official - Salaries and Wages",
+      "fcoa": "22-195",
+      "amount": 1098608.33,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 59,
+      "source_sheet": "16",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "generalGovernment",
+      "label_in_source": "Construction Official - Other Expenses",
+      "fcoa": "22-195",
+      "amount": 260800.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 20s general government, land use or construction code",
+      "source_page": 59,
+      "source_sheet": "16",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Accumulated Leave Compensation",
+      "fcoa": "30-415",
+      "amount": 5000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 30 unclassified",
+      "source_page": 61,
+      "source_sheet": "17",
+      "expense_type": "other_expenses",
+      "other_name": "Accumulated Leave Compensation"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Celebration of Public Events",
+      "fcoa": "30-420",
+      "amount": 150000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 30 unclassified",
+      "source_page": 61,
+      "source_sheet": "17",
+      "expense_type": "other_expenses",
+      "other_name": "Celebration of Public Events"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Salary and Wage Adjustments",
+      "fcoa": "30-425",
+      "amount": 5000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "FCOA 30 unclassified",
+      "source_page": 61,
+      "source_sheet": "17",
+      "expense_type": "other_expenses",
+      "other_name": "Salary and Wage Adjustments"
+     },
+     {
+      "category": "other",
+      "label_in_source": "B. Contingent",
+      "fcoa": "35-470",
+      "amount": 100000.0,
+      "inside_cap": true,
+      "budget_section": "(A) Operations - within \"CAPS\" - (continued)",
+      "category_rule": "no rule matched; named line kept",
+      "source_page": 62,
+      "source_sheet": "17a",
+      "expense_type": "other_expenses",
+      "other_name": "B. Contingent"
+     },
+     {
+      "category": "parksAndRecreation",
+      "label_in_source": "Anticipated Deficit for Recreation Utility",
+      "fcoa": "46-862",
+      "amount": 659755.67,
+      "inside_cap": true,
+      "budget_section": "(E) Deferred Charges and Statutory Expenditures -",
+      "category_rule": "FCOA 28 recreation and parks (as printed, including items such as the cable channel and public events that carry code 28-370)",
+      "source_page": 63,
+      "source_sheet": "18",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Animal Control Fund - Deferred charges from 2024",
+      "fcoa": null,
+      "amount": 7394.29,
+      "inside_cap": true,
+      "budget_section": "(E) Deferred Charges and Statutory Expenditures -",
+      "category_rule": "no rule matched; named line kept",
+      "source_page": 63,
+      "source_sheet": "18",
+      "other_name": "Animal Control Fund - Deferred charges from 2024"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Over expenditure of Appropriation Reserves - Current Fund",
+      "fcoa": null,
+      "amount": 58521.56,
+      "inside_cap": true,
+      "budget_section": "(E) Deferred Charges and Statutory Expenditures -",
+      "category_rule": "no rule matched; named line kept",
+      "source_page": 63,
+      "source_sheet": "18",
+      "other_name": "Over expenditure of Appropriation Reserves - Current Fund"
+     },
+     {
+      "category": "pensions",
+      "label_in_source": "Public Employees' Retirement System",
+      "fcoa": "36-471",
+      "amount": 1802915.68,
+      "inside_cap": true,
+      "budget_section": "(E) Deferred Charges and Statutory Expenditures -",
+      "category_rule": "FCOA 36 statutory pension and social-security contributions",
+      "source_page": 65,
+      "source_sheet": "19"
+     },
+     {
+      "category": "pensions",
+      "label_in_source": "Social Security System (O.A.S.I.)",
+      "fcoa": "36-472",
+      "amount": 1300000.0,
+      "inside_cap": true,
+      "budget_section": "(E) Deferred Charges and Statutory Expenditures -",
+      "category_rule": "FCOA 36 statutory pension and social-security contributions",
+      "source_page": 65,
+      "source_sheet": "19"
+     },
+     {
+      "category": "pensions",
+      "label_in_source": "Police and Firemen's Retirement System of NJ",
+      "fcoa": "36-475",
+      "amount": 3824514.0,
+      "inside_cap": true,
+      "budget_section": "(E) Deferred Charges and Statutory Expenditures -",
+      "category_rule": "FCOA 36 statutory pension and social-security contributions",
+      "source_page": 65,
+      "source_sheet": "19"
+     },
+     {
+      "category": "insurance",
+      "label_in_source": "(N.J.S.A. 43:21-3 et seq.)",
+      "fcoa": "23-225",
+      "amount": 10750.0,
+      "inside_cap": true,
+      "budget_section": "(E) Deferred Charges and Statutory Expenditures -",
+      "category_rule": "FCOA 23 or insurance heading/label",
+      "source_page": 65,
+      "source_sheet": "19"
+     },
+     {
+      "category": "pensions",
+      "label_in_source": "Defined Contribution Retirement Program (DCRP)",
+      "fcoa": "36-477",
+      "amount": 80000.0,
+      "inside_cap": true,
+      "budget_section": "(E) Deferred Charges and Statutory Expenditures -",
+      "category_rule": "FCOA 36 statutory pension and social-security contributions",
+      "source_page": 65,
+      "source_sheet": "19"
+     },
+     {
+      "category": "police",
+      "label_in_source": "Police Dispatch/911 - Salaries and Wages",
+      "fcoa": "25-251",
+      "amount": 1292232.11,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "heading names the police department (court and public defender share FCOA 25-240 but are general government)",
+      "source_page": 66,
+      "source_sheet": "20",
+      "expense_type": "salaries_and_wages"
+     },
+     {
+      "category": "police",
+      "label_in_source": "Police Dispatch/911 - Other Expenses",
+      "fcoa": "25-251",
+      "amount": 599000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "heading names the police department (court and public defender share FCOA 25-240 but are general government)",
+      "source_page": 66,
+      "source_sheet": "20",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "publicWorks",
+      "label_in_source": "Storm Water maintenance:NJ Dept of Environ. Pro - Other Expenses",
+      "fcoa": "26-298",
+      "amount": 100000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "FCOA 26 and 32 public works, sanitation and landfill; sewer system and sewerage authority charges",
+      "source_page": 66,
+      "source_sheet": "20",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "library",
+      "label_in_source": "Municipal Library - Other Expenses",
+      "fcoa": "29-390",
+      "amount": 4318060.6,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "label or FCOA 29-390 is the free public library",
+      "source_page": 66,
+      "source_sheet": "20",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "fireAndEms",
+      "label_in_source": "Supplemental Fire Services District Payment - Other Expenses",
+      "fcoa": null,
+      "amount": 18425.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "fire, fire safety, first aid, emergency management, length-of-service awards (LOSAP)",
+      "source_page": 66,
+      "source_sheet": "20",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "insurance",
+      "label_in_source": "Health Insurance - Other Expenses",
+      "fcoa": null,
+      "amount": 3043309.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "FCOA 23 or insurance heading/label",
+      "source_page": 66,
+      "source_sheet": "20",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Declared State of Emergency Costs for January 2026 Storm Response & Recovery: N.J.S.A. 40A:4-45.45(b) and 40A:4-45.3(bb) - Salaries and Wages",
+      "fcoa": null,
+      "amount": 60217.23,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "no rule matched; named line kept",
+      "source_page": 66,
+      "source_sheet": "20",
+      "expense_type": "salaries_and_wages",
+      "other_name": "Declared State of Emergency Costs for January 2026 Storm Response & Recovery: N.J.S.A. 40A:4-45.45(b) and 40A:4-45.3(bb) - Salaries and Wages"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Declared State of Emergency Costs for January 2026 Storm Response & Recovery: N.J.S.A. 40A:4-45.45(b) and 40A:4-45.3(bb) - Other Expenses",
+      "fcoa": null,
+      "amount": 516579.78,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "no rule matched; named line kept",
+      "source_page": 66,
+      "source_sheet": "20",
+      "expense_type": "other_expenses",
+      "other_name": "Declared State of Emergency Costs for January 2026 Storm Response & Recovery: N.J.S.A. 40A:4-45.45(b) and 40A:4-45.3(bb) - Other Expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Solid Waste Agreement - Other Expenses",
+      "fcoa": "42-107",
+      "amount": 400000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "no rule matched; named line kept",
+      "source_page": 69,
+      "source_sheet": "22",
+      "expense_type": "other_expenses",
+      "other_name": "Solid Waste Agreement - Other Expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Recycling Program - Other Expenses",
+      "fcoa": "42-107",
+      "amount": 1400000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "no rule matched; named line kept",
+      "source_page": 69,
+      "source_sheet": "22",
+      "expense_type": "other_expenses",
+      "other_name": "Recycling Program - Other Expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Public Health Services - Other Expenses",
+      "fcoa": "42-114",
+      "amount": 500000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "health and human services",
+      "source_page": 69,
+      "source_sheet": "22",
+      "expense_type": "other_expenses",
+      "other_name": "Public Health Services - Other Expenses"
+     },
+     {
+      "category": "other",
+      "label_in_source": "Employee Assistance Program - Other Expenses",
+      "fcoa": "42-114",
+      "amount": 15000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "no rule matched; named line kept",
+      "source_page": 70,
+      "source_sheet": "22a",
+      "expense_type": "other_expenses",
+      "other_name": "Employee Assistance Program - Other Expenses"
+     },
+     {
+      "category": "grantFundedPrograms",
+      "label_in_source": "Matching Funds for Grants",
+      "fcoa": "41-899",
+      "amount": 100000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "public and private programs offset by revenues (FCOA 40-999 block)",
+      "source_page": 73,
+      "source_sheet": "24",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "grantFundedPrograms",
+      "label_in_source": "Arts & History Grant (County)",
+      "fcoa": "40-877",
+      "amount": 7500.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "public and private programs offset by revenues (FCOA 40-999 block)",
+      "source_page": 73,
+      "source_sheet": "24",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "grantFundedPrograms",
+      "label_in_source": "Piscataway promotes Safe Streets",
+      "fcoa": null,
+      "amount": 119998.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "public and private programs offset by revenues (FCOA 40-999 block)",
+      "source_page": 73,
+      "source_sheet": "24",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "grantFundedPrograms",
+      "label_in_source": "Drive Sober Get Pulled Over",
+      "fcoa": null,
+      "amount": 7000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "public and private programs offset by revenues (FCOA 40-999 block)",
+      "source_page": 73,
+      "source_sheet": "24",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "grantFundedPrograms",
+      "label_in_source": "2025 Body Armor Replacement Fund grant",
+      "fcoa": null,
+      "amount": 7044.03,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "public and private programs offset by revenues (FCOA 40-999 block)",
+      "source_page": 73,
+      "source_sheet": "24",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "grantFundedPrograms",
+      "label_in_source": "Electric Bus for Senior Center",
+      "fcoa": null,
+      "amount": 256000.0,
+      "inside_cap": false,
+      "budget_section": "(A) Operations - Excluded from \"CAPS\"",
+      "category_rule": "public and private programs offset by revenues (FCOA 40-999 block)",
+      "source_page": 74,
+      "source_sheet": "24a",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Capital Improvement Fund",
+      "fcoa": "44-901",
+      "amount": 1250000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Acquisition of Land and Property",
+      "fcoa": "44-903",
+      "amount": 1000000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Road Safety Equipment",
+      "fcoa": "44-903",
+      "amount": 850550.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Various Road Improvements",
+      "fcoa": "44-903",
+      "amount": 2344800.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Various Landscaping Installation & Park Signs",
+      "fcoa": "44-903",
+      "amount": 120000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Playground Updates",
+      "fcoa": "44-903",
+      "amount": 160000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Police Equipment",
+      "fcoa": "44-903",
+      "amount": 100000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "",
+      "fcoa": "44-903",
+      "amount": 386541.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26",
+      "expense_type": "other_expenses"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Vehicles (Police, fire Prevention, Code enforcement)",
+      "fcoa": null,
+      "amount": 495000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Dumpsters",
+      "fcoa": null,
+      "amount": 24000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "PCTV infrastructure",
+      "fcoa": null,
+      "amount": 55000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Recreation equipment and Installatiion",
+      "fcoa": null,
+      "amount": 420000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Storm Water improvements",
+      "fcoa": null,
+      "amount": 200000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 76,
+      "source_sheet": "26"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Tree replacements",
+      "fcoa": null,
+      "amount": 202000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 77,
+      "source_sheet": "26a"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Senior Center renovations",
+      "fcoa": null,
+      "amount": 55000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 77,
+      "source_sheet": "26a"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Special assessments",
+      "fcoa": null,
+      "amount": 230000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 77,
+      "source_sheet": "26a"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Reserve for Ecological Park",
+      "fcoa": null,
+      "amount": 2000000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 77,
+      "source_sheet": "26a"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Reserve for Community Center",
+      "fcoa": null,
+      "amount": 960000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 77,
+      "source_sheet": "26a"
+     },
+     {
+      "category": "capital",
+      "label_in_source": "Reserve for OEM Building Architecture",
+      "fcoa": null,
+      "amount": 250000.0,
+      "inside_cap": false,
+      "budget_section": "(C) Capital Improvements - Excluded from \"CAPS\"",
+      "category_rule": "listed under (C) Capital Improvements on the budget form",
+      "source_page": 77,
+      "source_sheet": "26a"
+     },
+     {
+      "category": "debtService",
+      "label_in_source": "Payment of Bond Principal",
+      "fcoa": "45-920",
+      "amount": 8355000.0,
+      "inside_cap": false,
+      "budget_section": "(D) Municipal Debt Service - Excluded from \"CAPS\"",
+      "category_rule": "listed under (D) Municipal Debt Service on the budget form",
+      "source_page": 78,
+      "source_sheet": "27"
+     },
+     {
+      "category": "debtService",
+      "label_in_source": "Payment of Bond Anticipation Notes and Capital Notes",
+      "fcoa": "45-925",
+      "amount": 150000.0,
+      "inside_cap": false,
+      "budget_section": "(D) Municipal Debt Service - Excluded from \"CAPS\"",
+      "category_rule": "listed under (D) Municipal Debt Service on the budget form",
+      "source_page": 78,
+      "source_sheet": "27"
+     },
+     {
+      "category": "debtService",
+      "label_in_source": "Interest on Bonds",
+      "fcoa": "45-930",
+      "amount": 3206458.33,
+      "inside_cap": false,
+      "budget_section": "(D) Municipal Debt Service - Excluded from \"CAPS\"",
+      "category_rule": "listed under (D) Municipal Debt Service on the budget form",
+      "source_page": 78,
+      "source_sheet": "27"
+     },
+     {
+      "category": "debtService",
+      "label_in_source": "Interest on Notes",
+      "fcoa": "45-935",
+      "amount": 1265342.37,
+      "inside_cap": false,
+      "budget_section": "(D) Municipal Debt Service - Excluded from \"CAPS\"",
+      "category_rule": "listed under (D) Municipal Debt Service on the budget form",
+      "source_page": 78,
+      "source_sheet": "27"
+     },
+     {
+      "category": "uncollectedTaxReserve",
+      "label_in_source": "Reserve for Uncollected Taxes",
+      "fcoa": "50-899",
+      "amount": 2482726.0,
+      "inside_cap": null,
+      "budget_section": "(M) Reserve for Uncollected Taxes",
+      "category_rule": "FCOA 50-899 reserve for uncollected taxes",
+      "source_page": 81,
+      "source_sheet": "29"
+     }
+    ],
+    "by_category": {
+     "generalGovernment": 10859216.7,
+     "insurance": 14446199.71,
+     "library": 5616056.79,
+     "police": 16996934.5,
+     "fireAndEms": 1584958.05,
+     "publicWorks": 4524073.45,
+     "other": 4441042.53,
+     "parksAndRecreation": 3171998.27,
+     "utilities": 2958164.2,
+     "pensions": 7007429.68,
+     "grantFundedPrograms": 497542.03,
+     "capital": 11102891.0,
+     "debtService": 12976800.7,
+     "uncollectedTaxReserve": 2482726.0
+    },
+    "printed_totals": {
+     "34-199": 51499398.96,
+     "34-201": 51599398.96,
+     "34-209": 7743851.2,
+     "34-299": 59343250.16,
+     "34-300": 9947823.72,
+     "42-999": 2315000.0,
+     "40-999": 497542.03,
+     "34-305": 12760365.75,
+     "44-999": 11102891.0,
+     "45-999": 12976800.7,
+     "34-309": 36840057.45,
+     "34-399": 36840057.45,
+     "34-400": 96183307.61,
+     "34-499": 98666033.61
+    },
+    "utility_budgets": {
+     "SENIOR HOUSING": {
+      "year": 2026,
+      "source": "town_piscataway/2026_municipal_budget_certified.pdf",
+      "revenue_lines": [
+       {
+        "label_in_source": "Operating Surplus Anticipated",
+        "fcoa": "08-501",
+        "amount": 178866.52,
+        "source_page": 83,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "Rents",
+        "fcoa": "08-503",
+        "amount": 1775000.0,
+        "source_page": 83,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "Interest on Investments",
+        "fcoa": null,
+        "amount": 10000.0,
+        "source_page": 83,
+        "source_sheet": "31"
+       }
+      ],
+      "appropriation_lines": [
+       {
+        "label_in_source": "Salaries & Wages",
+        "fcoa": "55-501",
+        "amount": 225338.52,
+        "source_page": 86,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Other Expenses",
+        "fcoa": "55-502",
+        "amount": 1500000.0,
+        "source_page": 86,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Over expenditure of 2024 appropriations",
+        "fcoa": null,
+        "amount": 182528.0,
+        "source_page": 87,
+        "source_sheet": "33"
+       },
+       {
+        "label_in_source": "Public Employee's Retirement System",
+        "fcoa": "55-540",
+        "amount": 38500.0,
+        "source_page": 87,
+        "source_sheet": "33"
+       },
+       {
+        "label_in_source": "Social Security System (O.A.S.I.)",
+        "fcoa": "55-541",
+        "amount": 17500.0,
+        "source_page": 87,
+        "source_sheet": "33"
+       }
+      ],
+      "total_revenues": {
+       "value": 1963866.52,
+       "fcoa": "08-599",
+       "source_page": 83
+      },
+      "total_appropriations": {
+       "value": 1963866.52,
+       "fcoa": "55-599",
+       "source_page": 87
+      },
+      "funding_source": {
+       "operating_surplus_anticipated_08-501": 178866.52,
+       "other_revenue": 1785000.0,
+       "note": "funding source = the utility revenue lines above (operating surplus plus the remaining revenue lines)"
+      },
+      "checks": [
+       {
+        "name": "SENIOR HOUSING utility: revenue lines sum to total revenues (08-599)",
+        "result": "passed",
+        "detail": "lines 1,963,866.52 vs printed 1,963,866.52"
+       },
+       {
+        "name": "SENIOR HOUSING utility: appropriation lines sum to total appropriations (55-599)",
+        "result": "passed",
+        "detail": "lines 1,963,866.52 vs printed 1,963,866.52"
+       },
+       {
+        "name": "SENIOR HOUSING utility: total revenues equal total appropriations",
+        "result": "passed",
+        "detail": "1963866.52 vs 1963866.52"
+       }
+      ]
+     },
+     "SEWER UTILITY": {
+      "year": 2026,
+      "source": "town_piscataway/2026_municipal_budget_certified.pdf",
+      "revenue_lines": [
+       {
+        "label_in_source": "Operating Surplus Anticipated",
+        "fcoa": "08-501",
+        "amount": 3687968.03,
+        "source_page": 88,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "Rents",
+        "fcoa": "08-503",
+        "amount": 11500000.0,
+        "source_page": 88,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "\"Interest on Delinquencies\" Utility Revenue",
+        "fcoa": "08-506",
+        "amount": 30000.0,
+        "source_page": 88,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "Utility Interest Income on Investments",
+        "fcoa": "08-511",
+        "amount": 35000.0,
+        "source_page": 88,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "Connection Fees",
+        "fcoa": "08-515",
+        "amount": 200000.0,
+        "source_page": 88,
+        "source_sheet": "31"
+       }
+      ],
+      "appropriation_lines": [
+       {
+        "label_in_source": "Salaries & Wages",
+        "fcoa": "55-501",
+        "amount": 2205290.69,
+        "source_page": 91,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Other Expenses",
+        "fcoa": "55-502",
+        "amount": 1998680.76,
+        "source_page": 91,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "MCUA Charges",
+        "fcoa": "55-503",
+        "amount": 7318926.68,
+        "source_page": 91,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "MCIA 2025 Deficiency",
+        "fcoa": "55-504",
+        "amount": 757230.16,
+        "source_page": 91,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Capital Improvement Fund",
+        "fcoa": "55-511",
+        "amount": 1600000.0,
+        "source_page": 91,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Payment on Bond Principal",
+        "fcoa": "55-520",
+        "amount": 200000.0,
+        "source_page": 91,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Interest on Bonds",
+        "fcoa": "55-522",
+        "amount": 28000.0,
+        "source_page": 91,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Over expenditure of 2024 appropriations",
+        "fcoa": null,
+        "amount": 736230.95,
+        "source_page": 92,
+        "source_sheet": "33"
+       },
+       {
+        "label_in_source": "Public Employee's Retirement System",
+        "fcoa": "55-540",
+        "amount": 420569.32,
+        "source_page": 92,
+        "source_sheet": "33"
+       },
+       {
+        "label_in_source": "Social Security System (O.A.S.I.)",
+        "fcoa": "55-541",
+        "amount": 188039.47,
+        "source_page": 92,
+        "source_sheet": "33"
+       }
+      ],
+      "total_revenues": {
+       "value": 15452968.03,
+       "fcoa": "08-599",
+       "source_page": 88
+      },
+      "total_appropriations": {
+       "value": 15452968.03,
+       "fcoa": "55-599",
+       "source_page": 92
+      },
+      "funding_source": {
+       "operating_surplus_anticipated_08-501": 3687968.03,
+       "other_revenue": 11765000.0,
+       "note": "funding source = the utility revenue lines above (operating surplus plus the remaining revenue lines)"
+      },
+      "checks": [
+       {
+        "name": "SEWER UTILITY utility: revenue lines sum to total revenues (08-599)",
+        "result": "passed",
+        "detail": "lines 15,452,968.03 vs printed 15,452,968.03"
+       },
+       {
+        "name": "SEWER UTILITY utility: appropriation lines sum to total appropriations (55-599)",
+        "result": "passed",
+        "detail": "lines 15,452,968.03 vs printed 15,452,968.03"
+       },
+       {
+        "name": "SEWER UTILITY utility: total revenues equal total appropriations",
+        "result": "passed",
+        "detail": "15452968.03 vs 15452968.03"
+       }
+      ]
+     },
+     "RECREATION": {
+      "year": 2026,
+      "source": "town_piscataway/2026_municipal_budget_certified.pdf",
+      "revenue_lines": [
+       {
+        "label_in_source": "Operating Surplus Anticipated",
+        "fcoa": "08-501",
+        "amount": 1691888.19,
+        "source_page": 93,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "Memberships & Programs",
+        "fcoa": null,
+        "amount": 4605992.75,
+        "source_page": 93,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "Miscellaneous",
+        "fcoa": "08-505",
+        "amount": 10000.0,
+        "source_page": 93,
+        "source_sheet": "31"
+       },
+       {
+        "label_in_source": "Deficit (General Budget)",
+        "fcoa": "08-549",
+        "amount": 659755.67,
+        "source_page": 93,
+        "source_sheet": "31"
+       }
+      ],
+      "appropriation_lines": [
+       {
+        "label_in_source": "Other Expenses",
+        "fcoa": "55-502",
+        "amount": 4977804.09,
+        "source_page": 96,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Capital Improvement Fund",
+        "fcoa": "55-511",
+        "amount": 46000.0,
+        "source_page": 96,
+        "source_sheet": "32b"
+       },
+       {
+        "label_in_source": "Over expenditure of 2024 Operations",
+        "fcoa": null,
+        "amount": 1254978.6,
+        "source_page": 97,
+        "source_sheet": "33"
+       },
+       {
+        "label_in_source": "Over expenditure of 2024 Appropriation reserves",
+        "fcoa": null,
+        "amount": 40183.38,
+        "source_page": 97,
+        "source_sheet": "33"
+       },
+       {
+        "label_in_source": "Over expenditure of 2025 Operations",
+        "fcoa": null,
+        "amount": 648670.54,
+        "source_page": 97,
+        "source_sheet": "33"
+       }
+      ],
+      "total_revenues": {
+       "value": 6967636.61,
+       "fcoa": "08-599",
+       "source_page": 93
+      },
+      "total_appropriations": {
+       "value": 6967636.61,
+       "fcoa": "55-599",
+       "source_page": 97
+      },
+      "funding_source": {
+       "operating_surplus_anticipated_08-501": 1691888.19,
+       "other_revenue": 5275748.42,
+       "note": "funding source = the utility revenue lines above (operating surplus plus the remaining revenue lines)"
+      },
+      "checks": [
+       {
+        "name": "RECREATION utility: revenue lines sum to total revenues (08-599)",
+        "result": "passed",
+        "detail": "lines 6,967,636.61 vs printed 6,967,636.61"
+       },
+       {
+        "name": "RECREATION utility: appropriation lines sum to total appropriations (55-599)",
+        "result": "passed",
+        "detail": "lines 6,967,636.61 vs printed 6,967,636.61"
+       },
+       {
+        "name": "RECREATION utility: total revenues equal total appropriations",
+        "result": "passed",
+        "detail": "6967636.61 vs 6967636.61"
+       }
+      ]
+     }
+    }
+   }
+  }
+ },
+ "school_district": {
+  "year": "2025-26 school year",
+  "source": "njdoe_ufb/4130_Piscataway/UFB_2025-26.pdf (NJDOE school User Friendly Budget Summary, text layer, generated October 2025)",
+  "district": "Piscataway Township School District",
+  "district_code": "234130",
+  "grades": "PK-12",
+  "regional_district": {
+   "sends_students_to_regional_district": false,
+   "note": "Piscataway Township School District (district code 234130) serves grades PK-12 and its member municipality is only 1217 (NJDOE school performance report district file); it does not send students to a regional district for any regular grades. Students placed out of district for special education are in the enrollment rows (Sent to Other Districts Special Ed, In Private School Placements)."
+  },
+  "revenues_general_fund": {
+   "local_tax_levy_base_budget_10-1210": 109813456.0,
+   "local_tax_levy_debt_service_40-1210": 0,
+   "local_levy_total": 109813456.0,
+   "state_aid": 27254995.0,
+   "federal": 19404.0,
+   "tuition": 325000.0,
+   "other_local": 3200000.0,
+   "fund_balance_and_other_sources": 8716327.0,
+   "general_fund_total_printed": 149329182.0,
+   "note": "general-fund revenues (10-xxx); the local levy total adds the debt service fund levy (40-1210)"
+  },
+  "revenue_lines": [
+   {
+    "description": "Local Tax Levy-Base Budget",
+    "account": "10-1210",
+    "amount_2025_26": 109813456.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "local_tax_levy"
+   },
+   {
+    "description": "Total Tax Levy",
+    "account": "10-121x",
+    "amount_2025_26": 109813456.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": null
+   },
+   {
+    "description": "Total Tuition",
+    "account": "10-1300",
+    "amount_2025_26": 325000.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "tuition"
+   },
+   {
+    "description": "Transportation Fees from Individuals",
+    "account": "10-1410",
+    "amount_2025_26": 300000.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "other_local"
+   },
+   {
+    "description": "Transportation Fees from Other Local Education Authorities",
+    "account": "10-1420",
+    "amount_2025_26": 50000.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "other_local"
+   },
+   {
+    "description": "Rents and Royalties",
+    "account": "10-1910",
+    "amount_2025_26": 600000.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "other_local"
+   },
+   {
+    "description": "Unrestricted Miscellaneous Revenues",
+    "account": "10-1XXX",
+    "amount_2025_26": 1850000.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "other_local"
+   },
+   {
+    "description": "Interest Earned on Maintenance Reserve",
+    "account": "10-1XXX",
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "other_local"
+   },
+   {
+    "description": "Interest Earned on Capital Reserve Funds",
+    "account": "10-1XXX",
+    "amount_2025_26": 400000.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "other_local"
+   },
+   {
+    "description": "Total Revenues from Local Sources",
+    "account": null,
+    "amount_2025_26": 113338456.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": null
+   },
+   {
+    "description": "Categorical Transportation Aid",
+    "account": "10-3121",
+    "amount_2025_26": 7853950.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "state_aid"
+   },
+   {
+    "description": "Extraordinary Aid",
+    "account": "10-3131",
+    "amount_2025_26": 1400000.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "state_aid"
+   },
+   {
+    "description": "Categorical Special Education Aid",
+    "account": "10-3132",
+    "amount_2025_26": 13370156.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "state_aid"
+   },
+   {
+    "description": "Equalization Aid",
+    "account": "10-3176",
+    "amount_2025_26": 312047.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "state_aid"
+   },
+   {
+    "description": "Categorical Security Aid",
+    "account": "10-3177",
+    "amount_2025_26": 4318842.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "state_aid"
+   },
+   {
+    "description": "Other State Aids",
+    "account": "10-3XXX",
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "state_aid"
+   },
+   {
+    "description": "Total Revenues from State Sources",
+    "account": null,
+    "amount_2025_26": 27254995.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": null
+   },
+   {
+    "description": "Medicaid Reimbursement",
+    "account": "10-4200",
+    "amount_2025_26": 19404.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "federal"
+   },
+   {
+    "description": "Other Federal Grant Revenue-Passed Through State",
+    "account": "10-42XX",
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "federal"
+   },
+   {
+    "description": "Total Revenues from Federal Sources",
+    "account": null,
+    "amount_2025_26": 19404.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": null
+   },
+   {
+    "description": "Budgeted Fund Balance-Operating Budget",
+    "account": "10-303",
+    "amount_2025_26": 8716327.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "fund_balance_and_other_sources"
+   },
+   {
+    "description": "Withdrawal from Capital Reserve for Local Share",
+    "account": "10-307",
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "fund_balance_and_other_sources"
+   },
+   {
+    "description": "Withdrawal from Capital Reserve for Excess Cost and Other Capital Projects",
+    "account": "10-309",
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "fund_balance_and_other_sources"
+   },
+   {
+    "description": "Withdrawal from Maintenance Reserve",
+    "account": "10-310",
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "fund_balance_and_other_sources"
+   },
+   {
+    "description": "Transfers from Other Funds",
+    "account": "10-5200",
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "fund_balance_and_other_sources"
+   },
+   {
+    "description": "Adjustment for Prior Year Encumbrances",
+    "account": null,
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "fund_balance_and_other_sources"
+   },
+   {
+    "description": "Actual Revenues (Over)/Under Expenditures",
+    "account": null,
+    "amount_2025_26": 0.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": "fund_balance_and_other_sources"
+   },
+   {
+    "description": "Total Operating Budget",
+    "account": null,
+    "amount_2025_26": 149329182.0,
+    "page": 2,
+    "fund": "general",
+    "site_group": null
+   },
+   {
+    "description": "Student Activity Fund Revenue",
+    "account": "20-1760",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Scholarship Fund Revenue",
+    "account": "20-1770",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Other Revenue from Local Sources",
+    "account": "20-1XXX",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Total Revenues from Local Sources",
+    "account": "20-1XXX",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": null
+   },
+   {
+    "description": "Preschool Education Aid-Prior Year Carryover",
+    "account": "20-3218",
+    "amount_2025_26": 500000.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Preschool Education Aid",
+    "account": "20-3218",
+    "amount_2025_26": 8786639.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "SDA Emergent Needs and Capital Maintenance In School Districts",
+    "account": "20-3257",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Other Restricted Entitlements",
+    "account": "20-32XX",
+    "amount_2025_26": 800000.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Total Revenues from State Sources",
+    "account": null,
+    "amount_2025_26": 10086639.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": null
+   },
+   {
+    "description": "Title I",
+    "account": "20-4411",
+    "amount_2025_26": 663764.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Title II",
+    "account": "20-4451",
+    "amount_2025_26": 114512.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Title III",
+    "account": "20-4491",
+    "amount_2025_26": 108099.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Title IV",
+    "account": "20-4471",
+    "amount_2025_26": 46150.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "IDEA Part B (Handicapped)",
+    "account": "20-4420",
+    "amount_2025_26": 1778500.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "ARP-ESSER Subgrant-Accelerated Learning Coaching and Educator Support Grant",
+    "account": "20-4541",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "ARP-ESSER Subgrant-Evidence-Based Summer Learning and Enrichment Activities Grant",
+    "account": "20-4542",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "ARP-ESSER Subgrant-Evidence-Based Comprehensive Beyond the School Day Activities Grant",
+    "account": "20-4543",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "ARP-ESSER Subgrant-New Jersey Tiered System of Supports (NJTSS) Mental Health Support Staffing",
+    "account": "20-4544",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Vocational Education",
+    "account": "20-4430",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "ARP-ESSER",
+    "account": "20-4540",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "CARES Act Education Stabilization Fund",
+    "account": "20-4530",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "CRRSA Act-ESSER II",
+    "account": "20-4534",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "CRRSA Act-Mental Health Grant",
+    "account": "20-4536",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Additional or Compensatory Special Education and Related Services (ACSERS)",
+    "account": "20-4537",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "ARP Homeless Children and Youth II Grant",
+    "account": "20-4546",
+    "amount_2025_26": 0.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Total Revenues from Federal Sources",
+    "account": null,
+    "amount_2025_26": 2711025.0,
+    "page": 3,
+    "fund": "special",
+    "site_group": null
+   },
+   {
+    "description": "Transfers from Operating Budget-Pre-Kindergarten",
+    "account": "20-5200",
+    "amount_2025_26": 236200.0,
+    "page": 4,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Transfers from Operating Budget-Pre-Kindergarten (Special Education)",
+    "account": "20-5200",
+    "amount_2025_26": 454300.0,
+    "page": 4,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Total Grants and Entitlements",
+    "account": null,
+    "amount_2025_26": 13488164.0,
+    "page": 4,
+    "fund": "special",
+    "site_group": null
+   },
+   {
+    "description": "Total Revenues/Sources",
+    "account": null,
+    "amount_2025_26": 162817346.0,
+    "page": 4,
+    "fund": "special",
+    "site_group": null
+   },
+   {
+    "description": "Deduct Transfer-Transfers from Operating Budget-Pre-Kindergarten",
+    "account": "20-5200",
+    "amount_2025_26": 236200.0,
+    "page": 4,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Deduct Transfer-Transfers from Operating Budget-Pre-Kindergarten (Special Education)",
+    "account": "20-5200",
+    "amount_2025_26": 454300.0,
+    "page": 4,
+    "fund": "special",
+    "site_group": "special_revenue_fund"
+   },
+   {
+    "description": "Total Revenues/Sources Net of Transfers",
+    "account": null,
+    "amount_2025_26": 162126846.0,
+    "page": 4,
+    "fund": "special",
+    "site_group": null
+   }
+  ],
+  "spending_lines": [
+   {
+    "description": "Regular Programs-Instruction",
+    "account": "11-1XX-100-XXX",
+    "amount_2025_26": 41806614.0,
+    "page": 5
+   },
+   {
+    "description": "Special Education-Instruction",
+    "account": "11-2XX-100-XXX",
+    "amount_2025_26": 12647159.0,
+    "page": 5
+   },
+   {
+    "description": "Basic Skills/Remedial-Instruction",
+    "account": "11-230-100-XXX",
+    "amount_2025_26": 1539399.0,
+    "page": 5
+   },
+   {
+    "description": "Bilingual Education-Instruction",
+    "account": "11-240-100-XXX",
+    "amount_2025_26": 1600405.0,
+    "page": 5
+   },
+   {
+    "description": "School-Sponsored Cocurricular or Extracurricular Activities-Instruction",
+    "account": "11-401-100-XXX",
+    "amount_2025_26": 722091.0,
+    "page": 5
+   },
+   {
+    "description": "School-Sponsored Athletics-Instruction",
+    "account": "11-402-100-XXX",
+    "amount_2025_26": 1512163.0,
+    "page": 5
+   },
+   {
+    "description": "Other Supplemental/At-Risk Programs",
+    "account": "11-424-XXX-XXX",
+    "amount_2025_26": 434700.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Instruction (Tuition)",
+    "account": "11-000-100-XXX",
+    "amount_2025_26": 2840000.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Attendance and Social Work",
+    "account": "11-000-211-XXX",
+    "amount_2025_26": 296624.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Health Services",
+    "account": "11-000-213-XXX",
+    "amount_2025_26": 1379756.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Speech, OT, PT and Related Services",
+    "account": "11-000-216-XXX",
+    "amount_2025_26": 2073172.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures–Other Support Services, Students–Extraordinary Services",
+    "account": "11-000-217-XXX",
+    "amount_2025_26": 2389676.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Guidance",
+    "account": "11-000-218-XXX",
+    "amount_2025_26": 3368796.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Child Study Teams",
+    "account": "11-000-219-XXX",
+    "amount_2025_26": 3272084.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Improvement of Instruction Services",
+    "account": "11-000-221-XXX",
+    "amount_2025_26": 3054197.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Education Media Services/Library",
+    "account": "11-000-222-XXX",
+    "amount_2025_26": 743039.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Instructional Staff Training Services",
+    "account": "11-000-223-XXX",
+    "amount_2025_26": 33757.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Support Services-General Administration",
+    "account": "11-000-230-XXX",
+    "amount_2025_26": 2476539.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Support Services-School Administration",
+    "account": "11-000-240-XXX",
+    "amount_2025_26": 4607952.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Central Services",
+    "account": "11-000-251-XXX",
+    "amount_2025_26": 1490401.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Administrative InformationTechnology",
+    "account": "11-000-252-XXX",
+    "amount_2025_26": 1960666.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Operation and Maintenance of Plant Services",
+    "account": "11-000-26X-XXX",
+    "amount_2025_26": 14507953.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Student Transportation Services",
+    "account": "11-000-270-XXX",
+    "amount_2025_26": 10885674.0,
+    "page": 5
+   },
+   {
+    "description": "Personal Services-Employee Benefits",
+    "account": "11-XXX-XXX-2XX",
+    "amount_2025_26": 30719271.0,
+    "page": 5
+   },
+   {
+    "description": "Undistributed Expenditures-Food Services",
+    "account": "11-000-310-930",
+    "amount_2025_26": 0.0,
+    "page": 5
+   },
+   {
+    "description": "Total Undistributed Expenditures",
+    "account": null,
+    "amount_2025_26": 86099557.0,
+    "page": 5
+   },
+   {
+    "description": "Interest Earned on Maintenance Reserve",
+    "account": "10-606",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Increase In Maintenance Reserve",
+    "account": "10-606",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Total General Current Expense",
+    "account": null,
+    "amount_2025_26": 146362088.0,
+    "page": 6
+   },
+   {
+    "description": "Equipment",
+    "account": "12-XXX-XXX-730",
+    "amount_2025_26": 1323589.0,
+    "page": 6
+   },
+   {
+    "description": "Facilities Acquisition and Construction Services",
+    "account": "12-000-400-XXX",
+    "amount_2025_26": 243505.0,
+    "page": 6
+   },
+   {
+    "description": "Increase In Capital Reserve",
+    "account": "10-604",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Interest Deposit to Capital Reserve",
+    "account": "10-604",
+    "amount_2025_26": 400000.0,
+    "page": 6
+   },
+   {
+    "description": "Total Capital Outlay",
+    "account": null,
+    "amount_2025_26": 1967094.0,
+    "page": 6
+   },
+   {
+    "description": "Transfer of Funds to Charter Schools",
+    "account": "10-000-100-56X",
+    "amount_2025_26": 1000000.0,
+    "page": 6
+   },
+   {
+    "description": "General Fund Grand Total",
+    "account": null,
+    "amount_2025_26": 149329182.0,
+    "page": 6
+   },
+   {
+    "description": "Local Projects",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Preschool Education Aid Instruction",
+    "account": "20-218-100-XXX",
+    "amount_2025_26": 4778849.0,
+    "page": 6
+   },
+   {
+    "description": "Support Services",
+    "account": "20-218-200-XXX",
+    "amount_2025_26": 5178290.0,
+    "page": 6
+   },
+   {
+    "description": "Facility Acquisition and Construction Services",
+    "account": "20-218-400-XXX",
+    "amount_2025_26": 20000.0,
+    "page": 6
+   },
+   {
+    "description": "Total Preschool Education Aid",
+    "account": "20-218-XXX-XXX",
+    "amount_2025_26": 9977139.0,
+    "page": 6
+   },
+   {
+    "description": "Nonpublic Textbooks",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Nonpublic Auxiliary Services",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 800000.0,
+    "page": 6
+   },
+   {
+    "description": "Nonpublic Handicapped Services",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Nonpublic Nursing Services",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Nonpublic Technology Initiative",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Nonpublic Security Aid",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "SDA Emergent Needs and Capital Maintenance In School Districts",
+    "account": "20-492-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 6
+   },
+   {
+    "description": "Total State Projects",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 10777139.0,
+    "page": 6
+   },
+   {
+    "description": "Title I",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 663764.0,
+    "page": 7
+   },
+   {
+    "description": "Title II",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 114512.0,
+    "page": 7
+   },
+   {
+    "description": "Title III",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 108099.0,
+    "page": 7
+   },
+   {
+    "description": "Title IV",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 46150.0,
+    "page": 7
+   },
+   {
+    "description": "IDEA Part B (Handicapped)",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 1778500.0,
+    "page": 7
+   },
+   {
+    "description": "Vocational Education",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "CARES Act Education Stabilization Fund",
+    "account": "20-477-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "CRRSA Act-ESSER II Grant Program",
+    "account": "20-483-xxx-xxx",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "CRRSA Act-Mental Health Grant Program",
+    "account": "20-485-xxx-xxx",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "Additional or Compensatory Special Education and Related Services (ACSERS) Program",
+    "account": "20-486-XXX-XXX",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "ARP-ESSER Grant Program",
+    "account": "20-487-xxx-xxx",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "ARP-ESSER Subgrant Accelerated Learning Coaching and Educator Support Grant",
+    "account": "20-488-xxx-xxx",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "ARP-ESSER Subgrant Evidence-Based Summer Learning and Enrichment Activities Grant",
+    "account": "20-489-xxx-xxx",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "ARP-ESSER Subgrant Evidence-Based Comprehensive Beyond the School Day Activities Grant",
+    "account": "20-490-xxx-xxx",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "ARP-ESSER Subgrant New Jersey Tiered System of Supports (NJTSS) Mental Health Support",
+    "account": "20-491-xxx-xxx",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "ARP Homeless Children and Youth II",
+    "account": "20-496-xxx-xxx",
+    "amount_2025_26": 0.0,
+    "page": 7
+   },
+   {
+    "description": "Total Federal Projects",
+    "account": "20-XXX-XXX-XXX",
+    "amount_2025_26": 2711025.0,
+    "page": 7
+   },
+   {
+    "description": "Total Special Revenue Funds",
+    "account": null,
+    "amount_2025_26": 13488164.0,
+    "page": 7
+   },
+   {
+    "description": "Total Expenditures/Appropriations",
+    "account": null,
+    "amount_2025_26": 162817346.0,
+    "page": 7
+   },
+   {
+    "description": "Deduct Transfer-Local Contribution-Transfer To Special Revenues-Regular",
+    "account": "11-105-100-935",
+    "amount_2025_26": 236200.0,
+    "page": 7
+   },
+   {
+    "description": "Deduct Transfer-Local Contribution-Transfer To Special Revenues-Inclusion",
+    "account": "11-105-100-936",
+    "amount_2025_26": 454300.0,
+    "page": 7
+   },
+   {
+    "description": "Total Expenditures Net of Transfers",
+    "account": null,
+    "amount_2025_26": 162126846.0,
+    "page": 7
+   }
+  ],
+  "enrollment": {
+   "On Roll Regular Full-Time": {
+    "2023-24": 6554.0,
+    "2024-25": 6483.0,
+    "2025-26_estimate": 6419.0,
+    "page": 1
+   },
+   "On Roll Special Ed Full-Time": {
+    "2023-24": 802.0,
+    "2024-25": 846.0,
+    "2025-26_estimate": 863.0,
+    "page": 1
+   },
+   "On Roll Subtotal": {
+    "2023-24": 7357.0,
+    "2024-25": 7329.0,
+    "2025-26_estimate": 7282.0,
+    "page": 1
+   },
+   "In Private School Placements": {
+    "2023-24": 13.0,
+    "2024-25": 11.0,
+    "2025-26_estimate": 13.0,
+    "page": 1
+   },
+   "Sent to Other Districts Special Ed": {
+    "2023-24": 28.0,
+    "2024-25": 28.0,
+    "2025-26_estimate": 29.0,
+    "page": 1
+   },
+   "Received": {
+    "2023-24": 36.0,
+    "2024-25": 31.0,
+    "2025-26_estimate": 9.0,
+    "page": 1
+   }
+  },
+  "enrollment_note": "UFB enrollment table: 2023-24 and 2024-25 actual, 2025-26 estimate as printed",
+  "cost_per_pupil_tges": {
+   "budgetary_cost_per_pupil": {
+    "tges_group": "G. K–12 / 3501 +",
+    "file": "njdoe_tges/2026/CSG1.xlsx",
+    "row": 488,
+    "per_pupil": {
+     "2023–24": {
+      "label": "2023–24 Actual Per Pupil Amount",
+      "value": 16424
+     },
+     "2024–25": {
+      "label": "2024–25 Actual Per Pupil Amount",
+      "value": 17668
+     },
+     "2025–26": {
+      "label": "2025–26 Budgeted Per Pupil Amount",
+      "value": 19650
+     }
+    }
+   },
+   "total_classroom_instruction": {
+    "tges_group": "G. K–12 / 3501 +",
+    "file": "njdoe_tges/2026/CSG2.xlsx",
+    "row": 488,
+    "per_pupil": {
+     "2023–24": {
+      "label": "2023–24 Actual Per Pupil Amount",
+      "value": 9370
+     },
+     "2024–25": {
+      "label": "2024–25 Actual Per Pupil Amount",
+      "value": 10182
+     },
+     "2025–26": {
+      "label": "2025–26 Budgeted Per Pupil Amount",
+      "value": 11338
+     }
+    },
+    "share_of_budgetary_cost": {
+     "2023–24": 0.571,
+     "2024–25": 0.576,
+     "2025–26": 0.577
+    }
+   },
+   "total_support_services": {
+    "tges_group": "G. K–12 / 3501 +",
+    "file": "njdoe_tges/2026/CSG6.xlsx",
+    "row": 488,
+    "per_pupil": {
+     "2023–24": {
+      "label": "2023–24 Actual Per Pupil Amount",
+      "value": 3020
+     },
+     "2024–25": {
+      "label": "2024–25 Actual Per Pupil Amount",
+      "value": 3258
+     },
+     "2025–26": {
+      "label": "2025–26 Budgeted Per Pupil Amount",
+      "value": 3604
+     }
+    },
+    "share_of_budgetary_cost": {
+     "2023–24": 0.184,
+     "2024–25": 0.184,
+     "2025–26": 0.183
+    }
+   },
+   "total_administration": {
+    "tges_group": "G. K–12 / 3501 +",
+    "file": "njdoe_tges/2026/CSG8.xlsx",
+    "row": 488,
+    "per_pupil": {
+     "2023–24": {
+      "label": "2023–24 Actual Per Pupil Amount",
+      "value": 1606
+     },
+     "2024–25": {
+      "label": "2024–25 Actual Per Pupil Amount",
+      "value": 1690
+     },
+     "2025–26": {
+      "label": "2025–26 Budgeted Per Pupil Amount",
+      "value": 1863
+     }
+    },
+    "share_of_budgetary_cost": {
+     "2023–24": 0.098,
+     "2024–25": 0.096,
+     "2025–26": 0.095
+    }
+   },
+   "total_operations_and_maintenance_of_plant": {
+    "tges_group": "G. K–12 / 3501 +",
+    "file": "njdoe_tges/2026/CSG10.xlsx",
+    "row": 488,
+    "per_pupil": {
+     "2023–24": {
+      "label": "2023–24 Actual Per Pupil Amount",
+      "value": 2011
+     },
+     "2024–25": {
+      "label": "2024–25 Actual Per Pupil Amount",
+      "value": 2082
+     },
+     "2025–26": {
+      "label": "2025–26 Budgeted Per Pupil Amount",
+      "value": 2345
+     }
+    },
+    "share_of_budgetary_cost": {
+     "2023–24": 0.122,
+     "2024–25": 0.118,
+     "2025–26": 0.119
+    }
+   },
+   "extracurricular_costs": {
+    "tges_group": "G. K–12 / 3501 +",
+    "file": "njdoe_tges/2026/CSG13.xlsx",
+    "row": 488,
+    "per_pupil": {
+     "2023–24": {
+      "label": "2023–24 Actual Per Pupil Amount",
+      "value": 320
+     },
+     "2024–25": {
+      "label": "2024–25 Actual Per Pupil Amount",
+      "value": 361
+     },
+     "2025–26": {
+      "label": "2025–26 Budgeted Per Pupil Amount",
+      "value": 398
+     }
+    },
+    "share_of_budgetary_cost": {
+     "2023–24": 0.019,
+     "2024–25": 0.02,
+     "2025–26": 0.02
+    }
+   },
+   "total_equipment_cost": {
+    "tges_group": "G. K–12 / 3501 +",
+    "file": "njdoe_tges/2026/CSG15.xlsx",
+    "row": 488,
+    "per_pupil": {
+     "2023–24": {
+      "label": "2023–24 Actual Per Pupil Amount",
+      "value": 146
+     },
+     "2024–25": {
+      "label": "2024–25 Actual Per Pupil Amount",
+      "value": 206
+     },
+     "2025–26": {
+      "label": "2025–26 Budgeted Per Pupil Amount",
+      "value": 186
+     }
+    }
+   }
+  },
+  "tges_note": "NJDOE Taxpayers' Guide to Education Spending 2026 release: amounts per pupil for the K-12 group; 2023-24 and 2024-25 actual, 2025-26 budgeted",
+  "local_levy_by_school_year": {
+   "2023-24": 103062878,
+   "2024-25": 104093507,
+   "2025-26": 109813456
+  },
+  "abstract_school_levy_by_tax_year": {
+   "2024": 103578193.0,
+   "2025": 106953481.0,
+   "2026": 114044776.0
+  }
+ },
+ "county_share": {
+  "year": 2025,
+  "source": "Abstract of Ratables, Middlesex County files (county columns and printed county total row)",
+  "county": "Middlesex",
+  "town_county_levies": {
+   "equalized_value": {
+    "value": 11925988575.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 15"
+   },
+   "total_county_taxes_apportioned": {
+    "value": 37790714.82,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 16"
+   },
+   "net_county_taxes_apportioned_general": {
+    "value": 37652473.53,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 21"
+   },
+   "county_library": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 24"
+   },
+   "county_health_service": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 25"
+   },
+   "county_open_space": {
+    "value": 3565304.8,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 22, column index 26"
+   }
+  },
+  "county_totals_all_municipalities": {
+   "equalized_value": {
+    "value": 159049978587.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 31 (printed county total row), column index 15"
+   },
+   "total_county_taxes_apportioned": {
+    "value": 503992794.44,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 31 (printed county total row), column index 16"
+   },
+   "net_county_taxes_apportioned_general": {
+    "value": 503437638.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 31 (printed county total row), column index 21"
+   },
+   "county_library": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 31 (printed county total row), column index 24"
+   },
+   "county_health_service": {
+    "value": 0.0,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 31 (printed county total row), column index 25"
+   },
+   "county_open_space": {
+    "value": 47666054.41,
+    "source_file": "nj_taxation/abstract_of_ratables/Middlesex2025.xlsx",
+    "source_locator": "row 31 (printed county total row), column index 26"
+   }
+  },
+  "town_share_of_county": {
+   "of_equalized_value": 0.074983,
+   "of_total_county_taxes_apportioned": 0.074983,
+   "of_county_open_space_levy": 0.074798
+  },
+  "share_note": "Computed as town value / printed county total from the Abstract. The apportionment ratio itself (the county equalized-valuation share the county uses) is not printed as a separate figure.",
+  "checks": {
+   "sum_of_municipality_rows_equals_printed_county_total": {
+    "equalized_value": {
+     "sum_of_municipality_rows": 159049978587.0,
+     "printed_total": 159049978587.0,
+     "passed": true
+    },
+    "total_county_taxes_apportioned": {
+     "sum_of_municipality_rows": 503992794.44,
+     "printed_total": 503992794.44,
+     "passed": true
+    },
+    "net_county_taxes_apportioned_general": {
+     "sum_of_municipality_rows": 503437638.0,
+     "printed_total": 503437638.0,
+     "passed": true
+    },
+    "county_library": {
+     "sum_of_municipality_rows": 0.0,
+     "printed_total": 0.0,
+     "passed": true
+    },
+    "county_health_service": {
+     "sum_of_municipality_rows": 0.0,
+     "printed_total": 0.0,
+     "passed": true
+    },
+    "county_open_space": {
+     "sum_of_municipality_rows": 47666054.41,
+     "printed_total": 47666054.41,
+     "passed": true
+    }
+   }
+  },
+  "other_years": {
+   "2024": {
+    "year": 2024,
+    "town_county_levies": {
+     "equalized_value": {
+      "value": 10906627250.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 15"
+     },
+     "total_county_taxes_apportioned": {
+      "value": 36024300.78,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 16"
+     },
+     "net_county_taxes_apportioned_general": {
+      "value": 35882123.47,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 21"
+     },
+     "county_library": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 24"
+     },
+     "county_health_service": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 25"
+     },
+     "county_open_space": {
+      "value": 3259933.17,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 22, column index 26"
+     }
+    },
+    "county_totals_all_municipalities": {
+     "equalized_value": {
+      "value": 145526677143.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 15"
+     },
+     "total_county_taxes_apportioned": {
+      "value": 480670759.31,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 16"
+     },
+     "net_county_taxes_apportioned_general": {
+      "value": 480549197.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 21"
+     },
+     "county_library": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 24"
+     },
+     "county_health_service": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 25"
+     },
+     "county_open_space": {
+      "value": 43647460.23,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2024.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 26"
+     }
+    },
+    "town_share_of_county": {
+     "of_equalized_value": 0.074946,
+     "of_total_county_taxes_apportioned": 0.074946,
+     "of_county_open_space_levy": 0.074688
+    },
+    "share_note": "Computed as town value / printed county total from the Abstract. The apportionment ratio itself (the county equalized-valuation share the county uses) is not printed as a separate figure.",
+    "checks": {
+     "sum_of_municipality_rows_equals_printed_county_total": {
+      "equalized_value": {
+       "sum_of_municipality_rows": 145526677143.0,
+       "printed_total": 145526677143.0,
+       "passed": true
+      },
+      "total_county_taxes_apportioned": {
+       "sum_of_municipality_rows": 480670759.31,
+       "printed_total": 480670759.31,
+       "passed": true
+      },
+      "net_county_taxes_apportioned_general": {
+       "sum_of_municipality_rows": 480549197.0,
+       "printed_total": 480549197.0,
+       "passed": true
+      },
+      "county_library": {
+       "sum_of_municipality_rows": 0.0,
+       "printed_total": 0.0,
+       "passed": true
+      },
+      "county_health_service": {
+       "sum_of_municipality_rows": 0.0,
+       "printed_total": 0.0,
+       "passed": true
+      },
+      "county_open_space": {
+       "sum_of_municipality_rows": 43647460.23,
+       "printed_total": 43647460.23,
+       "passed": true
+      }
+     }
+    }
+   },
+   "2026": {
+    "year": 2026,
+    "town_county_levies": {
+     "equalized_value": {
+      "value": 12815056486.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 15"
+     },
+     "total_county_taxes_apportioned": {
+      "value": 38425306.12,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 16"
+     },
+     "net_county_taxes_apportioned_general": {
+      "value": 38374179.76,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 21"
+     },
+     "county_library": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 24"
+     },
+     "county_health_service": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 25"
+     },
+     "county_open_space": {
+      "value": 3839703.18,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 22, column index 26"
+     }
+    },
+    "county_totals_all_municipalities": {
+     "equalized_value": {
+      "value": 175794948773.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 15"
+     },
+     "total_county_taxes_apportioned": {
+      "value": 527112365.53000003,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 16"
+     },
+     "net_county_taxes_apportioned_general": {
+      "value": 527257307.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 21"
+     },
+     "county_library": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 24"
+     },
+     "county_health_service": {
+      "value": 0.0,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 25"
+     },
+     "county_open_space": {
+      "value": 52748867.20000001,
+      "source_file": "nj_taxation/abstract_of_ratables/Middlesex2026.xlsx",
+      "source_locator": "row 31 (printed county total row), column index 26"
+     }
+    },
+    "town_share_of_county": {
+     "of_equalized_value": 0.072898,
+     "of_total_county_taxes_apportioned": 0.072898,
+     "of_county_open_space_levy": 0.072792
+    },
+    "share_note": "Computed as town value / printed county total from the Abstract. The apportionment ratio itself (the county equalized-valuation share the county uses) is not printed as a separate figure.",
+    "checks": {
+     "sum_of_municipality_rows_equals_printed_county_total": {
+      "equalized_value": {
+       "sum_of_municipality_rows": 175794948773.0,
+       "printed_total": 175794948773.0,
+       "passed": true
+      },
+      "total_county_taxes_apportioned": {
+       "sum_of_municipality_rows": 527112365.53,
+       "printed_total": 527112365.53000003,
+       "passed": true
+      },
+      "net_county_taxes_apportioned_general": {
+       "sum_of_municipality_rows": 527257307.0,
+       "printed_total": 527257307.0,
+       "passed": true
+      },
+      "county_library": {
+       "sum_of_municipality_rows": 0.0,
+       "printed_total": 0.0,
+       "passed": true
+      },
+      "county_health_service": {
+       "sum_of_municipality_rows": 0.0,
+       "printed_total": 0.0,
+       "passed": true
+      },
+      "county_open_space": {
+       "sum_of_municipality_rows": 52748867.2,
+       "printed_total": 52748867.20000001,
+       "passed": true
+      }
+     }
+    }
+   }
+  },
+  "not_collected": "the county's own adopted budget (total budget, county tax levy before apportionment) and a separately printed apportionment ratio; see missing_from_this_draft"
+ },
+ "census_acs": {
+  "year": "ACS 5-year 2020-2024",
+  "source": "census_acs/2024/acsdt5y2024-<table>.dat (ACS 2024 5-year table-based summary file; row labels from ACS2024_Table_Shells.xlsx)",
+  "geo_id": "0600000US3402359010",
+  "name": "Piscataway Township",
+  "tables": {
+   "B25033": {
+    "title": "Total Population in Occupied Housing Units by Tenure by Units in Structure",
+    "universe": "Universe:  Total population in occupied housing units",
+    "rows": [
+     {
+      "table": "B25033",
+      "row": "Total",
+      "estimate": 52036,
+      "margin_of_error": 150
+     },
+     {
+      "table": "B25033",
+      "row": "Owner occupied",
+      "estimate": 36516,
+      "margin_of_error": 1432
+     },
+     {
+      "table": "B25033",
+      "row": "Owner occupied: 1, detached or attached",
+      "estimate": 33326,
+      "margin_of_error": 1546
+     },
+     {
+      "table": "B25033",
+      "row": "Owner occupied: 2 to 4",
+      "estimate": 424,
+      "margin_of_error": 242
+     },
+     {
+      "table": "B25033",
+      "row": "Owner occupied: 5 or more",
+      "estimate": 2677,
+      "margin_of_error": 782
+     },
+     {
+      "table": "B25033",
+      "row": "Owner occupied: Mobile home",
+      "estimate": 89,
+      "margin_of_error": 87
+     },
+     {
+      "table": "B25033",
+      "row": "Owner occupied: Boat, RV, van, etc.",
+      "estimate": 0,
+      "margin_of_error": 33
+     },
+     {
+      "table": "B25033",
+      "row": "Renter occupied",
+      "estimate": 15520,
+      "margin_of_error": 1445
+     },
+     {
+      "table": "B25033",
+      "row": "Renter occupied: 1, detached or attached",
+      "estimate": 3653,
+      "margin_of_error": 734
+     },
+     {
+      "table": "B25033",
+      "row": "Renter occupied: 2 to 4",
+      "estimate": 3476,
+      "margin_of_error": 950
+     },
+     {
+      "table": "B25033",
+      "row": "Renter occupied: 5 or more",
+      "estimate": 8327,
+      "margin_of_error": 1185
+     },
+     {
+      "table": "B25033",
+      "row": "Renter occupied: Mobile home",
+      "estimate": 64,
+      "margin_of_error": 90
+     },
+     {
+      "table": "B25033",
+      "row": "Renter occupied: Boat, RV, van, etc.",
+      "estimate": 0,
+      "margin_of_error": 33
+     }
+    ]
+   },
+   "B25032": {
+    "title": "Tenure by Units in Structure",
+    "universe": "Universe:  Occupied housing units",
+    "rows": [
+     {
+      "table": "B25032",
+      "row": "Total",
+      "estimate": 17664,
+      "margin_of_error": 552
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units",
+      "estimate": 11272,
+      "margin_of_error": 489
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: 1, detached",
+      "estimate": 9217,
+      "margin_of_error": 456
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: 1, attached",
+      "estimate": 870,
+      "margin_of_error": 208
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: 2",
+      "estimate": 122,
+      "margin_of_error": 77
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: 3 or 4",
+      "estimate": 56,
+      "margin_of_error": 64
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: 5 to 9",
+      "estimate": 514,
+      "margin_of_error": 167
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: 10 to 19",
+      "estimate": 256,
+      "margin_of_error": 169
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: 20 to 49",
+      "estimate": 153,
+      "margin_of_error": 103
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: 50 or more",
+      "estimate": 50,
+      "margin_of_error": 48
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: Mobile home",
+      "estimate": 34,
+      "margin_of_error": 33
+     },
+     {
+      "table": "B25032",
+      "row": "Owner-occupied housing units: Boat, RV, van, etc.",
+      "estimate": 0,
+      "margin_of_error": 33
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units",
+      "estimate": 6392,
+      "margin_of_error": 615
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: 1, detached",
+      "estimate": 685,
+      "margin_of_error": 313
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: 1, attached",
+      "estimate": 533,
+      "margin_of_error": 147
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: 2",
+      "estimate": 660,
+      "margin_of_error": 274
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: 3 or 4",
+      "estimate": 723,
+      "margin_of_error": 168
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: 5 to 9",
+      "estimate": 869,
+      "margin_of_error": 370
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: 10 to 19",
+      "estimate": 1403,
+      "margin_of_error": 360
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: 20 to 49",
+      "estimate": 1015,
+      "margin_of_error": 356
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: 50 or more",
+      "estimate": 491,
+      "margin_of_error": 162
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: Mobile home",
+      "estimate": 13,
+      "margin_of_error": 18
+     },
+     {
+      "table": "B25032",
+      "row": "Renter-occupied housing units: Boat, RV, van, etc.",
+      "estimate": 0,
+      "margin_of_error": 33
+     }
+    ]
+   },
+   "B26001": {
+    "title": "Group Quarters Population",
+    "universe": "Universe:  Population in group quarters",
+    "rows": [
+     {
+      "table": "B26001",
+      "row": "Total:",
+      "estimate": 9261,
+      "margin_of_error": 130
+     }
+    ]
+   },
+   "B01003": {
+    "title": "Total Population",
+    "universe": "Universe:  Total population",
+    "rows": [
+     {
+      "table": "B01003",
+      "row": "Total",
+      "estimate": 61297,
+      "margin_of_error": 67
+     }
+    ]
+   }
+  },
+  "site_grouping": {
+   "definition": "1-4 units in structure = homes; 5 or more units = apartments; mobile home, boat, RV, van = other (margin of error: square root of the sum of squared margins)",
+   "B25033_population_by_tenure": {
+    "owner": {
+     "homes_1_to_4_units": {
+      "estimate": 33750,
+      "margin_of_error": 1564.8
+     },
+     "apartments_5_or_more_units": {
+      "estimate": 2677,
+      "margin_of_error": 782.0
+     },
+     "mobile_home_boat_rv_other": {
+      "estimate": 89,
+      "margin_of_error": 93.0
+     }
+    },
+    "renter": {
+     "homes_1_to_4_units": {
+      "estimate": 7129,
+      "margin_of_error": 1200.5
+     },
+     "apartments_5_or_more_units": {
+      "estimate": 8327,
+      "margin_of_error": 1185.0
+     },
+     "mobile_home_boat_rv_other": {
+      "estimate": 64,
+      "margin_of_error": 95.9
+     }
+    },
+    "all_tenures": {
+     "homes_1_to_4_units": {
+      "estimate": 40879,
+      "margin_of_error": 1972.3
+     },
+     "apartments_5_or_more_units": {
+      "estimate": 11004,
+      "margin_of_error": 1419.8
+     },
+     "mobile_home_boat_rv_other": {
+      "estimate": 153,
+      "margin_of_error": 133.6
+     }
+    }
+   },
+   "B25032_housing_units_by_tenure": {
+    "owner": {
+     "homes_1_to_4_units": {
+      "estimate": 10265,
+      "margin_of_error": 511.1
+     },
+     "apartments_5_or_more_units": {
+      "estimate": 973,
+      "margin_of_error": 263.4
+     },
+     "mobile_home_boat_rv_other": {
+      "estimate": 34,
+      "margin_of_error": 46.7
+     }
+    },
+    "renter": {
+     "homes_1_to_4_units": {
+      "estimate": 2601,
+      "margin_of_error": 472.1
+     },
+     "apartments_5_or_more_units": {
+      "estimate": 3778,
+      "margin_of_error": 647.7
+     },
+     "mobile_home_boat_rv_other": {
+      "estimate": 13,
+      "margin_of_error": 37.6
+     }
+    },
+    "all_tenures": {
+     "homes_1_to_4_units": {
+      "estimate": 12866,
+      "margin_of_error": 695.8
+     },
+     "apartments_5_or_more_units": {
+      "estimate": 4751,
+      "margin_of_error": 699.2
+     },
+     "mobile_home_boat_rv_other": {
+      "estimate": 47,
+      "margin_of_error": 60.0
+     }
+    }
+   }
+  }
+ },
+ "condominiums": {
+  "year": 2025,
+  "source": "data/raw/nj_taxation/modiv/modiv-2025.zip",
+  "fields_used": "COUNTY-DISTRICT 1-4, BLOCK 5-13, LOT 14-22, QUALIFIER 23-33, PROPERTY-CLASS 56-58, PROPERTY-LOCATION 59-83, BUILDING-DESCRIPTION 84-98, NET-VALUE 439-447",
+  "condo_class2_parcels": 2995,
+  "condo_class2_net_value": 1296535700,
+  "class2_parcels_all": 13630,
+  "class2_net_value_all": 7091841600,
+  "condo_share_of_class2_parcels": 0.2197,
+  "condo_share_of_class2_value": 0.1828,
+  "master_lots_with_condos": 18,
+  "units_in_master_lots_with_5plus_condo_units": 2993,
+  "value_in_master_lots_with_5plus_condo_units": 1295790800,
+  "units_sharing_a_street_address_with_5plus_units": 0,
+  "value_sharing_a_street_address_with_5plus_units": 0,
+  "method": "Condo unit = class-2 parcel whose qualifier is C followed by 3-4 digits. Net value = MOD-IV net (land + improvement) assessed value. MOD-IV has no building identifier, so buildings of 5+ units cannot be counted directly. Two proxies: master lot with at least 5 condo units (an upper bound for building size: a complex of townhouse-style condos is counted although each building may hold fewer than 5 units), and units sharing the same property-location text with at least 5 units (a lower bound where addresses carry unit numbers).",
+  "value_basis": "MOD-IV net value (land + improvement) of each condo parcel; the same basis as the class totals in ratables.csv"
+ },
+ "debt_detail": {
+  "year": 2025,
+  "source": "Annual Debt Statements (NJ DCA form) filed by the municipality; where none was collected, only the UFB-basis rows are given",
+  "annual_debt_statements": {
+   "piscataway_2024": {
+    "source_file": "town_piscataway/2024_Annual_Debt_Statement.pdf",
+    "found": true,
+    "source_page": 1,
+    "rows": {
+     "school_local": {
+      "gross_debt": 0.0,
+      "deduction": 0.0,
+      "net_debt": 0.0
+     },
+     "school_regional": {
+      "gross_debt": null,
+      "deduction": null,
+      "net_debt": 0.0
+     },
+     "utilities": {
+      "gross_debt": 920000.0,
+      "deduction": 920000.0,
+      "net_debt": 0.0
+     },
+     "municipal_county_general_obligations": {
+      "gross_debt": 165666810.7,
+      "deduction": 0.0,
+      "net_debt": 165666810.7
+     },
+     "total": {
+      "gross_debt": 166586810.7,
+      "deduction": 920000.0,
+      "net_debt": 165666810.7
+     }
+    },
+    "equalized_valuation_basis": 11265865209.33,
+    "net_debt_pct_of_basis": 1.471,
+    "filed": "1/30/2025",
+    "header": "Piscataway Township - 2024",
+    "checks": {
+     "gross_minus_deduction_equals_net": true,
+     "categories_sum_to_total_gross": true
+    },
+    "statement_as_of": "December 31, 2024"
+   },
+   "piscataway_2025": {
+    "source_file": "town_piscataway/2025_annual_debt_statement.pdf",
+    "found": true,
+    "source_page": 1,
+    "rows": {
+     "school_local": {
+      "gross_debt": 0.0,
+      "deduction": 0.0,
+      "net_debt": 0.0
+     },
+     "school_regional": {
+      "gross_debt": 0.0,
+      "deduction": 0.0,
+      "net_debt": 0.0
+     },
+     "utility: Bonds and Notes for the Sewer Utility": {
+      "gross_debt": 820000.0,
+      "deduction": 820000.0,
+      "net_debt": 0.0
+     },
+     "municipal_county_general_obligations": {
+      "gross_debt": 159899807.44,
+      "deduction": 1425807.62,
+      "net_debt": 158473999.82
+     },
+     "total": {
+      "gross_debt": 160719807.44,
+      "deduction": 2245807.62,
+      "net_debt": 158473999.82
+     }
+    },
+    "layout": "2025",
+    "net_debt_pct_of_basis": 1.316,
+    "equalized_valuations_3yr": {
+     "2023": 11298706681.0,
+     "2024": 11887127948.0,
+     "2025": 12929317307.0
+    },
+    "statement_date": "December 31, 2025",
+    "checks": {
+     "gross_minus_deduction_equals_net": true,
+     "categories_sum_to_total_gross": true
+    },
+    "statement_as_of": "December 31, 2025"
+   }
+  },
+  "debt_service_in_budget_appropriations": {
+   "definition": "sum of lines categorised debtService in the adopted budget (item 3)",
+   "by_year": {
+    "2026": 12976800.7
+   }
+  },
+  "ufb_basis_rows": [
+   {
+    "year": "2024",
+    "gross_debt": "148974040.56",
+    "net_debt": "147679040.56",
+    "annual_debt_service": "10880778.5",
+    "total_principal_outstanding_service": "7955000.0",
+    "total_interest_service": "2925778.5",
+    "source_file": "dlgs/budgets/UFB Database - FINAL.xlsm",
+    "source_locator": "UFB Database - FINAL.xlsm|2024 Summary|row 317|col LK; UFB Database - FINAL.xlsm|2024 Summary|row 317|col LU; UFB Database - FINAL.xlsm|2024 Summary|row 317|col LX; UFB Database - FINAL.xlsm|2024 Summary|row 317|col MI"
+   },
+   {
+    "year": "2025",
+    "gross_debt": "138163060.7",
+    "net_debt": "137243060.7",
+    "annual_debt_service": "38411448.06",
+    "total_principal_outstanding_service": "35628750.0",
+    "total_interest_service": "2782698.06",
+    "source_file": "dlgs/budgets/UFB Database - FINAL.xlsm",
+    "source_locator": "UFB Database - FINAL.xlsm|2025 Summary|row 317|col LK; UFB Database - FINAL.xlsm|2025 Summary|row 317|col LU; UFB Database - FINAL.xlsm|2025 Summary|row 317|col LX; UFB Database - FINAL.xlsm|2025 Summary|row 317|col MI"
+   },
+   {
+    "year": "2026",
+    "gross_debt": "160719807.44",
+    "net_debt": "158473999.82",
+    "annual_debt_service": "13201100.7",
+    "total_principal_outstanding_service": "8705000.0",
+    "total_interest_service": "4496100.7",
+    "source_file": "dlgs/budgets/UFB Database - FINAL.xlsm",
+    "source_locator": "UFB Database - FINAL.xlsm|2026 Summary|row 317|col LK; UFB Database - FINAL.xlsm|2026 Summary|row 317|col LU; UFB Database - FINAL.xlsm|2026 Summary|row 317|col LX; UFB Database - FINAL.xlsm|2026 Summary|row 317|col MI"
+   }
+  ],
+  "ufb_basis_note": "Rows from the Division of Local Government Services UFB database (tidy debt.csv, basis ufb). Never added to the ADS rows: the two bases differ for some towns (e.g. Edison)."
+ },
+ "surplus_detail": {
+  "year": 2025,
+  "source": "Annual Financial Statement (current fund surplus sheet) or audit",
+  "statements": [
+   {
+    "name": "piscataway_2025",
+    "year": 2025,
+    "source_file": "town_piscataway/2025_Financial_Statement.pdf",
+    "found": true,
+    "source_page": 43,
+    "opening_balance_jan1": 34538595.23,
+    "excess_from_operations": 18336807.83,
+    "appropriated_in_budget_cash": 12064749.22,
+    "closing_balance_dec31": 40694135.1,
+    "other_rows": [
+     {
+      "row": 6,
+      "label": "Adj IF and FB",
+      "amount": 116518.74
+     }
+    ],
+    "line_text": [
+     "1.    Balance - January 1, 2025                                                       xxxxxxxxx            34,538,595.23",
+     "3.    Excess Resulting from 2025 Operations                                           xxxxxxxxx            18,336,807.83",
+     "4.    Amount Appropriated in the 2025 Budget - Cash                                  12,064,749.22          xxxxxxxxx",
+     "5.    Amount Appropriated in 2025 Budget - with Prior",
+     "7.    Balance - December 31, 2025                                                    40,694,135.10          xxxxxxxxx"
+    ],
+    "reconciliation": {
+     "opening+excess-appropriated": 40810653.84,
+     "closing_printed": 40694135.1,
+     "difference": 116518.74,
+     "other_rows_total": 116518.74,
+     "passes_after_other_rows": true
+    }
+   }
+  ]
+ },
+ "pilots_by_agreement": {
+  "year": 2025,
+  "by_agreement": null,
+  "not_available": "No per-agreement PILOT list (project, parcel, amount) was collected. Given instead: PILOT revenue lines in the adopted budget and the aggregate long-term exemption/PILOT total from the UFB database.",
+  "budget_pilot_revenue_lines": {
+   "2026": [
+    {
+     "label_in_source": "Payment in Lieu of Taxes (PILOT)",
+     "fcoa": "08-210",
+     "amount": 6300000.0,
+     "source_page": 25,
+     "source_sheet": "4"
+    }
+   ]
+  },
+  "ufb_aggregate_long_term_exemptions_and_pilots": [
+   {
+    "year": "2024",
+    "amount": "0.0",
+    "assessed_value": "0.0",
+    "taxes_if_billed_at_full_rate": "7173879.29",
+    "source_file": "dlgs/budgets/UFB Database - FINAL.xlsm",
+    "source_locator": "UFB Database - FINAL.xlsm|2025 Summary|row 317|col MX"
+   },
+   {
+    "year": "2025",
+    "amount": "6761428.19",
+    "assessed_value": "842131200.0",
+    "taxes_if_billed_at_full_rate": "15107126.73",
+    "source_file": "dlgs/budgets/UFB Database - FINAL.xlsm",
+    "source_locator": "UFB Database - FINAL.xlsm|2026 Summary|row 317|col MX"
+   }
+  ],
+  "ufb_aggregate_note": "year = calendar year of the UFB prior-year block (UFB year minus 1); aggregate by category, not per project"
+ },
+ "checks": [
+  {
+   "name": "levy split 2024: components sum to published total levy",
+   "result": "passed",
+   "detail": "components 196463460.95 vs total 196463460.95"
+  },
+  {
+   "name": "levy split 2024: total levy equals general rate x net taxable value within rounding (published rate has 3 decimals; tolerance one thousandth per $100)",
+   "result": "passed",
+   "detail": "10354933184 x 1.898 / 100 = 196536631.83 vs 196463460.95; difference 73170.88; allowed +/- 103550.33"
+  },
+  {
+   "name": "levy 2024: municipal purpose + municipal library = budget 07-199",
+   "result": "not run",
+   "detail": "no line-level adopted budget for 2024 for Piscataway"
+  },
+  {
+   "name": "levy split 2025: components sum to published total levy",
+   "result": "passed",
+   "detail": "components 203720261.63 vs total 203720261.63"
+  },
+  {
+   "name": "levy split 2025: total levy equals general rate x net taxable value within rounding (published rate has 3 decimals; tolerance one thousandth per $100)",
+   "result": "passed",
+   "detail": "11641869053 x 1.75 / 100 = 203732708.43 vs 203720261.63; difference 12446.80; allowed +/- 116419.69"
+  },
+  {
+   "name": "levy 2025: municipal purpose + municipal library = budget 07-199",
+   "result": "not run",
+   "detail": "no line-level adopted budget for 2025 for Piscataway"
+  },
+  {
+   "name": "levy split 2026: components sum to published total levy",
+   "result": "passed",
+   "detail": "components 213301989.85 vs total 213301989.85"
+  },
+  {
+   "name": "levy split 2026: total levy equals general rate x net taxable value within rounding (published rate has 3 decimals; tolerance one thousandth per $100)",
+   "result": "passed",
+   "detail": "12490950800 x 1.708 / 100 = 213345439.66 vs 213301989.85; difference 43449.81; allowed +/- 124910.51"
+  },
+  {
+   "name": "levy 2026: municipal purpose + municipal library = budget amount to be raised by taxes (07-199)",
+   "result": "passed",
+   "detail": "municipal 52,725,270.31 + library 4,318,060.60 = 57,043,330.91 vs 07-199 57,043,330.91"
+  },
+  {
+   "name": "budget 2026: revenue lines sum to total revenues (13-299)",
+   "result": "passed",
+   "detail": "lines 98666033.61 vs printed total 98666033.61"
+  },
+  {
+   "name": "budget 2026: appropriation lines sum to total appropriations (34-499)",
+   "result": "passed",
+   "detail": "lines 98666033.61 vs printed total 98666033.61"
+  },
+  {
+   "name": "budget 2026: total revenues equal total appropriations",
+   "result": "passed",
+   "detail": "revenues 98666033.61, appropriations 98666033.61"
+  },
+  {
+   "name": "budget 2026: grantFundedPrograms equals grants",
+   "result": "failed",
+   "detail": "difference 100000.00 is the local matching-funds line(s) (labelled match / 41-899, 100000.00); revenue grants 397542.03, grant-funded appropriations 497542.03, printed 10-001 397542.03, printed 40-999 497542.03"
+  },
+  {
+   "name": "budget 2026: property tax lines (07-190, 07-191, 07-192) equal 07-199",
+   "result": "passed",
+   "detail": "lines 57043330.91 vs printed 07-199 57043330.91"
+  },
+  {
+   "name": "budget 2026: lines excluded from the cap (before the uncollected-tax reserve) sum to printed 34-399 (34-309)",
+   "result": "passed",
+   "detail": "lines 36840057.45 vs printed 34-399 36840057.45"
+  },
+  {
+   "name": "budget 2026: lines inside the cap sum to printed 34-299 (operations 34-199 plus deferred/statutory 34-209)",
+   "result": "passed",
+   "detail": "lines 59343250.16 vs printed 34-299 59343250.16 (34-199 51499398.96, 34-209 7743851.2)"
+  },
+  {
+   "name": "budget 2026: SENIOR HOUSING utility: revenue lines sum to total revenues (08-599)",
+   "result": "passed",
+   "detail": "lines 1,963,866.52 vs printed 1,963,866.52"
+  },
+  {
+   "name": "budget 2026: SENIOR HOUSING utility: appropriation lines sum to total appropriations (55-599)",
+   "result": "passed",
+   "detail": "lines 1,963,866.52 vs printed 1,963,866.52"
+  },
+  {
+   "name": "budget 2026: SENIOR HOUSING utility: total revenues equal total appropriations",
+   "result": "passed",
+   "detail": "1963866.52 vs 1963866.52"
+  },
+  {
+   "name": "budget 2026: SEWER UTILITY utility: revenue lines sum to total revenues (08-599)",
+   "result": "passed",
+   "detail": "lines 15,452,968.03 vs printed 15,452,968.03"
+  },
+  {
+   "name": "budget 2026: SEWER UTILITY utility: appropriation lines sum to total appropriations (55-599)",
+   "result": "passed",
+   "detail": "lines 15,452,968.03 vs printed 15,452,968.03"
+  },
+  {
+   "name": "budget 2026: SEWER UTILITY utility: total revenues equal total appropriations",
+   "result": "passed",
+   "detail": "15452968.03 vs 15452968.03"
+  },
+  {
+   "name": "budget 2026: RECREATION utility: revenue lines sum to total revenues (08-599)",
+   "result": "passed",
+   "detail": "lines 6,967,636.61 vs printed 6,967,636.61"
+  },
+  {
+   "name": "budget 2026: RECREATION utility: appropriation lines sum to total appropriations (55-599)",
+   "result": "passed",
+   "detail": "lines 6,967,636.61 vs printed 6,967,636.61"
+  },
+  {
+   "name": "budget 2026: RECREATION utility: total revenues equal total appropriations",
+   "result": "passed",
+   "detail": "6967636.61 vs 6967636.61"
+  },
+  {
+   "name": "school: local levy in the school budget equals the Abstract school levy (item 1)",
+   "result": "passed",
+   "detail": "Abstract tax-year 2025 school levy 106,953,481.00; school-year levies 2024-25 104,093,507.00, 2025-26 109,813,456.00; average 106,953,481.50; Abstract is equal to the average of the 2024-25 and 2025-26 school-year levies"
+  },
+  {
+   "name": "school: general-fund revenue lines sum to the printed Total Operating Budget",
+   "result": "passed",
+   "detail": "lines 149,329,182.00 vs printed 149,329,182.00"
+  },
+  {
+   "name": "county 2024: sum of the 25 municipalities equals the printed county total (equalized_value)",
+   "result": "passed",
+   "detail": "sum 145,526,677,143.00 vs printed 145,526,677,143.00"
+  },
+  {
+   "name": "county 2024: sum of the 25 municipalities equals the printed county total (total_county_taxes_apportioned)",
+   "result": "passed",
+   "detail": "sum 480,670,759.31 vs printed 480,670,759.31"
+  },
+  {
+   "name": "county 2024: sum of the 25 municipalities equals the printed county total (net_county_taxes_apportioned_general)",
+   "result": "passed",
+   "detail": "sum 480,549,197.00 vs printed 480,549,197.00"
+  },
+  {
+   "name": "county 2024: sum of the 25 municipalities equals the printed county total (county_library)",
+   "result": "passed",
+   "detail": "sum 0.00 vs printed 0.00"
+  },
+  {
+   "name": "county 2024: sum of the 25 municipalities equals the printed county total (county_health_service)",
+   "result": "passed",
+   "detail": "sum 0.00 vs printed 0.00"
+  },
+  {
+   "name": "county 2024: sum of the 25 municipalities equals the printed county total (county_open_space)",
+   "result": "passed",
+   "detail": "sum 43,647,460.23 vs printed 43,647,460.23"
+  },
+  {
+   "name": "county 2025: sum of the 25 municipalities equals the printed county total (equalized_value)",
+   "result": "passed",
+   "detail": "sum 159,049,978,587.00 vs printed 159,049,978,587.00"
+  },
+  {
+   "name": "county 2025: sum of the 25 municipalities equals the printed county total (total_county_taxes_apportioned)",
+   "result": "passed",
+   "detail": "sum 503,992,794.44 vs printed 503,992,794.44"
+  },
+  {
+   "name": "county 2025: sum of the 25 municipalities equals the printed county total (net_county_taxes_apportioned_general)",
+   "result": "passed",
+   "detail": "sum 503,437,638.00 vs printed 503,437,638.00"
+  },
+  {
+   "name": "county 2025: sum of the 25 municipalities equals the printed county total (county_library)",
+   "result": "passed",
+   "detail": "sum 0.00 vs printed 0.00"
+  },
+  {
+   "name": "county 2025: sum of the 25 municipalities equals the printed county total (county_health_service)",
+   "result": "passed",
+   "detail": "sum 0.00 vs printed 0.00"
+  },
+  {
+   "name": "county 2025: sum of the 25 municipalities equals the printed county total (county_open_space)",
+   "result": "passed",
+   "detail": "sum 47,666,054.41 vs printed 47,666,054.41"
+  },
+  {
+   "name": "county 2026: sum of the 25 municipalities equals the printed county total (equalized_value)",
+   "result": "passed",
+   "detail": "sum 175,794,948,773.00 vs printed 175,794,948,773.00"
+  },
+  {
+   "name": "county 2026: sum of the 25 municipalities equals the printed county total (total_county_taxes_apportioned)",
+   "result": "passed",
+   "detail": "sum 527,112,365.53 vs printed 527,112,365.53"
+  },
+  {
+   "name": "county 2026: sum of the 25 municipalities equals the printed county total (net_county_taxes_apportioned_general)",
+   "result": "passed",
+   "detail": "sum 527,257,307.00 vs printed 527,257,307.00"
+  },
+  {
+   "name": "county 2026: sum of the 25 municipalities equals the printed county total (county_library)",
+   "result": "passed",
+   "detail": "sum 0.00 vs printed 0.00"
+  },
+  {
+   "name": "county 2026: sum of the 25 municipalities equals the printed county total (county_health_service)",
+   "result": "passed",
+   "detail": "sum 0.00 vs printed 0.00"
+  },
+  {
+   "name": "county 2026: sum of the 25 municipalities equals the printed county total (county_open_space)",
+   "result": "passed",
+   "detail": "sum 52,748,867.20 vs printed 52,748,867.20"
+  },
+  {
+   "name": "ACS: B25033 total + B26001 group quarters = B01003 total population (within combined margin of error)",
+   "result": "passed",
+   "detail": "52036 + 9261 - 61297 = 0; combined MOE 209.5"
+  },
+  {
+   "name": "ACS: B25033 owner + renter population equals its total; B25032 owner + renter units equals its total",
+   "result": "passed"
+  },
+  {
+   "name": "condos: class-2 parcel count and net value match the tidy MOD-IV class total",
+   "result": "passed",
+   "detail": "extract 13630 parcels / 7,091,841,600.00 vs tidy 13630.0 / 7,091,841,600.00"
+  },
+  {
+   "name": "ADS piscataway_2024: gross minus deduction equals net",
+   "result": "passed",
+   "detail": "{'gross_debt': 166586810.7, 'deduction': 920000.0, 'net_debt': 165666810.7}"
+  },
+  {
+   "name": "ADS piscataway_2024: categories sum to total gross",
+   "result": "passed",
+   "detail": "{'gross_debt': 166586810.7, 'deduction': 920000.0, 'net_debt': 165666810.7}"
+  },
+  {
+   "name": "ADS piscataway_2025: gross minus deduction equals net",
+   "result": "passed",
+   "detail": "{'gross_debt': 160719807.44, 'deduction': 2245807.62, 'net_debt': 158473999.82}"
+  },
+  {
+   "name": "ADS piscataway_2025: categories sum to total gross",
+   "result": "passed",
+   "detail": "{'gross_debt': 160719807.44, 'deduction': 2245807.62, 'net_debt': 158473999.82}"
+  },
+  {
+   "name": "surplus piscataway_2025: opening + excess - appropriated (+/- other rows) = closing",
+   "result": "passed",
+   "detail": "{\"opening+excess-appropriated\": 40810653.84, \"closing_printed\": 40694135.1, \"difference\": 116518.74, \"other_rows_total\": 116518.74, \"passes_after_other_rows\": true}"
+  }
+ ],
+ "missing_from_this_draft": [
+  {
+   "item": "items 2 and 3: 2025 adopted budget by line (FCOA)",
+   "tried": "Piscataway's files named 2023-2025 adopted budget are the UFB workbook or a 20-page UFB summary with no FCOA lines; only the 2026 certified budget has line detail, so 2026 is given in other_years",
+   "next": "ask the Piscataway clerk for the 2025 adopted budget in state format, or accept 2026 as the only line-level year"
+  },
+  {
+   "item": "item 5: Middlesex County adopted budget (total budget, county tax levy before apportionment) and a printed apportionment ratio",
+   "tried": "county site hosts are not reachable from the workspace (gaps G-17); the county levy apportioned to this town and the county totals are from the Abstract of Ratables",
+   "next": "download the county adopted budget in a browser or approve a fetch route"
+  },
+  {
+   "item": "item 7: condominium parcels in buildings of 5 or more units",
+   "tried": "MOD-IV has a qualifier (condo unit) and a master lot but no building identifier; two proxies are given (units in master lots with 5+ units: upper bound; units sharing the same street address text with 5+ units: lower bound)",
+   "next": "a building count needs the municipal tax map or the condominium association filings"
+  },
+  {
+   "item": "item 8: PILOTs by agreement",
+   "tried": "tidy pilots.csv holds the UFB aggregate by category only; adopted budget PILOT revenue lines are given; no per-agreement list was found in the files collected",
+   "next": "DLGS PILOT filings or the town's PILOT list"
+  },
+  {
+   "item": "2026 MOD-IV condominium counts and ACS vintages other than 2020-2024",
+   "tried": "only the 2025 MOD-IV list was read for condominiums; ACS 2020-2024 is the latest 5-year file",
+   "next": "run script 66 on modiv-2026.zip if the site wants 2026"
+  }
+ ]
+}

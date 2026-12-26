@@ -1,0 +1,22 @@
+{
+  "id": "nj-doe/school-user-friendly-budget/2025-2026/woodbridge",
+  "title": "Woodbridge school district user-friendly budget, 2025-2026",
+  "publisher": "New Jersey Department of Education",
+  "covers": {
+    "year": "2025-2026",
+    "towns": "1225"
+  },
+  "originalUrl": "https://www.nj.gov/education/budget/ufb/2526/reports/23/UFB26_5850.pdf",
+  "recipe": "nj-doe/school-user-friendly-budget",
+  "versions": [
+    {
+      "sha256": "f6bdd3770942cbce8505a96c55e2b6477b1f39e10b5a4f796bc9854a97ae53d1",
+      "bytes": 422366,
+      "mediaType": "application/pdf",
+      "retrievedAt": "2026-12-26T03:26:46Z",
+      "etag": "\"671de-68e80fa9\"",
+      "lastModified": "2025-10-09T19:40:25Z",
+      "origin": "fetched"
+    }
+  ]
+}

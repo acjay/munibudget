@@ -1,0 +1,22 @@
+{
+  "id": "metuchen-borough/municipal-budget/2025/2025-adopted-budget",
+  "title": "Metuchen Borough municipal budget, 2025 (2025 Adopted Budget)",
+  "publisher": "Metuchen Borough",
+  "covers": {
+    "year": "2025",
+    "towns": "1210"
+  },
+  "originalUrl": "https://www.metuchennj.org/government/budgets/2025/1308-2025-adopted-budget/file",
+  "foundAt": "https://www.metuchennj.org/government/budgets/2025",
+  "recipe": "towns/metuchen-borough",
+  "versions": [
+    {
+      "sha256": "e041eac3c620412a34b334625ad47dc91791c5bd16b88c01eecb445d9d160fb3",
+      "bytes": 1215621,
+      "mediaType": "application/pdf",
+      "retrievedAt": "2026-12-26T03:07:06Z",
+      "lastModified": "2025-08-07T14:04:06Z",
+      "origin": "fetched"
+    }
+  ]
+}

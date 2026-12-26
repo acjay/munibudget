@@ -7,13 +7,7 @@
  * Each function names the years it combines, because a town's facts can come from different years.
  */
 
-import type {
-  SchoolSpendingCategory,
-  SourcedFigure,
-  SpecialDistrict,
-  SpecialDistrictKind,
-  TownFacts,
-} from '../data/townFacts.ts';
+import type { SchoolSpendingCategory, SpecialDistrict, SpecialDistrictKind, TownFacts } from '../data/townFacts.ts';
 
 /**
  * The school spending categories the state leaves out of its cost per pupil (the Taxpayers' Guide to
@@ -120,17 +114,4 @@ export function combinedLocalBudget(facts: TownFacts): number {
   const townAmount = facts.budget ? facts.budget.total : facts.levy.town + facts.levy.library;
 
   return facts.schools.total + townAmount + facts.levy.county + specialDistrictsLevy(facts);
-}
-
-/** A source written as a pointer to the one before it, such as "same Taxation file". */
-const SAME_AS_ABOVE_SOURCE = /^same\b/i;
-
-/**
- * The distinct sources of a group of figures, in order, without the ones that only point back to a
- * source before them.
- */
-export function distinctSources(figures: SourcedFigure[]): string[] {
-  const sources = figures.map((figure) => figure.source).filter((source) => !SAME_AS_ABOVE_SOURCE.test(source));
-
-  return [...new Set(sources)];
 }
