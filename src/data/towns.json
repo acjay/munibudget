@@ -532,6 +532,7 @@
       "districts": [
         {
           "name": "Garbage District G01",
+          "kind": "garbage",
           "levy": 10571895.68
         }
       ]
@@ -814,6 +815,7 @@
       "districts": [
         {
           "name": "Business Improv. District S01",
+          "kind": "improvement",
           "levy": 183644
         }
       ]
@@ -1426,6 +1428,7 @@
       "districts": [
         {
           "name": "Business Improv. District S01",
+          "kind": "improvement",
           "levy": 350000
         }
       ]
@@ -2054,18 +2057,22 @@
       "districts": [
         {
           "name": "Fire District F01",
+          "kind": "fire",
           "levy": 1492571
         },
         {
           "name": "Fire District F02",
+          "kind": "fire",
           "levy": 1526699
         },
         {
           "name": "Fire District F03",
+          "kind": "fire",
           "levy": 340765
         },
         {
           "name": "Fire District F04",
+          "kind": "fire",
           "levy": 1348600
         }
       ]
@@ -2953,38 +2960,47 @@
       "districts": [
         {
           "name": "Fire District F01",
+          "kind": "fire",
           "levy": 14491517.31
         },
         {
           "name": "Fire District F02",
+          "kind": "fire",
           "levy": 4716459.14
         },
         {
           "name": "Fire District F04",
+          "kind": "fire",
           "levy": 2027344.45
         },
         {
           "name": "Fire District F05",
+          "kind": "fire",
           "levy": 3507969.69
         },
         {
           "name": "Fire District F07",
+          "kind": "fire",
           "levy": 3171575.44
         },
         {
           "name": "Fire District F08",
+          "kind": "fire",
           "levy": 1146096.44
         },
         {
           "name": "Fire District F09",
+          "kind": "fire",
           "levy": 2221014
         },
         {
           "name": "Fire District F11",
+          "kind": "fire",
           "levy": 1500221.1
         },
         {
           "name": "Fire District F12",
+          "kind": "fire",
           "levy": 1805982
         }
       ]

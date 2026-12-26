@@ -47,7 +47,7 @@ export function PropertyTax({ facts }: PropertyTaxProps): ReactElement {
       />
       {levy.districts.length > 0 && (
         <p className="note">
-          Parts of the town also pay levies for special districts, which are not shown above:{' '}
+          Special districts’ levies are charged on top of this, and are not shown above:{' '}
           {levy.districts.map((district) => district.name).join(', ')}, <MetricValue id="specialDistrictsTotal" /> in
           all.
         </p>

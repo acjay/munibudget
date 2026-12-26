@@ -87,16 +87,22 @@ export function residentialTaxFigures(facts: TownFacts): ResidentialTaxFigures {
   };
 }
 
+/** All of a town's special districts' levies, in dollars; zero for a town with none. */
+export function specialDistrictsLevy(facts: TownFacts): number {
+  return facts.levy.districts.reduce((total, district) => total + district.levy, 0);
+}
+
 /**
- * What the schools, the town and the county together cost the town in a year, in dollars: the school
- * district's budget, the town's budget and the town's share of county property tax. A town whose
+ * What the schools, the town, the county and the special districts together cost the town in a year, in dollars: the school
+ * district's budget, the town's budget, the town's share of county property tax, and its special
+ * districts' levies. A town whose
  * budget is not collected counts its own property tax, with its library's, instead, so its total is a
- * minimum. Special districts, such as fire districts, are not counted.
+ * minimum.
  */
 export function combinedLocalBudget(facts: TownFacts): number {
   const townAmount = facts.budget ? facts.budget.total : facts.levy.town + facts.levy.library;
 
-  return facts.schools.total + townAmount + facts.levy.county;
+  return facts.schools.total + townAmount + facts.levy.county + specialDistrictsLevy(facts);
 }
 
 /** A source written as a pointer to the one before it, such as "same Taxation file". */

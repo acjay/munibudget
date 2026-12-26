@@ -20,7 +20,7 @@
  */
 
 import type { MunicipalBudget, TaxBaseShares } from '../data/townFacts.ts';
-import { APPROPRIATION_LABELS, REVENUE_LABELS, type CategoryLabel, type LevyBody } from './labels.ts';
+import { APPROPRIATION_LABELS, REVENUE_LABELS, type CategoryLabel, type LocalBody } from './labels.ts';
 
 /** Which column of the diagram a node sits in. */
 export type FlowColumn = 'source' | 'body' | 'use';
@@ -31,7 +31,7 @@ export type FlowNode = CategoryLabel & {
   column: FlowColumn;
 
   /** The body a body or use node belongs to, which sets its color. Sources belong to no body. */
-  body: LevyBody | null;
+  body: LocalBody | null;
 };
 
 /** One flow of money between two nodes, in dollars per resident per year. */
@@ -41,7 +41,7 @@ export type FlowLink = {
   perResident: number;
 
   /** The body the money flows into or out of, which sets the link's color. */
-  body: LevyBody;
+  body: LocalBody;
 };
 
 /** The whole diagram, and the figure its headline needs. */
@@ -70,7 +70,7 @@ export const TAX_PAYER_LABELS: Record<TaxPayer, CategoryLabel> = {
 };
 
 /** The town's budget, the one body this diagram shows. */
-const TOWN: LevyBody = 'town';
+const TOWN: LocalBody = 'town';
 
 /** Node ids for a source, the budget and a use. */
 export const sourceId = (source: string): string => `source:${source}`;

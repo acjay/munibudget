@@ -77,7 +77,7 @@ describe('metrics', () => {
     }
   });
 
-  it('adds the three bodies up to spending per resident, and the sources too', () => {
+  it('adds the bodies up to spending per resident, and the sources too', () => {
     for (const town of towns) {
       const total = readMetric('spendingPerResident', town)?.value ?? 0;
       const bodies = SPENDING_BODIES.reduce((sum, body) => sum + (readMetric(`body:${body}`, town)?.value ?? 0), 0);
@@ -100,13 +100,14 @@ describe('metrics', () => {
     }
   });
 
-  it('adds the three budgets up to the combined total, which matches spending per resident', () => {
+  it('adds the local budgets up to the combined total, which matches spending per resident', () => {
     for (const town of towns) {
       const combined = readMetric('combinedBudgetTotal', town)?.value ?? 0;
+      const districts = readMetric('specialDistrictsTotal', town)?.value ?? 0;
       const townAmount = readMetric('townBudgetTotal', town)?.value ?? town.levy.town + town.levy.library;
       const perResident = readMetric('spendingPerResident', town)?.value ?? 0;
 
-      expect(combined).toBeCloseTo(town.schools.total + townAmount + town.levy.county, 2);
+      expect(combined).toBeCloseTo(town.schools.total + townAmount + town.levy.county + districts, 2);
       expect(Math.abs(combined / town.population.value - perResident), town.place).toBeLessThan(0.01);
     }
   });
