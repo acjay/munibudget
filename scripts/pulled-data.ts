@@ -3,9 +3,11 @@
  *
  * - `buildSiteData` gives the contents of the site's three data files, from a folder that holds the data
  *   repository, whichever commit it is at.
+ * - `siteDataAt` does the same for a pinned commit, which it downloads to a temporary folder.
  */
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import {
@@ -19,6 +21,7 @@ import type { Municipality } from '../src/data/municipalityDirectory.ts';
 import type { Source, SourceId } from '../src/data/sources.ts';
 import type { TownFacts } from '../src/data/townFacts.ts';
 import { MUNICIPALITY_LIST } from '../src/metrics/metrics.ts';
+import { fetchData, type DataPin } from './data-pin.ts';
 
 /** The contents of the site's data files, each named as in `src/data/`. */
 export type SiteData = {
@@ -84,4 +87,16 @@ export function buildSiteData(folder: string): SiteData {
       sourcePathsCsv: files.sourcePathsCsv,
     }),
   };
+}
+
+/** The site's data as a pinned commit gives it. Throws as `fetchData` and `buildSiteData` do. */
+export function siteDataAt(pin: DataPin): SiteData {
+  const folder = mkdtempSync(join(tmpdir(), 'munibudget-data-'));
+  try {
+    fetchData(pin, folder);
+
+    return buildSiteData(folder);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 }

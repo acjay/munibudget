@@ -15,6 +15,9 @@ import type { SiteData } from './pulled-data.ts';
 /** One value that differs. `before` is null for a new value, and `after` for one that is gone. */
 type Change = { where: string; what: string; before: string | null; after: string | null };
 
+/** The longest a table may be, in characters: GitHub refuses a description of more than 65,536, and it holds two. */
+const LONGEST_TABLE = 28_000;
+
 /** The fields that name an entry of a list, in order of preference, so that a reordered list shows no change. */
 const NAMING_FIELDS = ['key', 'stateCode', 'code', 'id', 'category', 'name', 'year'];
 
@@ -92,26 +95,46 @@ function cell(text: string | null): string {
   return text === null ? '*none*' : text.replaceAll('|', '\\|').replaceAll('<', '&lt;').replaceAll('\n', ' ');
 }
 
-/** A Markdown table of changes, or a line saying that there are none. */
+/** A Markdown table of changes, or a line saying that there are none. It leaves out the rows that do not fit. */
 function table(changes: Change[]): string {
   if (changes.length === 0) {
     return 'No changes.';
   }
 
-  const rows = changes.map(
-    ({ where, what, before, after }) => `| ${[where, what, before, after].map(cell).join(' | ')} |`,
-  );
+  const rows: string[] = [];
+  let length = 0;
+  for (const { where, what, before, after } of changes) {
+    const row = `| ${[where, what, before, after].map(cell).join(' | ')} |`;
+    length += row.length + 1;
+    if (length > LONGEST_TABLE) {
+      break;
+    }
 
-  return ['| Where | What | Before | After |', '| --- | --- | --- | --- |', ...rows].join('\n');
+    rows.push(row);
+  }
+
+  const lines = ['| Where | What | Before | After |', '| --- | --- | --- | --- |', ...rows].join('\n');
+  const left = changes.length - rows.length;
+
+  return left === 0 ? lines : `${lines}\n\n…and ${left} more, which do not fit here.`;
 }
 
-/** The Markdown that describes the difference between two versions of the site's data. */
-export function describeChanges(before: SiteData, after: SiteData): string {
-  const values = [
+/** Whether anything at all differs between two versions of the site's data. */
+export function hasChanges(before: SiteData, after: SiteData): boolean {
+  return allChangedValues(before, after).length > 0;
+}
+
+function allChangedValues(before: SiteData, after: SiteData): Change[] {
+  return [
     ...changedValues('Towns', before.towns, after.towns),
     ...changedValues('Municipalities', before.municipalities, after.municipalities),
     ...changedValues('Sources', before.sources, after.sources),
   ];
+}
+
+/** The Markdown that describes the difference between two versions of the site's data. */
+export function describeChanges(before: SiteData, after: SiteData): string {
+  const values = allChangedValues(before, after);
 
   return [
     '### Figures that change on the page',

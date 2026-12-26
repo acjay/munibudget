@@ -68,3 +68,8 @@ export function fetchData({ repository, commit }: DataPin, folder: string): void
 function repositoryUrl(repository: string): string {
   return `https://github.com/${repository}.git`;
 }
+
+/** The address of the page on GitHub that shows what changed in the data repository between two pins. */
+export function compareUrl(before: DataPin, after: DataPin): string {
+  return `https://github.com/${after.repository}/compare/${before.commit}...${after.commit}`;
+}

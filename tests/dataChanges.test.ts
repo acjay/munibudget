@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { describeChanges } from '../scripts/data-changes.ts';
+import { describeChanges, hasChanges } from '../scripts/data-changes.ts';
 import type { SiteData } from '../scripts/pulled-data.ts';
 import municipalities from '../src/data/municipalities.json';
 import { parseSources } from '../src/data/sources.ts';
@@ -39,5 +39,24 @@ describe('describeChanges', () => {
 
   it('shows no change when a list is only in another order', () => {
     expect(describeChanges(before, { ...before, towns: towns.toReversed() })).toContain('(0)</summary>');
+  });
+
+  it('fits in a pull request even when nearly everything changes, and says how much it left out', () => {
+    const renamed = municipalities.map((municipality) => ({
+      ...municipality,
+      name: `${municipality.name}, ${'a long name '.repeat(20)}`,
+    }));
+    const description = describeChanges(before, { ...before, municipalities: renamed });
+
+    // GitHub's limit for a description.
+    expect(description.length).toBeLessThan(65_536);
+    expect(description).toMatch(/…and \d+ more, which do not fit here\./);
+  });
+});
+
+describe('hasChanges', () => {
+  it('is true only when a value differs', () => {
+    expect(hasChanges(before, before)).toBe(false);
+    expect(hasChanges(before, withPopulation(20000))).toBe(true);
   });
 });
