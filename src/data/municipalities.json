@@ -1,0 +1,2822 @@
+[
+  {
+    "stateCode": "0101",
+    "name": "Absecon City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0102",
+    "name": "Atlantic City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0103",
+    "name": "Brigantine City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0104",
+    "name": "Buena Borough",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0105",
+    "name": "Buena Vista Township",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0106",
+    "name": "Corbin City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0107",
+    "name": "Egg Harbor City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0108",
+    "name": "Egg Harbor Township",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0109",
+    "name": "Estell Manor City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0110",
+    "name": "Folsom Borough",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0111",
+    "name": "Galloway Township",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0112",
+    "name": "Hamilton Township",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0113",
+    "name": "Hammonton Town",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0114",
+    "name": "Linwood City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0115",
+    "name": "Longport Borough",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0116",
+    "name": "Margate City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0117",
+    "name": "Mullica Township",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0118",
+    "name": "Northfield City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0119",
+    "name": "Pleasantville City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0120",
+    "name": "Port Republic City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0121",
+    "name": "Somers Point City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0122",
+    "name": "Ventnor City",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0123",
+    "name": "Weymouth Township",
+    "county": "Atlantic"
+  },
+  {
+    "stateCode": "0201",
+    "name": "Allendale Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0202",
+    "name": "Alpine Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0203",
+    "name": "Bergenfield Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0204",
+    "name": "Bogota Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0205",
+    "name": "Carlstadt Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0206",
+    "name": "Cliffside Park Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0207",
+    "name": "Closter Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0208",
+    "name": "Cresskill Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0209",
+    "name": "Demarest Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0210",
+    "name": "Dumont Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0212",
+    "name": "East Rutherford Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0213",
+    "name": "Edgewater Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0211",
+    "name": "Elmwood Park Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0214",
+    "name": "Emerson Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0215",
+    "name": "Englewood City",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0216",
+    "name": "Englewood Cliffs Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0217",
+    "name": "Fair Lawn Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0218",
+    "name": "Fairview Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0219",
+    "name": "Fort Lee Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0220",
+    "name": "Franklin Lakes Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0221",
+    "name": "Garfield City",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0222",
+    "name": "Glen Rock Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0223",
+    "name": "Hackensack City",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0224",
+    "name": "Harrington Park Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0225",
+    "name": "Hasbrouck Heights Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0226",
+    "name": "Haworth Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0227",
+    "name": "Hillsdale Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0228",
+    "name": "Ho-Ho-Kus Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0229",
+    "name": "Leonia Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0230",
+    "name": "Little Ferry Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0231",
+    "name": "Lodi Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0232",
+    "name": "Lyndhurst Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0233",
+    "name": "Mahwah Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0234",
+    "name": "Maywood Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0235",
+    "name": "Midland Park Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0236",
+    "name": "Montvale Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0237",
+    "name": "Moonachie Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0238",
+    "name": "New Milford Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0239",
+    "name": "North Arlington Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0240",
+    "name": "Northvale Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0241",
+    "name": "Norwood Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0242",
+    "name": "Oakland Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0243",
+    "name": "Old Tappan Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0244",
+    "name": "Oradell Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0245",
+    "name": "Palisades Park Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0246",
+    "name": "Paramus Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0247",
+    "name": "Park Ridge Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0248",
+    "name": "Ramsey Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0249",
+    "name": "Ridgefield Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0250",
+    "name": "Ridgefield Park Village",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0251",
+    "name": "Ridgewood Village",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0252",
+    "name": "River Edge Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0253",
+    "name": "River Vale Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0254",
+    "name": "Rochelle Park Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0255",
+    "name": "Rockleigh Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0256",
+    "name": "Rutherford Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0257",
+    "name": "Saddle Brook Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0258",
+    "name": "Saddle River Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0259",
+    "name": "South Hackensack Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0260",
+    "name": "Teaneck Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0261",
+    "name": "Tenafly Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0262",
+    "name": "Teterboro Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0263",
+    "name": "Upper Saddle River Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0264",
+    "name": "Waldwick Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0265",
+    "name": "Wallington Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0266",
+    "name": "Washington Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0267",
+    "name": "Westwood Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0269",
+    "name": "Wood-Ridge Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0268",
+    "name": "Woodcliff Lake Borough",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0270",
+    "name": "Wyckoff Township",
+    "county": "Bergen"
+  },
+  {
+    "stateCode": "0301",
+    "name": "Bass River Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0302",
+    "name": "Beverly City",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0303",
+    "name": "Bordentown City",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0304",
+    "name": "Bordentown Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0305",
+    "name": "Burlington City",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0306",
+    "name": "Burlington Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0307",
+    "name": "Chesterfield Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0308",
+    "name": "Cinnaminson Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0309",
+    "name": "Delanco Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0310",
+    "name": "Delran Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0311",
+    "name": "Eastampton Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0312",
+    "name": "Edgewater Park Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0313",
+    "name": "Evesham Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0314",
+    "name": "Fieldsboro Borough",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0315",
+    "name": "Florence Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0316",
+    "name": "Hainesport Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0317",
+    "name": "Lumberton Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0318",
+    "name": "Mansfield Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0319",
+    "name": "Maple Shade Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0321",
+    "name": "Medford Lakes Borough",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0320",
+    "name": "Medford Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0322",
+    "name": "Moorestown Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0323",
+    "name": "Mount Holly Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0324",
+    "name": "Mount Laurel Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0325",
+    "name": "New Hanover Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0326",
+    "name": "North Hanover Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0327",
+    "name": "Palmyra Borough",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0328",
+    "name": "Pemberton Borough",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0329",
+    "name": "Pemberton Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0330",
+    "name": "Riverside Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0331",
+    "name": "Riverton Borough",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0332",
+    "name": "Shamong Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0333",
+    "name": "Southampton Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0334",
+    "name": "Springfield Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0335",
+    "name": "Tabernacle Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0336",
+    "name": "Washington Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0337",
+    "name": "Westampton Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0338",
+    "name": "Willingboro Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0339",
+    "name": "Woodland Township",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0340",
+    "name": "Wrightstown Borough",
+    "county": "Burlington"
+  },
+  {
+    "stateCode": "0401",
+    "name": "Audubon Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0402",
+    "name": "Audubon Park Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0403",
+    "name": "Barrington Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0404",
+    "name": "Bellmawr Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0405",
+    "name": "Berlin Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0406",
+    "name": "Berlin Township",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0407",
+    "name": "Brooklawn Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0408",
+    "name": "Camden City",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0409",
+    "name": "Cherry Hill Township",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0410",
+    "name": "Chesilhurst Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0411",
+    "name": "Clementon Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0412",
+    "name": "Collingswood Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0413",
+    "name": "Gibbsboro Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0414",
+    "name": "Gloucester City",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0415",
+    "name": "Gloucester Township",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0418",
+    "name": "Haddon Heights Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0416",
+    "name": "Haddon Township",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0417",
+    "name": "Haddonfield Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0419",
+    "name": "Hi-Nella Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0420",
+    "name": "Laurel Springs Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0421",
+    "name": "Lawnside Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0422",
+    "name": "Lindenwold Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0423",
+    "name": "Magnolia Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0424",
+    "name": "Merchantville Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0425",
+    "name": "Mount Ephraim Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0426",
+    "name": "Oaklyn Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0427",
+    "name": "Pennsauken Township",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0428",
+    "name": "Pine Hill Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0430",
+    "name": "Runnemede Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0431",
+    "name": "Somerdale Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0432",
+    "name": "Stratford Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0433",
+    "name": "Tavistock Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0434",
+    "name": "Voorhees Township",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0435",
+    "name": "Waterford Township",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0436",
+    "name": "Winslow Township",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0437",
+    "name": "Woodlynne Borough",
+    "county": "Camden"
+  },
+  {
+    "stateCode": "0501",
+    "name": "Avalon Borough",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0502",
+    "name": "Cape May City",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0503",
+    "name": "Cape May Point Borough",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0504",
+    "name": "Dennis Township",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0505",
+    "name": "Lower Township",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0506",
+    "name": "Middle Township",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0507",
+    "name": "North Wildwood City",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0508",
+    "name": "Ocean City",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0509",
+    "name": "Sea Isle City",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0510",
+    "name": "Stone Harbor Borough",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0511",
+    "name": "Upper Township",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0512",
+    "name": "West Cape May Borough",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0513",
+    "name": "West Wildwood Borough",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0514",
+    "name": "Wildwood City",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0515",
+    "name": "Wildwood Crest Borough",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0516",
+    "name": "Woodbine Borough",
+    "county": "Cape May"
+  },
+  {
+    "stateCode": "0601",
+    "name": "Bridgeton City",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0602",
+    "name": "Commercial Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0603",
+    "name": "Deerfield Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0604",
+    "name": "Downe Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0605",
+    "name": "Fairfield Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0606",
+    "name": "Greenwich Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0607",
+    "name": "Hopewell Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0608",
+    "name": "Lawrence Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0609",
+    "name": "Maurice River Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0610",
+    "name": "Millville City",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0611",
+    "name": "Shiloh Borough",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0612",
+    "name": "Stow Creek Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0613",
+    "name": "Upper Deerfield Township",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0614",
+    "name": "Vineland City",
+    "county": "Cumberland"
+  },
+  {
+    "stateCode": "0701",
+    "name": "Belleville Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0702",
+    "name": "Bloomfield Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0703",
+    "name": "Caldwell Borough",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0704",
+    "name": "Cedar Grove Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0705",
+    "name": "East Orange City",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0706",
+    "name": "Essex Fells Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0707",
+    "name": "Fairfield Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0708",
+    "name": "Glen Ridge Borough",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0709",
+    "name": "Irvington Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0710",
+    "name": "Livingston Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0711",
+    "name": "Maplewood Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0712",
+    "name": "Millburn Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0713",
+    "name": "Montclair Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0714",
+    "name": "Newark City",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0715",
+    "name": "North Caldwell Borough",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0716",
+    "name": "Nutley Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0717",
+    "name": "Orange City",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0718",
+    "name": "Roseland Borough",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0719",
+    "name": "South Orange Village",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0720",
+    "name": "Verona Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0721",
+    "name": "West Caldwell Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0722",
+    "name": "West Orange Township",
+    "county": "Essex"
+  },
+  {
+    "stateCode": "0801",
+    "name": "Clayton Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0802",
+    "name": "Deptford Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0803",
+    "name": "East Greenwich Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0804",
+    "name": "Elk Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0805",
+    "name": "Franklin Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0806",
+    "name": "Glassboro Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0807",
+    "name": "Greenwich Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0808",
+    "name": "Harrison Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0809",
+    "name": "Logan Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0810",
+    "name": "Mantua Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0811",
+    "name": "Monroe Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0812",
+    "name": "National Park Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0813",
+    "name": "Newfield Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0814",
+    "name": "Paulsboro Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0815",
+    "name": "Pitman Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0816",
+    "name": "South Harrison Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0817",
+    "name": "Swedesboro Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0818",
+    "name": "Washington Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0819",
+    "name": "Wenonah Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0820",
+    "name": "West Deptford Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0821",
+    "name": "Westville Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0822",
+    "name": "Woodbury City",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0823",
+    "name": "Woodbury Heights Borough",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0824",
+    "name": "Woolwich Township",
+    "county": "Gloucester"
+  },
+  {
+    "stateCode": "0901",
+    "name": "Bayonne City",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0902",
+    "name": "East Newark Borough",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0903",
+    "name": "Guttenberg Town",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0904",
+    "name": "Harrison Town",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0905",
+    "name": "Hoboken City",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0906",
+    "name": "Jersey City",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0907",
+    "name": "Kearny Town",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0908",
+    "name": "North Bergen Township",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0909",
+    "name": "Secaucus Town",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0910",
+    "name": "Union City",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0911",
+    "name": "Weehawken Township",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "0912",
+    "name": "West New York Town",
+    "county": "Hudson"
+  },
+  {
+    "stateCode": "1001",
+    "name": "Alexandria Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1002",
+    "name": "Bethlehem Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1003",
+    "name": "Bloomsbury Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1004",
+    "name": "Califon Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1005",
+    "name": "Clinton Town",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1006",
+    "name": "Clinton Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1007",
+    "name": "Delaware Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1008",
+    "name": "East Amwell Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1009",
+    "name": "Flemington Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1010",
+    "name": "Franklin Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1011",
+    "name": "Frenchtown Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1012",
+    "name": "Glen Gardner Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1013",
+    "name": "Hampton Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1014",
+    "name": "High Bridge Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1015",
+    "name": "Holland Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1016",
+    "name": "Kingwood Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1017",
+    "name": "Lambertville City",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1018",
+    "name": "Lebanon Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1019",
+    "name": "Lebanon Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1020",
+    "name": "Milford Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1021",
+    "name": "Raritan Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1022",
+    "name": "Readington Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1023",
+    "name": "Stockton Borough",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1024",
+    "name": "Tewksbury Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1025",
+    "name": "Union Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1026",
+    "name": "West Amwell Township",
+    "county": "Hunterdon"
+  },
+  {
+    "stateCode": "1101",
+    "name": "East Windsor Township",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1102",
+    "name": "Ewing Township",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1103",
+    "name": "Hamilton Township",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1104",
+    "name": "Hightstown Borough",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1105",
+    "name": "Hopewell Borough",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1106",
+    "name": "Hopewell Township",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1107",
+    "name": "Lawrence Township",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1108",
+    "name": "Pennington Borough",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1114",
+    "name": "Princeton",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1112",
+    "name": "Robbinsville Township",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1111",
+    "name": "Trenton City",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1113",
+    "name": "West Windsor Township",
+    "county": "Mercer"
+  },
+  {
+    "stateCode": "1201",
+    "name": "Carteret Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1202",
+    "name": "Cranbury Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1203",
+    "name": "Dunellen Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1204",
+    "name": "East Brunswick Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1205",
+    "name": "Edison Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1206",
+    "name": "Helmetta Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1207",
+    "name": "Highland Park Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1208",
+    "name": "Jamesburg Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1210",
+    "name": "Metuchen Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1211",
+    "name": "Middlesex Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1212",
+    "name": "Milltown Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1213",
+    "name": "Monroe Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1214",
+    "name": "New Brunswick City",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1215",
+    "name": "North Brunswick Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1209",
+    "name": "Old Bridge Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1216",
+    "name": "Perth Amboy City",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1217",
+    "name": "Piscataway Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1218",
+    "name": "Plainsboro Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1219",
+    "name": "Sayreville Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1220",
+    "name": "South Amboy City",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1221",
+    "name": "South Brunswick Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1222",
+    "name": "South Plainfield Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1223",
+    "name": "South River Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1224",
+    "name": "Spotswood Borough",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1225",
+    "name": "Woodbridge Township",
+    "county": "Middlesex"
+  },
+  {
+    "stateCode": "1330",
+    "name": "Aberdeen Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1301",
+    "name": "Allenhurst Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1302",
+    "name": "Allentown Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1303",
+    "name": "Asbury Park City",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1304",
+    "name": "Atlantic Highlands Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1305",
+    "name": "Avon-by-the-Sea Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1306",
+    "name": "Belmar Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1307",
+    "name": "Bradley Beach Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1308",
+    "name": "Brielle Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1309",
+    "name": "Colts Neck Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1310",
+    "name": "Deal Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1311",
+    "name": "Eatontown Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1312",
+    "name": "Englishtown Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1313",
+    "name": "Fair Haven Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1314",
+    "name": "Farmingdale Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1315",
+    "name": "Freehold Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1316",
+    "name": "Freehold Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1339",
+    "name": "Hazlet Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1317",
+    "name": "Highlands Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1318",
+    "name": "Holmdel Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1319",
+    "name": "Howell Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1320",
+    "name": "Interlaken Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1321",
+    "name": "Keansburg Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1322",
+    "name": "Keyport Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1347",
+    "name": "Lake Como Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1323",
+    "name": "Little Silver Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1324",
+    "name": "Loch Arbour Village",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1325",
+    "name": "Long Branch City",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1326",
+    "name": "Manalapan Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1327",
+    "name": "Manasquan Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1328",
+    "name": "Marlboro Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1329",
+    "name": "Matawan Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1331",
+    "name": "Middletown Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1332",
+    "name": "Millstone Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1333",
+    "name": "Monmouth Beach Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1335",
+    "name": "Neptune City Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1334",
+    "name": "Neptune Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1337",
+    "name": "Ocean Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1338",
+    "name": "Oceanport Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1340",
+    "name": "Red Bank Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1341",
+    "name": "Roosevelt Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1342",
+    "name": "Rumson Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1343",
+    "name": "Sea Bright Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1344",
+    "name": "Sea Girt Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1345",
+    "name": "Shrewsbury Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1346",
+    "name": "Shrewsbury Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1348",
+    "name": "Spring Lake Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1349",
+    "name": "Spring Lake Heights Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1336",
+    "name": "Tinton Falls Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1350",
+    "name": "Union Beach Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1351",
+    "name": "Upper Freehold Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1352",
+    "name": "Wall Township",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1353",
+    "name": "West Long Branch Borough",
+    "county": "Monmouth"
+  },
+  {
+    "stateCode": "1401",
+    "name": "Boonton Town",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1402",
+    "name": "Boonton Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1403",
+    "name": "Butler Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1404",
+    "name": "Chatham Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1405",
+    "name": "Chatham Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1406",
+    "name": "Chester Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1407",
+    "name": "Chester Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1408",
+    "name": "Denville Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1409",
+    "name": "Dover Town",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1410",
+    "name": "East Hanover Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1411",
+    "name": "Florham Park Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1412",
+    "name": "Hanover Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1413",
+    "name": "Harding Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1414",
+    "name": "Jefferson Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1415",
+    "name": "Kinnelon Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1416",
+    "name": "Lincoln Park Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1430",
+    "name": "Long Hill Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1417",
+    "name": "Madison Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1418",
+    "name": "Mendham Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1419",
+    "name": "Mendham Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1420",
+    "name": "Mine Hill Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1421",
+    "name": "Montville Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1423",
+    "name": "Morris Plains Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1422",
+    "name": "Morris Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1424",
+    "name": "Morristown Town",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1426",
+    "name": "Mount Arlington Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1427",
+    "name": "Mount Olive Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1425",
+    "name": "Mountain Lakes Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1428",
+    "name": "Netcong Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1429",
+    "name": "Parsippany-Troy Hills Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1431",
+    "name": "Pequannock Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1432",
+    "name": "Randolph Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1433",
+    "name": "Riverdale Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1434",
+    "name": "Rockaway Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1435",
+    "name": "Rockaway Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1436",
+    "name": "Roxbury Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1437",
+    "name": "Victory Gardens Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1438",
+    "name": "Washington Township",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1439",
+    "name": "Wharton Borough",
+    "county": "Morris"
+  },
+  {
+    "stateCode": "1501",
+    "name": "Barnegat Light Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1533",
+    "name": "Barnegat Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1502",
+    "name": "Bay Head Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1503",
+    "name": "Beach Haven Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1504",
+    "name": "Beachwood Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1505",
+    "name": "Berkeley Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1506",
+    "name": "Brick Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1508",
+    "name": "Eagleswood Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1509",
+    "name": "Harvey Cedars Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1510",
+    "name": "Island Heights Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1511",
+    "name": "Jackson Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1512",
+    "name": "Lacey Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1513",
+    "name": "Lakehurst Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1514",
+    "name": "Lakewood Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1515",
+    "name": "Lavallette Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1516",
+    "name": "Little Egg Harbor Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1517",
+    "name": "Long Beach Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1518",
+    "name": "Manchester Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1519",
+    "name": "Mantoloking Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1521",
+    "name": "Ocean Gate Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1520",
+    "name": "Ocean Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1522",
+    "name": "Pine Beach Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1523",
+    "name": "Plumsted Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1525",
+    "name": "Point Pleasant Beach Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1524",
+    "name": "Point Pleasant Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1526",
+    "name": "Seaside Heights Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1527",
+    "name": "Seaside Park Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1528",
+    "name": "Ship Bottom Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1529",
+    "name": "South Toms River Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1530",
+    "name": "Stafford Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1531",
+    "name": "Surf City Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1507",
+    "name": "Toms River Township",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1532",
+    "name": "Tuckerton Borough",
+    "county": "Ocean"
+  },
+  {
+    "stateCode": "1601",
+    "name": "Bloomingdale Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1602",
+    "name": "Clifton City",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1603",
+    "name": "Haledon Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1604",
+    "name": "Hawthorne Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1605",
+    "name": "Little Falls Township",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1606",
+    "name": "North Haledon Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1607",
+    "name": "Passaic City",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1608",
+    "name": "Paterson City",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1609",
+    "name": "Pompton Lakes Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1610",
+    "name": "Prospect Park Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1611",
+    "name": "Ringwood Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1612",
+    "name": "Totowa Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1613",
+    "name": "Wanaque Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1614",
+    "name": "Wayne Township",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1615",
+    "name": "West Milford Township",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1616",
+    "name": "Woodland Park Borough",
+    "county": "Passaic"
+  },
+  {
+    "stateCode": "1701",
+    "name": "Alloway Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1713",
+    "name": "Carneys Point Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1702",
+    "name": "Elmer Borough",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1703",
+    "name": "Elsinboro Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1704",
+    "name": "Lower Alloways Creek Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1705",
+    "name": "Mannington Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1706",
+    "name": "Oldmans Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1707",
+    "name": "Penns Grove Borough",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1708",
+    "name": "Pennsville Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1709",
+    "name": "Pilesgrove Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1710",
+    "name": "Pittsgrove Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1711",
+    "name": "Quinton Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1712",
+    "name": "Salem City",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1714",
+    "name": "Upper Pittsgrove Township",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1715",
+    "name": "Woodstown Borough",
+    "county": "Salem"
+  },
+  {
+    "stateCode": "1801",
+    "name": "Bedminster Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1802",
+    "name": "Bernards Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1803",
+    "name": "Bernardsville Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1804",
+    "name": "Bound Brook Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1805",
+    "name": "Branchburg Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1806",
+    "name": "Bridgewater Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1807",
+    "name": "Far Hills Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1808",
+    "name": "Franklin Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1809",
+    "name": "Green Brook Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1810",
+    "name": "Hillsborough Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1811",
+    "name": "Manville Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1812",
+    "name": "Millstone Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1813",
+    "name": "Montgomery Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1814",
+    "name": "North Plainfield Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1815",
+    "name": "Peapack-Gladstone Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1816",
+    "name": "Raritan Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1817",
+    "name": "Rocky Hill Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1818",
+    "name": "Somerville Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1819",
+    "name": "South Bound Brook Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1820",
+    "name": "Warren Township",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1821",
+    "name": "Watchung Borough",
+    "county": "Somerset"
+  },
+  {
+    "stateCode": "1901",
+    "name": "Andover Borough",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1902",
+    "name": "Andover Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1903",
+    "name": "Branchville Borough",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1904",
+    "name": "Byram Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1905",
+    "name": "Frankford Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1906",
+    "name": "Franklin Borough",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1907",
+    "name": "Fredon Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1908",
+    "name": "Green Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1909",
+    "name": "Hamburg Borough",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1910",
+    "name": "Hampton Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1911",
+    "name": "Hardyston Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1912",
+    "name": "Hopatcong Borough",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1913",
+    "name": "Lafayette Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1914",
+    "name": "Montague Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1915",
+    "name": "Newton Town",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1916",
+    "name": "Ogdensburg Borough",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1917",
+    "name": "Sandyston Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1918",
+    "name": "Sparta Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1919",
+    "name": "Stanhope Borough",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1920",
+    "name": "Stillwater Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1921",
+    "name": "Sussex Borough",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1922",
+    "name": "Vernon Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1923",
+    "name": "Walpack Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "1924",
+    "name": "Wantage Township",
+    "county": "Sussex"
+  },
+  {
+    "stateCode": "2001",
+    "name": "Berkeley Heights Township",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2002",
+    "name": "Clark Township",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2003",
+    "name": "Cranford Township",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2004",
+    "name": "Elizabeth City",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2005",
+    "name": "Fanwood Borough",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2006",
+    "name": "Garwood Borough",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2007",
+    "name": "Hillside Township",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2008",
+    "name": "Kenilworth Borough",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2009",
+    "name": "Linden City",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2010",
+    "name": "Mountainside Borough",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2011",
+    "name": "New Providence Borough",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2012",
+    "name": "Plainfield City",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2013",
+    "name": "Rahway City",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2014",
+    "name": "Roselle Borough",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2015",
+    "name": "Roselle Park Borough",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2016",
+    "name": "Scotch Plains Township",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2017",
+    "name": "Springfield Township",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2018",
+    "name": "Summit City",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2019",
+    "name": "Union Township",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2020",
+    "name": "Westfield Town",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2021",
+    "name": "Winfield Township",
+    "county": "Union"
+  },
+  {
+    "stateCode": "2101",
+    "name": "Allamuchy Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2102",
+    "name": "Alpha Borough",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2103",
+    "name": "Belvidere Town",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2104",
+    "name": "Blairstown Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2105",
+    "name": "Franklin Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2106",
+    "name": "Frelinghuysen Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2107",
+    "name": "Greenwich Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2108",
+    "name": "Hackettstown Town",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2109",
+    "name": "Hardwick Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2110",
+    "name": "Harmony Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2111",
+    "name": "Hope Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2112",
+    "name": "Independence Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2113",
+    "name": "Knowlton Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2114",
+    "name": "Liberty Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2115",
+    "name": "Lopatcong Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2116",
+    "name": "Mansfield Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2117",
+    "name": "Oxford Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2119",
+    "name": "Phillipsburg Town",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2120",
+    "name": "Pohatcong Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2121",
+    "name": "Washington Borough",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2122",
+    "name": "Washington Township",
+    "county": "Warren"
+  },
+  {
+    "stateCode": "2123",
+    "name": "White Township",
+    "county": "Warren"
+  }
+]

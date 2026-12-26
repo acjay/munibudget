@@ -1,6 +1,7 @@
 [
   {
     "key": "edison",
+    "stateCode": "1205",
     "place": "Edison",
     "kind": "township",
     "county": "Middlesex",
@@ -617,6 +618,7 @@
   },
   {
     "key": "highland-park",
+    "stateCode": "1207",
     "place": "Highland Park",
     "kind": "borough",
     "county": "Middlesex",
@@ -898,6 +900,7 @@
   },
   {
     "key": "metuchen",
+    "stateCode": "1210",
     "place": "Metuchen",
     "kind": "borough",
     "county": "Middlesex",
@@ -1522,6 +1525,7 @@
   },
   {
     "key": "piscataway",
+    "stateCode": "1217",
     "place": "Piscataway",
     "kind": "township",
     "county": "Middlesex",
@@ -2158,6 +2162,7 @@
   },
   {
     "key": "south-plainfield",
+    "stateCode": "1222",
     "place": "South Plainfield",
     "kind": "borough",
     "county": "Middlesex",
@@ -2762,6 +2767,7 @@
   },
   {
     "key": "woodbridge",
+    "stateCode": "1225",
     "place": "Woodbridge",
     "kind": "township",
     "county": "Middlesex",
