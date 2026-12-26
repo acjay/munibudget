@@ -178,7 +178,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
   const townPerResident = bodyPerResident(graph, 'town');
   const countyPerResident = bodyPerResident(graph, 'county');
   const districts = residentPaidDistricts(facts);
-  const hasImprovementDistrict = facts.levy.districts.some((district) => district.kind === 'improvement');
+  const improvementDistrictCount = facts.levy.districts.filter((district) => district.kind === 'improvement').length;
   const students = schools?.enrolled ?? null;
   const schoolSpending = schools?.spending ?? [];
 
@@ -397,8 +397,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                   {schools.costPerPupil && (
                     <p className="note">
                       The state’s own figure for the district is <MetricValue id="stateCostPerPupil" />. It is worked
-                      out from the state’s count of students and its own accounts, so it can differ a little from the
-                      sum above.
+                      out from the state’s count of students and its own accounts, so it can differ from the sum above.
                     </p>
                   )}
                   <h3 className="subsection">
@@ -509,10 +508,11 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
             taxes by each kind’s share of taxable value, and garbage taxes by homes.
           </li>
         )}
-        {hasImprovementDistrict && (
+        {improvementDistrictCount > 0 && (
           <li>
-            The town’s business improvement district is not counted here, because its tax appears to be paid by
-            businesses rather than residents. It is in the total at the top of the page.
+            {improvementDistrictCount === 1
+              ? 'The town’s business improvement district is not counted here, because its tax appears to be paid by businesses rather than residents. It is in the total at the top of the page.'
+              : 'The town’s business improvement districts are not counted here, because their taxes appear to be paid by businesses rather than residents. They are in the total at the top of the page.'}
           </li>
         )}
       </ul>

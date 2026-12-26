@@ -49,10 +49,6 @@ const municipalityRowSchema = z.object({
 
 const sourcePathRowSchema = z.object({ staged_path: z.string(), sha256: z.string(), source_id: sourceIdSchema });
 
-const nameCorrectionsSchema = z.object({
-  corrections: z.array(z.object({ code: z.string(), listed: z.string(), corrected: z.string() })),
-});
-
 const sourceRecordSchema = z.object({
   id: sourceIdSchema,
   title: z.string(),
@@ -70,10 +66,6 @@ type SourceRecord = z.infer<typeof sourceRecordSchema>;
  * protect a person. They are also about 250 MB each. The site links to the state's copy instead.
  */
 const PROPERTY_LIST_PREFIX = 'nj-taxation/mod-iv/';
-
-const unrecordedSourcesSchema = z.object({
-  sources: z.array(z.object({ id: sourceIdSchema, title: z.string(), publisher: z.string() })),
-});
 
 /** A town whose file the site cannot use, and why. */
 export type TownLeftOut = { name: string; reason: string };
@@ -143,25 +135,14 @@ export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFa
   return { towns: towns.sort((first, second) => first.place.localeCompare(second.place)), leftOut };
 }
 
-/**
- * Every municipality in the state, sorted by county and name. Takes the table of municipalities, and the
- * parsed JSON of `data/municipality-name-corrections.json`, whose corrections replace slips in the
- * state's list. Throws if a correction no longer matches the table, which means that it was fixed there
- * and the correction can go.
- */
-export function directoryFromSnapshot(municipalitiesCsv: string, correctionsJson: unknown): Municipality[] {
+/** Every municipality in the state, sorted by county and name, from the table of municipalities. */
+export function directoryFromSnapshot(municipalitiesCsv: string): Municipality[] {
   const rows = z.array(municipalityRowSchema).parse(csvParse(municipalitiesCsv));
-  const { corrections } = nameCorrectionsSchema.parse(correctionsJson);
-  for (const { code, listed } of corrections) {
-    if (rows.find((row) => row.muni_code === code)?.name !== listed) {
-      throw new Error(`The table no longer lists ${code} as "${listed}", so its name correction must be removed.`);
-    }
-  }
 
   return rows
     .map((row) => ({
       stateCode: row.muni_code,
-      name: corrections.find((correction) => correction.code === row.muni_code)?.corrected ?? row.name,
+      name: row.name,
       county: row.county,
     }))
     .sort((first, second) => first.county.localeCompare(second.county) || first.name.localeCompare(second.name));
@@ -194,16 +175,13 @@ export type SourceDescriptions = {
   /** The parsed JSON of each source record. */
   records: unknown[];
 
-  /** The parsed JSON of `data/unrecorded-sources.json`: the sources with no record yet. */
-  unrecorded: unknown;
-
   /** The data repository's list of source paths, as CSV text. */
   sourcePathsCsv: string;
 };
 
 /**
- * The sources with the given ids, sorted by id. Throws if a source has neither a record nor a
- * description among the unrecorded ones, or has both, or if its stored copy cannot be identified.
+ * The sources with the given ids, sorted by id. Throws if a source has no record, or if
+ * its stored copy cannot be identified.
  */
 export function sourcesFromRecords(ids: SourceId[], descriptions: SourceDescriptions): Source[] {
   const records = new Map(
@@ -212,33 +190,23 @@ export function sourcesFromRecords(ids: SourceId[], descriptions: SourceDescript
       .parse(descriptions.records)
       .map((record) => [record.id, record]),
   );
-  const { sources: unrecorded } = unrecordedSourcesSchema.parse(descriptions.unrecorded);
   const paths = z.array(sourcePathRowSchema).parse(csvParse(descriptions.sourcePathsCsv));
-  const recordedSince = unrecorded.find((source) => records.has(source.id));
-  if (recordedSince) {
-    throw new Error(`${recordedSince.id} has a source record now, so remove it from the unrecorded sources.`);
-  }
 
   return [...ids].sort().map((id) => {
     const record = records.get(id);
-    if (record) {
-      const { title, publisher, originalUrl, originalUnavailable } = record;
-
-      return {
-        id,
-        title,
-        publisher,
-        originalUrl: originalUnavailable === undefined ? originalUrl : null,
-        copy: copyOf(record, paths),
-      };
-    }
-
-    const description = unrecorded.find((source) => source.id === id);
-    if (!description) {
+    if (!record) {
       throw new Error(`There is no source record for ${id}.`);
     }
 
-    return { ...description, originalUrl: null, copy: null };
+    const { title, publisher, originalUrl, originalUnavailable } = record;
+
+    return {
+      id,
+      title,
+      publisher,
+      originalUrl: originalUnavailable === undefined ? originalUrl : null,
+      copy: copyOf(record, paths),
+    };
   });
 }
 

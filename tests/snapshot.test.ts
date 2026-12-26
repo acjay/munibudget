@@ -28,27 +28,23 @@ describe('sourcesFromRecords', () => {
     versions: [{ sha256, mediaType: 'application/pdf' }],
   };
   const sourcePathsCsv = `staged_path,sha256,source_id\nfolder/Table.PDF,${sha256},${id}\n`;
-  const unrecorded = { sources: [] };
 
   it('gives no address for a document that is no longer online, but keeps its stored copy', () => {
     const records = [{ ...record, originalUnavailable: '2026-12-26' }];
-    const [source] = sourcesFromRecords([id], { records, unrecorded, sourcePathsCsv });
+    const [source] = sourcesFromRecords([id], { records, sourcePathsCsv });
 
     expect(source.originalUrl).toBeNull();
     expect(source.copy).toEqual({ sha256, extension: 'pdf', mediaType: 'application/pdf' });
   });
 
-  it('refuses a source with no description, and one described twice', () => {
-    expect(() => sourcesFromRecords([id], { records: [], unrecorded, sourcePathsCsv })).toThrow(/no source record/);
-    expect(() =>
-      sourcesFromRecords([id], { records: [record], unrecorded: { sources: [record] }, sourcePathsCsv }),
-    ).toThrow(/has a source record now/);
+  it('refuses a source with no record', () => {
+    expect(() => sourcesFromRecords([id], { records: [], sourcePathsCsv })).toThrow(/no source record/);
   });
 
   it('refuses a source whose figures could have come from either of two files', () => {
     const twoFiles = `${sourcePathsCsv}folder/Table2.pdf,${'b'.repeat(64)},${id}\n`;
 
-    expect(() => sourcesFromRecords([id], { records: [record], unrecorded, sourcePathsCsv: twoFiles })).toThrow(
+    expect(() => sourcesFromRecords([id], { records: [record], sourcePathsCsv: twoFiles })).toThrow(
       /which stored file/,
     );
   });
@@ -57,7 +53,6 @@ describe('sourcesFromRecords', () => {
     const listId = 'nj-taxation/mod-iv/2025/statewide';
     const [source] = sourcesFromRecords([listId], {
       records: [{ ...record, id: listId }],
-      unrecorded,
       sourcePathsCsv: sourcePathsCsv.replace(id, listId),
     });
 
@@ -66,10 +61,14 @@ describe('sourcesFromRecords', () => {
 });
 
 describe('directoryFromSnapshot', () => {
-  it('refuses a name correction that the table no longer needs', () => {
-    const csv = 'muni_code,name,county,land_area_sq_mi\n0906,Jersey City,Hudson,14.7\n';
-    const fixed = { corrections: [{ code: '0906', listed: 'Jersey City City', corrected: 'Jersey City' }] };
+  it('sorts the municipalities by county, then name', () => {
+    const rows = ['0906,Jersey City,Hudson,14.7', '0901,Bayonne City,Hudson,5.8', '0102,Atlantic City,Atlantic,10.8'];
+    const csv = `muni_code,name,county,land_area_sq_mi\n${rows.join('\n')}\n`;
 
-    expect(() => directoryFromSnapshot(csv, fixed)).toThrow(/correction must be removed/);
+    expect(directoryFromSnapshot(csv).map((municipality) => municipality.name)).toEqual([
+      'Atlantic City',
+      'Bayonne City',
+      'Jersey City',
+    ]);
   });
 });

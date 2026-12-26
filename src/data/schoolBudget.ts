@@ -69,8 +69,9 @@ const SPENDING_CATEGORY_BY_ACCOUNT_PREFIX: [string, SchoolSpendingCategory][] = 
   ['11-000-252', 'administration'],
   ['11-000-26', 'buildings'],
   ['11-000-270', 'transportation'],
-  // Food services, and payments to charter schools.
+  // Food services, community programs, and payments to charter schools.
   ['11-000-310', 'other'],
+  ['11-800-330', 'other'],
   ['10-000', 'other'],
 ];
 

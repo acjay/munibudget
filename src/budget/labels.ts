@@ -99,7 +99,10 @@ export const SCHOOL_SPENDING_LABELS: Record<SchoolSpendingCategory, CategoryLabe
     name: 'Grant programs',
     description: 'Programs paid for by state and federal grants, such as state-funded preschool and special education.',
   },
-  other: { name: 'Other', description: 'Food services, and payments to charter schools for students who attend them.' },
+  other: {
+    name: 'Other',
+    description: 'Food services, community programs, and payments to charter schools for students who attend them.',
+  },
 };
 
 const COMPACT_MONEY = new Intl.NumberFormat('en-US', {

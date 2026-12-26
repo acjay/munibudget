@@ -597,7 +597,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     definition:
       'The parts of the school district’s budget that the state counts in its cost per pupil, divided by its students: classroom instruction, special education, student support, administration, buildings, benefits and other.',
     method:
-      'Worked out from the district’s budget, so it can differ a little from the state’s own figure, which uses the state’s count of students and its own accounts.',
+      'Worked out from the district’s budget, so it can differ from the state’s own figure, which uses the state’s count of students and its own accounts.',
     format: 'money',
     read: (town) => perStudent(town, (schools) => sumOf(groupByStateCost(schools.spending).countedByState)),
   },
@@ -858,7 +858,7 @@ function bodyProvenance(town: TownFacts, body: SpendingBody): Pick<MetricReading
         year: String(town.levy.year),
         sources: [...town.levy.sources, ...town.population.sources],
         caveat: town.levy.districts.some((district) => district.kind === 'improvement')
-          ? 'Its business improvement district is not counted.'
+          ? 'Its business improvement districts are not counted.'
           : undefined,
       };
   }

@@ -80,7 +80,6 @@ function readSourceRecords(folder: string, ids: SourceId[]): unknown[] {
  */
 export function buildSiteData(folder: string): SiteDataBuild {
   const files = readSnapshotFiles(folder);
-  const unrecorded = readJson('data/unrecorded-sources.json');
 
   /** The sources that some data cites. Throws if one is not described. */
   function sourcesOf(cited: unknown): Source[] {
@@ -88,7 +87,6 @@ export function buildSiteData(folder: string): SiteDataBuild {
 
     return sourcesFromRecords(ids, {
       records: readSourceRecords(folder, ids),
-      unrecorded,
       sourcePathsCsv: files.sourcePathsCsv,
     });
   }
@@ -98,10 +96,7 @@ export function buildSiteData(folder: string): SiteDataBuild {
   return {
     data: {
       towns,
-      municipalities: directoryFromSnapshot(
-        files.municipalitiesCsv,
-        readJson('data/municipality-name-corrections.json'),
-      ),
+      municipalities: directoryFromSnapshot(files.municipalitiesCsv),
       sources: sourcesOf([towns, MUNICIPALITY_LIST]),
     },
     leftOut,
