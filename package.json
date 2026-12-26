@@ -13,7 +13,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "data": "node scripts/build-town-data.ts && prettier --write src/data/towns.json src/data/municipalities.json src/data/sources.json",
-    "data:pull": "node scripts/pull-snapshot.ts"
+    "data:pull": "node scripts/pull-snapshot.ts",
+    "data:changes": "node scripts/print-data-changes.ts"
   },
   "dependencies": {
     "d3-sankey": "^0.12.3",

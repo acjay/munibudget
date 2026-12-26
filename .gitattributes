@@ -1,0 +1,6 @@
+# Files that commands copy or build, which GitHub leaves collapsed in a pull request's diff.
+# `npm run data:changes` lists what changed in them.
+data/snapshot/** linguist-generated
+src/data/towns.json linguist-generated
+src/data/municipalities.json linguist-generated
+src/data/sources.json linguist-generated

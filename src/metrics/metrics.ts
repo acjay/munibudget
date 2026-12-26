@@ -32,9 +32,11 @@ import {
   BODY_NAMES,
   bodyPerResident,
   buildLocalFlow,
+  FLOW_SOURCES,
   propertyTaxPerResident,
   SOURCE_LABELS,
   sourcePerResident,
+  SPENDING_BODIES,
   type FlowSource,
   type SpendingBody,
 } from '../budget/localFlow.ts';
@@ -893,6 +895,27 @@ export function metricFor(id: MetricId): Metric {
   }
 
   return { ...metric, kind: 'number' };
+}
+
+/** The id of every metric there is, including each member of the parameterized families. */
+export function allMetricIds(): MetricId[] {
+  return [
+    ...TRAIT_METRICS.map((metric) => metric.id),
+    ...FIXED_METRICS.map((metric) => metric.id),
+    ...FLOW_SOURCES.map((source): MetricId => `flowSource:${source}`),
+    ...SPENDING_BODIES.map((body): MetricId => `body:${body}`),
+    ...idsOf('schoolCategory', SCHOOL_SPENDING_LABELS),
+    ...idsOf('townCategory', APPROPRIATION_LABELS),
+    ...idsOf('levyShare', LEVY_BODY_LABELS),
+  ];
+}
+
+/** The ids of a family of metrics whose members have the given labels. */
+function idsOf<Family extends string, Member extends string>(
+  family: Family,
+  labels: Record<Member, unknown>,
+): `${Family}:${Member}`[] {
+  return (Object.keys(labels) as Member[]).map((member): `${Family}:${Member}` => `${family}:${member}`);
 }
 
 /** A town's value for a numeric metric, or null if its data is not collected. */
