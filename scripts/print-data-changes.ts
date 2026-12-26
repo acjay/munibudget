@@ -8,31 +8,14 @@
  */
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 
 import { describeChanges } from './data-changes.ts';
-import { fetchData, parsePin, PIN_FILE, readPin, type DataPin } from './data-pin.ts';
-import { buildSiteData, type SiteData } from './pulled-data.ts';
-
-/** The site's data as the pinned commit gives it. */
-function siteDataAt(pin: DataPin): SiteData {
-  const folder = mkdtempSync(join(tmpdir(), 'munibudget-data-'));
-  try {
-    fetchData(pin, folder);
-
-    return buildSiteData(folder);
-  } finally {
-    rmSync(folder, { recursive: true, force: true });
-  }
-}
+import { compareUrl, parsePin, PIN_FILE, readPin } from './data-pin.ts';
+import { siteDataAt } from './pulled-data.ts';
 
 const base = process.argv[2] ?? 'origin/main';
 const before = parsePin(execFileSync('git', ['show', `${base}:${PIN_FILE}`], { encoding: 'utf8' }));
 const after = readPin();
 
 console.log(describeChanges(siteDataAt(before), siteDataAt(after)));
-console.log(
-  `\n[All the changes in the data repository](https://github.com/${after.repository}/compare/${before.commit}...${after.commit})`,
-);
+console.log(`\n[All the changes in the data repository](${compareUrl(before, after)})`);

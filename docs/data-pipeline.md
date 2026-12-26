@@ -203,7 +203,7 @@ This repository's session. Its jobs, for data:
 
 - **ask for data by opening an issue** on `acjay/munibudget-data`, saying which figures and why;
 - **review the fetch session's pull requests,** using the checks' results and spot-checking figures against the stored files;
-- **move the site's pin** (`data.lock.json`) after data merges, in a pull request here.
+- **check the Update data pull request** after data merges, and change the code when the new data needs it.
 
 ### How they talk
 
@@ -226,10 +226,11 @@ A separate environment from this repository's, because it reaches government and
 
 These are changes to this repository, made once the data repository exists.
 
-- **A pinned commit, as fakestory pins its story.** `data.lock.json` names the data-repository commit that the site is built from, and `npm run data` downloads that commit and builds the site's data files from it. Neither the data nor those files are in git here. New data is a pull request that moves the pin, with a preview build; merging it publishes the data, and reverting it brings the old data back. It differs from fakestory in three ways:
+- **A pinned commit, as fakestory pins its story.** `data.lock.json` names the data-repository commit that the site is built from, and `npm run data` downloads that commit and builds the site's data files from it. Neither the data nor those files are in git here. New data is a pull request that moves the pin, with a preview build; merging it publishes the data, and reverting it brings the old data back. The **Update data** workflow opens that pull request, nightly or when run by hand from the Actions tab, and keeps the same one up to date. Closing it declines the data until it changes again. It differs from fakestory in four ways:
   - **The description lists the figures that change,** by town, before and after (`npm run data:changes`), because the data repository's own diffs are too long to compare by eye.
   - **A build with no data fails.** There is no invented stand-in, because the site must never show a figure that is not real.
   - **No token,** because the data repository is public.
+  - **New data can need new code,** for example when a field is renamed. The pull request then shows the error instead of the figures, and its build fails. The site session changes the code on another branch, and moves the pin there too.
 - **Sources as records, not text.** The drawer's "About this number" tab lists each source with its title and publisher, where in the file to look, and two links: **Original** (`originalUrl`) and **Copy we used** (`/source/<sha256>.<extension>`). OCR figures say so; derived figures show their calculation.
 - **Serving the copies.** The site's Worker gets a read-only binding to `munibudget-data` and a small script that serves `/source/<sha256>.<extension>` with caching that never expires, since a hash's contents never change. The bucket stays private.
 - **Coverage shown, not hidden.** Statewide tables cover all 564 towns, while town documents exist for some. The site can offer every town for the statewide figures, and must say which figures a town lacks and why, from the gaps records.

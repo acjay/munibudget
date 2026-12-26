@@ -1,0 +1,52 @@
+# Opens a pull request when acjay/munibudget-data has data that the site does not show yet, or updates the
+# one that is open. It lists the figures that change, by town, and merging it publishes them. See
+# "The site's side" in docs/data-pipeline.md, and scripts/open-data-update.sh, which does the work.
+#
+# It runs nightly, whenever main changes (so that the open pull request is built with the latest code), and
+# by hand: Actions, Update data, Run workflow.
+#
+# Needs "Allow GitHub Actions to create and approve pull requests" to be on, under Settings, Actions,
+# General. The data repository is public, so it needs no other token.
+name: Update data
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    # Nightly, at 08:23 UTC, which is the small hours in New Jersey.
+    - cron: '23 8 * * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+# One run at a time, so that two do not push the same branch.
+concurrency:
+  group: update-data
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # v7.0.1, pinned to its commit because a tag can be moved.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+
+      # v7.2.0, pinned for the same reason.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      - name: Open or update the pull request
+        run: bash scripts/open-data-update.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: data/update
+          PREVIEW_URL: https://data-update-munibudget.alanjay1.workers.dev
+          AUTOMATIC: ${{ github.event_name != 'workflow_dispatch' }}
