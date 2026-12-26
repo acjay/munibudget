@@ -331,21 +331,20 @@ section {
 }
 
 .flow-link {
-  fill: none;
-  stroke-opacity: 0.3;
-  transition: stroke-opacity 120ms;
+  fill-opacity: 0.3;
+  transition: fill-opacity 120ms;
 }
 
 .flow-link.is-lit {
-  stroke-opacity: 0.65;
+  fill-opacity: 0.65;
 }
 
 .flow-link.is-dim {
-  stroke-opacity: 0.1;
+  fill-opacity: 0.1;
 }
 
 .flow-link.is-muted {
-  stroke-opacity: 0.16;
+  fill-opacity: 0.16;
 }
 
 /* Under the residential highlight, the housing sources' labels are bold and their boxes inked. */

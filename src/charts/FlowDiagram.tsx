@@ -20,7 +20,7 @@
  * fits without scrolling sideways. Only if the screen is narrower still does it scroll.
  */
 
-import { sankey, sankeyLinkHorizontal, type SankeyLink, type SankeyNode } from 'd3-sankey';
+import { sankey, type SankeyLink, type SankeyNode } from 'd3-sankey';
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 
 import {
@@ -47,6 +47,9 @@ const ROW_HEIGHT = 42;
 
 /** Room above the top node and below the bottom one, in pixels, for half a label's height and more. */
 const VERTICAL_MARGIN = 12;
+
+/** The same in the compact layout, whose labels are up to three lines high. */
+const COMPACT_VERTICAL_MARGIN = 24;
 
 /** Room for the labels left of the sources and right of the last column, in pixels, by default. */
 const DEFAULT_LEFT_LABEL_ROOM = 190;
@@ -133,6 +136,30 @@ function colorOf(body: LocalBody | null): string {
   return body ? colorOfBody(body) : 'var(--flow-source)';
 }
 
+/**
+ * The outline of a band, as an SVG path: two curves, from the top and the bottom of where it leaves its
+ * source to where it reaches its target.
+ *
+ * It is a filled shape rather than a thick line, because a thick line that climbs steeply between two close
+ * columns, as a large band does on a phone, spreads out past the nodes at both ends.
+ */
+function bandPath(link: LaidOutLink): string {
+  // The layout has replaced each end's id with its node.
+  const [source, target] = [link.source, link.target] as [LaidOutNode, LaidOutNode];
+  const [startX, endX] = [source.x1 ?? 0, target.x0 ?? 0];
+  const middleX = (startX + endX) / 2;
+  const halfWidth = Math.max(1, link.width ?? 0) / 2;
+  const [startY, endY] = [link.y0 ?? 0, link.y1 ?? 0];
+
+  return [
+    `M${startX},${startY - halfWidth}`,
+    `C${middleX},${startY - halfWidth} ${middleX},${endY - halfWidth} ${endX},${endY - halfWidth}`,
+    `V${endY + halfWidth}`,
+    `C${middleX},${endY + halfWidth} ${middleX},${startY + halfWidth} ${startX},${startY + halfWidth}`,
+    'Z',
+  ].join('');
+}
+
 export function FlowDiagram({
   graph,
   label,
@@ -153,6 +180,7 @@ export function FlowDiagram({
   const width = Math.max(containerWidth, narrowest);
   const leftRoom = isCompact ? COMPACT_LEFT_LABEL_ROOM : leftLabelRoom;
   const rightRoom = isCompact ? COMPACT_RIGHT_LABEL_ROOM : rightLabelRoom;
+  const verticalMargin = isCompact ? COMPACT_VERTICAL_MARGIN : VERTICAL_MARGIN;
   const fullestColumn = Math.max(
     ...(['source', 'body', 'use'] as const).map(
       (column) => graph.nodes.filter((node) => node.column === column).length,
@@ -160,7 +188,7 @@ export function FlowDiagram({
   );
   const height = Math.max(
     MIN_HEIGHT,
-    fullestColumn * (isCompact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT) + 2 * VERTICAL_MARGIN,
+    fullestColumn * (isCompact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT) + 2 * verticalMargin,
   );
 
   // Fit the diagram to its container's width, down to the narrowest it can be drawn.
@@ -184,8 +212,8 @@ export function FlowDiagram({
       .nodeSort(null)
       .linkSort(null)
       .extent([
-        [leftRoom, VERTICAL_MARGIN],
-        [width - rightRoom, height - VERTICAL_MARGIN],
+        [leftRoom, verticalMargin],
+        [width - rightRoom, height - verticalMargin],
       ]);
 
     return generator({
@@ -197,7 +225,7 @@ export function FlowDiagram({
         value: link.perResident,
       })),
     });
-  }, [graph, width, height, leftRoom, rightRoom, isCompact]);
+  }, [graph, width, height, leftRoom, rightRoom, verticalMargin, isCompact]);
 
   const nodeName = (node: string | number | LaidOutNode): string => (typeof node === 'object' ? node.name : '');
 
@@ -208,7 +236,6 @@ export function FlowDiagram({
       onSelectNode(nodeId, event.currentTarget);
     }
   }
-  const drawLink = sankeyLinkHorizontal<NodeDatum, LinkDatum>();
 
   /**
    * How a link is drawn: lit or dimmed by what is pointed at; with nothing pointed at, lit or muted
@@ -252,10 +279,9 @@ export function FlowDiagram({
               return (
                 <path
                   key={key}
-                  d={drawLink(link) ?? undefined}
+                  d={bandPath(link)}
                   className={`flow-link is-${linkState(link)}`}
-                  stroke={colorOf(link.body)}
-                  strokeWidth={Math.max(1, link.width ?? 0)}
+                  fill={colorOf(link.body)}
                   onPointerMove={(event) => {
                     setHighlight({ kind: 'link', key });
                     handlers.onPointerMove(event);
