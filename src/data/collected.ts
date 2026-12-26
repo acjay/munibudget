@@ -32,6 +32,7 @@ import type {
   SpecialDistrictKind,
   TownFacts,
 } from './townFacts.ts';
+import { readDemographics } from './demographics.ts';
 import type { SourceId } from './sources.ts';
 import { schoolBudgetFrom, schoolDistrictSchema } from './schoolBudget.ts';
 
@@ -167,6 +168,17 @@ const municipalitySchema = z.object({
       }),
     }),
   }),
+  population_history: z
+    .array(
+      z.object({
+        year: z.number().int(),
+        population: z.number(),
+        kind: z.enum(['census', 'estimate']),
+        note: z.string().nullable().optional(),
+        sources: z.array(z.object({ id: z.string() })).min(1),
+      }),
+    )
+    .optional(),
   condominiums: z
     .object({
       year: z.number().int(),
@@ -455,6 +467,9 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
   const housing = municipality.census_acs.site_grouping.B25033_population_by_tenure.all_tenures;
   const debt = municipality.debt;
 
+  // The one table that the site always needs has a stricter shape, which does not name its rows.
+  const { B26001: _groupQuarters, ...surveyTables } = municipality.census_acs.tables;
+
   /** A figure whose year is the typical-home section's, from one of the Division of Taxation's yearly reports. */
   function ofHomeYear(figure: { value: number }, series: string, divisor = 1): SourcedFigure {
     return {
@@ -528,6 +543,20 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       family: incomeOf(municipality, 'B19113'),
       perCapita: incomeOf(municipality, 'B19301'),
     },
+    demographics: readDemographics(
+      {
+        years: municipality.census_acs.year,
+        tables: surveyTables,
+        sourceOf: (table) => censusTable(table.toLowerCase(), municipality.census_acs.year),
+      },
+      (municipality.population_history ?? []).map((count) => ({
+        year: count.year,
+        population: count.population,
+        kind: count.kind,
+        note: count.note ?? null,
+        sources: count.sources.map((source) => source.id),
+      })),
+    ),
     condominiums: condominiumsOf(municipality),
     typicalHome: {
       year: home.year,

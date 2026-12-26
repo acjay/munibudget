@@ -48,6 +48,12 @@ import {
   schoolCost,
   specialDistrictsLevy,
 } from '../budget/townFigures.ts';
+import {
+  DEMOGRAPHIC_SHARES,
+  type DemographicShare,
+  type MeasureEstimate,
+  type PopulationCount,
+} from '../data/demographics.ts';
 import type { SourceId } from '../data/sources.ts';
 import {
   LAST_GRADE_OF_HIGH_SCHOOL,
@@ -69,6 +75,10 @@ export type NumberMetricId =
   | 'medianHouseholdIncome'
   | 'medianFamilyIncome'
   | 'incomePerCapita'
+  | 'medianAge'
+  | 'householdSize'
+  | 'populationChange'
+  | `demographic:${DemographicShare}`
   | 'combinedBudgetTotal'
   | 'schoolBudgetTotal'
   | 'townBudgetTotal'
@@ -112,9 +122,11 @@ export type MetricId = NumberMetricId | TraitMetricId;
 
 /**
  * How a metric's values are written: dollars ("$6,566"), large dollar totals ("$61.2M"), a percentage
- * ("62%"), a tax rate ("2.46%"), a count ("15,144"), or an area ("2.8 square miles").
+ * ("62%"), a tax rate ("2.46%"), a count ("15,144"), an area ("2.8 square miles"), an age ("39.1"), an average
+ * number of people ("2.78"), or a change ("+8%").
  */
-export type MetricFormat = 'money' | 'moneyCompact' | 'percent' | 'rate' | 'count' | 'area';
+export type MetricFormat =
+  'money' | 'moneyCompact' | 'percent' | 'rate' | 'count' | 'area' | 'age' | 'averagePeople' | 'change';
 
 /** One town's value for a metric, a number unless it is a trait, with the year and the sources it comes from. */
 export type MetricReading<Value = number> = {
@@ -169,6 +181,13 @@ export type TraitMetric = MetricDescription & {
 /** Anything on the page that can be compared between towns. */
 export type Metric = NumberMetric | TraitMetric;
 
+/** Writes a change as a whole percentage with its sign, e.g. "+8%". */
+const CHANGE_FORMAT = new Intl.NumberFormat('en-US', {
+  style: 'percent',
+  maximumFractionDigits: 0,
+  signDisplay: 'exceptZero',
+});
+
 /** Writes a value in a metric's format. */
 export function formatMetric(format: MetricFormat, value: number): string {
   switch (format) {
@@ -184,6 +203,12 @@ export function formatMetric(format: MetricFormat, value: number): string {
       return formatPercent(value);
     case 'rate':
       return formatRate(value);
+    case 'age':
+      return value.toFixed(1);
+    case 'averagePeople':
+      return value.toFixed(2);
+    case 'change':
+      return CHANGE_FORMAT.format(value);
   }
 }
 
@@ -299,6 +324,32 @@ function incomeReading(income: CensusIncome | null): MetricReading | null {
   };
 }
 
+/** A reading of a median or an average from the Census, or null if it is not collected. */
+function measureReading(town: TownFacts, measure: MeasureEstimate | null): MetricReading | null {
+  return (
+    measure && {
+      value: measure.value,
+      year: `Census ${town.demographics.years}`,
+      sources: [...measure.sources],
+      caveat:
+        measure.marginOfError === null
+          ? undefined
+          : `The Census’s margin of error is ${measure.marginOfError} either way.`,
+    }
+  );
+}
+
+/** The census that the change in population is counted from, the last one before 2020. */
+const CHANGE_SINCE_YEAR = 2010;
+
+/** A town's count at the census that the change is from, and its latest one, or null if it lacks either. */
+function populationChangeCounts(town: TownFacts): { from: PopulationCount; latest: PopulationCount } | null {
+  const from = town.demographics.populationHistory.find((count) => count.year === CHANGE_SINCE_YEAR);
+  const latest = town.demographics.populationHistory.at(-1);
+
+  return from && latest && latest !== from ? { from, latest } : null;
+}
+
 /** The sum of some lines' amounts. */
 function sumOf(lines: { amount: number }[]): number {
   return lines.reduce((sum, line) => sum + line.amount, 0);
@@ -391,6 +442,10 @@ const TRAIT_METRICS: TraitMetric[] = [
   },
 ];
 
+/** How the figures about residents and their homes are made. */
+const SURVEY_METHOD =
+  'An estimate from the American Community Survey, which asks a sample of residents over five years.';
+
 /** The metrics with a fixed id, without their kind, which is always a number. */
 const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
   {
@@ -455,6 +510,40 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     method: 'An estimate from the American Community Survey, in the dollars of the survey’s last year.',
     format: 'money',
     read: (town) => incomeReading(town.income.perCapita),
+  },
+  {
+    id: 'medianAge',
+    name: 'Median age',
+    definition: 'The age that half of the town’s residents are younger than, and half are older than.',
+    method: SURVEY_METHOD,
+    format: 'age',
+    read: (town) => measureReading(town, town.demographics.medianAge),
+  },
+  {
+    id: 'householdSize',
+    name: 'People per household',
+    definition:
+      'The average number of people in a household, which is everyone who lives in one home, whether or not they are related.',
+    method: SURVEY_METHOD,
+    format: 'averagePeople',
+    read: (town) => measureReading(town, town.demographics.householdSize),
+  },
+  {
+    id: 'populationChange',
+    name: `Change in population since ${CHANGE_SINCE_YEAR}`,
+    definition: `How much the town’s population has grown or shrunk between the ${CHANGE_SINCE_YEAR} census and the Census Bureau’s latest estimate.`,
+    format: 'change',
+    read: (town) => {
+      const counts = populationChangeCounts(town);
+
+      return (
+        counts && {
+          value: counts.latest.population / counts.from.population - 1,
+          year: `${counts.from.year} to ${counts.latest.year}`,
+          sources: [...new Set([...counts.from.sources, ...counts.latest.sources])],
+        }
+      );
+    },
   },
   {
     id: 'combinedBudgetTotal',
@@ -989,6 +1078,107 @@ function levyShareMetric(body: LevyBody): NumberMetric {
   };
 }
 
+/** The name and meaning of each share of a town's residents, households or homes. */
+export const DEMOGRAPHIC_LABELS: Record<DemographicShare, { name: string; description: string }> = {
+  under18: { name: 'Under 18', description: 'The share of residents who are younger than 18.' },
+  from18To24: { name: '18 to 24', description: 'The share of residents who are 18 to 24 years old.' },
+  from25To44: { name: '25 to 44', description: 'The share of residents who are 25 to 44 years old.' },
+  from45To64: { name: '45 to 64', description: 'The share of residents who are 45 to 64 years old.' },
+  over65: { name: '65 and older', description: 'The share of residents who are 65 or older.' },
+  white: { name: 'White', description: 'The share of residents who are White alone, and not Hispanic or Latino.' },
+  asian: { name: 'Asian', description: 'The share of residents who are Asian alone, and not Hispanic or Latino.' },
+  black: {
+    name: 'Black',
+    description: 'The share of residents who are Black or African American alone, and not Hispanic or Latino.',
+  },
+  hispanic: {
+    name: 'Hispanic or Latino',
+    description: 'The share of residents who are Hispanic or Latino, of any race.',
+  },
+  twoOrMoreRaces: {
+    name: 'Two or more races',
+    description: 'The share of residents who are of two or more races, and not Hispanic or Latino.',
+  },
+  otherRace: {
+    name: 'Another race',
+    description:
+      'The share of residents who are American Indian, Alaska Native, Native Hawaiian, Pacific Islander or of some other race alone, and not Hispanic or Latino.',
+  },
+  marriedCouples: {
+    name: 'Married couples',
+    description: 'The share of households that are a married couple, with or without children or other relatives.',
+  },
+  otherFamilies: {
+    name: 'Other families',
+    description:
+      'The share of households whose members are related but are not a married couple, such as a single parent with children.',
+  },
+  livingAlone: { name: 'People living alone', description: 'The share of households that are one person.' },
+  otherHouseholds: {
+    name: 'Unrelated people',
+    description: 'The share of households of two or more people who are not related, such as unmarried partners.',
+  },
+  withChildren: {
+    name: 'Households with children',
+    description: 'The share of households with at least one person younger than 18.',
+  },
+  over65LivingAlone: {
+    name: 'People 65 or older living alone',
+    description: 'The share of households that are one person who is 65 or older.',
+  },
+  ownerOccupied: {
+    name: 'Homes that residents own',
+    description: 'The share of occupied homes, apartments included, that someone living there owns.',
+  },
+  renterOccupied: {
+    name: 'Homes that residents rent',
+    description: 'The share of occupied homes, apartments included, whose residents rent them.',
+  },
+  vacantHomes: {
+    name: 'Vacant homes',
+    description:
+      'The share of all homes, apartments included, that nobody lives in. It includes homes that are for sale or rent, and those used only part of the year.',
+  },
+  peopleInPoverty: {
+    name: 'People in poverty',
+    description:
+      'The share of residents whose household’s income is below the federal poverty level, which depends on its size. It leaves out people in college dormitories and institutions.',
+  },
+  familiesInPoverty: {
+    name: 'Families in poverty',
+    description: 'The share of families whose income is below the federal poverty level, which depends on their size.',
+  },
+};
+
+/** The number of percentage points in a whole. */
+const PERCENTAGE_POINTS = 100;
+
+/** A metric for one share of the town's residents, households or homes. */
+function demographicMetric(share: DemographicShare): NumberMetric {
+  const label = DEMOGRAPHIC_LABELS[share];
+
+  return {
+    kind: 'number',
+    id: `demographic:${share}`,
+    name: label.name,
+    definition: label.description,
+    method: SURVEY_METHOD,
+    format: 'percent',
+    read: (town) => {
+      const estimate = town.demographics.shares[share];
+
+      return (
+        estimate && {
+          value: estimate.share,
+          year: `Census ${town.demographics.years}`,
+          sources: [...estimate.sources],
+          caveat: `The margin of error is ${(estimate.marginOfError * PERCENTAGE_POINTS).toFixed(1)} percentage points either way.`,
+        }
+      );
+    },
+  };
+}
+
 /** The family of a parameterized id, and its parameter, e.g. `schoolCategory` and `instruction`. */
 function splitId(id: MetricId): [string, string] {
   const colon = id.indexOf(':');
@@ -1015,6 +1205,8 @@ export function metricFor(id: MetricId): Metric {
       return schoolCategoryMetric(parameter as SchoolSpendingCategory);
     case 'townCategory':
       return townCategoryMetric(parameter as AppropriationCategory);
+    case 'demographic':
+      return demographicMetric(parameter as DemographicShare);
     case 'levyShare':
       return levyShareMetric(parameter as LevyBody);
   }
@@ -1037,6 +1229,7 @@ export function allMetricIds(): MetricId[] {
     ...idsOf('schoolCategory', SCHOOL_SPENDING_LABELS),
     ...idsOf('townCategory', APPROPRIATION_LABELS),
     ...idsOf('levyShare', LEVY_BODY_LABELS),
+    ...DEMOGRAPHIC_SHARES.map((share): MetricId => `demographic:${share}`),
   ];
 }
 

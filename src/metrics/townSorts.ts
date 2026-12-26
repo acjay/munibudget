@@ -26,6 +26,7 @@ export const TOWN_SORTS = [
   { metric: 'populationDensity', label: 'Residents per square mile' },
   { metric: 'medianHouseholdIncome', label: 'Median household income' },
   { metric: 'incomePerCapita', label: 'Income per person' },
+  { metric: 'medianAge', label: 'Median age' },
   { metric: 'combinedBudgetTotal', label: 'Total local budget', countsBudgets: true },
   { metric: 'spendingPerResident', label: 'Spending per resident', countsBudgets: true },
   { metric: 'averageHomeBill', label: 'Average home’s tax bill' },

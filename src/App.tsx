@@ -45,6 +45,7 @@ import { Measures } from './sections/Measures.tsx';
 import { PerResident } from './sections/PerResident.tsx';
 import { PropertyTax } from './sections/PropertyTax.tsx';
 import { ResidentialTaxes } from './sections/ResidentialTaxes.tsx';
+import { Residents } from './sections/Residents.tsx';
 import { Sources } from './sections/Sources.tsx';
 import { TownChooser } from './sections/TownChooser.tsx';
 
@@ -298,6 +299,7 @@ function App(): ReactElement {
           <ResidentialTaxes facts={facts} />
           <PropertyTax facts={facts} />
           <Measures facts={facts} />
+          <Residents facts={facts} />
 
           <section>
             <h2>What would it cost me?</h2>
