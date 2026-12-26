@@ -719,6 +719,7 @@ h3.subsection {
 .header-button:focus-visible,
 .chooser button:focus-visible,
 .chooser input:focus-visible,
+.chooser select:focus-visible,
 .metric-drawer button:focus-visible,
 .body-card-more:focus-visible {
   outline: 2px solid var(--series-1);
@@ -740,16 +741,10 @@ h3.subsection {
   stroke-width: 2;
 }
 
-/* The header: the site's name, with the buttons that choose the town and those it is compared with. */
+/* The header: the site's name, with the button that opens the town chooser. */
 .site-name {
   margin: 0;
   font-weight: 650;
-}
-
-.header-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
 }
 
 .header-button {
@@ -767,12 +762,8 @@ h3.subsection {
   border-color: var(--text-primary);
 }
 
-.header-button.is-town {
-  font-weight: 600;
-}
-
 /* A downward chevron, drawn from two borders. */
-.header-button.is-town::after {
+.header-button::after {
   display: inline-block;
   width: 0.4em;
   height: 0.4em;
@@ -845,14 +836,18 @@ html:has(.chooser[open]) {
   outline: none;
 }
 
-.chooser-search {
-  padding: 0.25rem 1rem 0.75rem;
+/* The search box and the sort menu share a line where there is room. */
+.chooser-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0 1rem;
 }
 
 /* The text is at least 16px, below which iPhones zoom the page in on a focused field. */
-.chooser-search input {
+.chooser-tools input,
+.chooser-tools select {
   box-sizing: border-box;
-  width: 100%;
   height: 2.6rem;
   padding: 0 0.75rem;
   border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
@@ -862,20 +857,56 @@ html:has(.chooser[open]) {
   font: inherit;
 }
 
+.chooser-tools input {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.chooser-sort {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.chooser-sort select {
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+}
+
+.chooser-direction {
+  flex: none;
+  padding: 0 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.chooser-hint {
+  margin: 0;
+  padding: 0.5rem 1rem 0.6rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
 .chooser-chosen {
   padding: 0 1rem 0.75rem;
 }
 
-.chooser-chosen-summary {
+.chooser-summary {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 1rem;
 }
 
 .chooser-chosen p {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
+  margin: 0 0 0.4rem;
+  font-size: 0.95rem;
 }
 
 .chooser-chips {
@@ -975,7 +1006,7 @@ html:has(.chooser[open]) {
 }
 
 .chooser-county:hover,
-.chooser-entry:not(.is-unavailable):hover {
+.chooser-entry:not([aria-disabled]):hover {
   background: color-mix(in srgb, var(--text-primary) 8%, transparent);
 }
 
@@ -1045,6 +1076,78 @@ html:has(.chooser[open]) {
   padding-left: 1.25rem;
 }
 
+.chooser-towns.is-ranked {
+  columns: 1;
+}
+
+/* A town's row: the button that compares it, then the one that views it. */
+.chooser-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.chooser-row .chooser-entry {
+  flex: 1;
+  width: auto;
+  min-width: 0;
+}
+
+.chooser-entry-label {
+  min-width: 0;
+}
+
+.chooser-check {
+  margin-left: 0.5rem;
+}
+
+.chooser-entry-note {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.chooser-entry-value {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.chooser-view,
+.chooser-viewing {
+  flex: none;
+  box-sizing: border-box;
+  width: 4.4rem;
+  padding: 0.25rem 0;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.chooser-view {
+  border-color: color-mix(in srgb, var(--text-primary) 25%, transparent);
+  background: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.chooser-view:hover {
+  border-color: var(--text-primary);
+}
+
+.chooser-viewing {
+  background: var(--text-primary);
+  color: var(--surface);
+}
+
+.chooser-entry.is-focal {
+  font-weight: 700;
+  cursor: default;
+}
+
 .chooser-entry.is-chosen {
   font-weight: 700;
 }
@@ -1096,6 +1199,23 @@ html:has(.chooser[open]) {
   .chooser-counties,
   .chooser-towns {
     columns: 1;
+  }
+
+  /* The chips stay on one line that scrolls sideways, to leave room for the listing. */
+  .chooser-chips {
+    flex-wrap: nowrap;
+    margin: 0 -1rem;
+    padding: 0 1rem;
+    overflow-x: auto;
+  }
+
+  .chooser-chips > * {
+    flex: none;
+  }
+
+  .chooser-sort {
+    flex: 1 1 100%;
+    min-width: 0;
   }
 
   .chooser-done {

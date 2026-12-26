@@ -173,7 +173,7 @@ function NumberComparePanel({ metric }: { metric: NumberMetric }): ReactElement 
 function ComparePanel({ metric }: { metric: Metric }): ReactElement {
   const { compared } = useMetrics();
   if (compared.length === 0) {
-    return <p className="note">Choose towns to compare with, using the Compare button at the top of the page.</p>;
+    return <p className="note">Choose towns to compare with, using the button at the top of the page.</p>;
   }
 
   return metric.kind === 'trait' ? <TraitComparePanel metric={metric} /> : <NumberComparePanel metric={metric} />;

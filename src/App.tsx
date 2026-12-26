@@ -15,8 +15,8 @@
  * 6. What a new cost would come to on the average home's bill.
  * 7. Where the figures came from, and what is missing.
  *
- * The chosen town is the focal town. The header's two buttons open the town chooser (see `TownChooser`):
- * one to change the focal town, the other to choose up to five towns to compare it with. Everything underlined on the page can be tapped: it opens a drawer at the bottom
+ * The chosen town is the focal town. The header's button opens the town chooser (see `TownChooser`),
+ * for changing the focal town and choosing up to ten towns to compare it with. Everything underlined on the page can be tapped: it opens a drawer at the bottom
  * of the screen with what the number means, and the compared towns' values (see `MetricDrawer`).
  *
  * The focal town and the compared towns are kept in the address (`?town=metuchen&compare=edison,woodbridge`),
@@ -31,7 +31,12 @@ import { isMissingBudget, specialDistrictsLevy } from './budget/townFigures.ts';
 import { parseTowns, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
 import { nearestTowns } from './data/nearestTowns.ts';
 import townsJson from './data/towns.json';
-import { MAX_COMPARED_TOWNS, MetricContext, type MetricState } from './metrics/metricContext.ts';
+import {
+  DEFAULT_COMPARED_TOWNS,
+  MAX_COMPARED_TOWNS,
+  MetricContext,
+  type MetricState,
+} from './metrics/metricContext.ts';
 import { MetricDrawer } from './metrics/MetricDrawer.tsx';
 import { MetricValue } from './metrics/MetricValue.tsx';
 import type { MetricId } from './metrics/metrics.ts';
@@ -41,7 +46,7 @@ import { PerResident } from './sections/PerResident.tsx';
 import { PropertyTax } from './sections/PropertyTax.tsx';
 import { ResidentialTaxes } from './sections/ResidentialTaxes.tsx';
 import { Sources } from './sections/Sources.tsx';
-import { TownChooser, type ChooserPurpose } from './sections/TownChooser.tsx';
+import { TownChooser } from './sections/TownChooser.tsx';
 
 /** Every town collected so far, checked when the page loads, sorted by name. */
 const TOWNS = parseTowns(townsJson);
@@ -63,7 +68,7 @@ const compareParameterSchema = z
 
 /** The keys of the towns that a town is compared with until the reader chooses others: the nearest ones. */
 function defaultCompared(focal: TownFacts): string[] {
-  return nearestTowns(focal, TOWNS, MAX_COMPARED_TOWNS).map((town) => town.key);
+  return nearestTowns(focal, TOWNS, DEFAULT_COMPARED_TOWNS).map((town) => town.key);
 }
 
 /**
@@ -133,6 +138,9 @@ function SchoolsOpening({ facts }: { facts: TownFacts }): ReactElement {
   );
 }
 
+/** The most compared towns that the line under the town's name lists. With more, it gives their number. */
+const MOST_NAMES_IN_HINT = 5;
+
 /** Joins names into a phrase, e.g. "Edison, Highland Park and Woodbridge". */
 const NAME_LIST_FORMAT = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 
@@ -141,8 +149,7 @@ function App(): ReactElement {
   const [comparedKeys, setComparedKeys] = useState(() => comparedFromAddress(townFromAddress()));
   const [selectedMetric, setSelectedMetric] = useState<MetricId | null>(null);
 
-  // What the town chooser is open for, or null while it is closed.
-  const [chooserPurpose, setChooserPurpose] = useState<ChooserPurpose | null>(null);
+  const [isChooserOpen, setIsChooserOpen] = useState(false);
 
   // The number that opened the drawer, so that closing it can return keyboard focus there.
   const metricTriggerRef = useRef<HTMLElement | SVGElement | null>(null);
@@ -220,31 +227,26 @@ function App(): ReactElement {
         <header>
           <div className="header-row">
             <p className="site-name">munibudget</p>
-            <div className="header-buttons">
-              <button
-                type="button"
-                className="header-button is-town"
-                aria-haspopup="dialog"
-                aria-label={`${facts.place}: change town`}
-                onClick={() => setChooserPurpose('view')}
-              >
-                {facts.place}
-              </button>
-              <button
-                type="button"
-                className="header-button"
-                aria-haspopup="dialog"
-                onClick={() => setChooserPurpose('compare')}
-              >
-                Compare{comparedKeys.length > 0 && ` (${comparedKeys.length})`}
-              </button>
-            </div>
+            <button
+              type="button"
+              className="header-button"
+              aria-haspopup="dialog"
+              onClick={() => setIsChooserOpen(true)}
+            >
+              <span className="visually-hidden">Choose towns: </span>
+              <strong>{facts.place}</strong>
+              {compared.length > 0 && ` vs. ${compared.length} ${compared.length === 1 ? 'other' : 'others'}`}
+            </button>
           </div>
           <h1>{facts.place}</h1>
           <p className="page-hint">
             Tap anything underlined to see what it means
             {compared.length > 0 &&
-              ` and how ${facts.place} compares with ${NAME_LIST_FORMAT.format(compared.map((town) => town.place))}`}
+              ` and how ${facts.place} compares with ${
+                compared.length > MOST_NAMES_IN_HINT
+                  ? `${compared.length} other towns`
+                  : NAME_LIST_FORMAT.format(compared.map((town) => town.place))
+              }`}
             .
           </p>
           <p className="lede opening">
@@ -310,16 +312,15 @@ function App(): ReactElement {
         </div>
       </main>
       <MetricDrawer />
-      {chooserPurpose && (
+      {isChooserOpen && (
         <TownChooser
-          purpose={chooserPurpose}
           towns={TOWNS}
           focal={facts}
           compared={compared}
           onView={viewTown}
           onToggleCompared={toggleCompared}
           onClearCompared={() => setComparedKeys([])}
-          onClose={() => setChooserPurpose(null)}
+          onClose={() => setIsChooserOpen(false)}
         />
       )}
     </MetricContext.Provider>

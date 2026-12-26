@@ -1,25 +1,31 @@
 /**
- * The town chooser: a dialog for choosing the town to view, or the towns to compare it with, from every
- * New Jersey municipality. Its main pieces:
+ * The town chooser: a dialog for choosing the town to view and the towns to compare it with, from every New
+ * Jersey municipality. Its main pieces:
  *
- * - **A search box,** which filters the towns as the reader types.
- * - **The chosen towns,** when choosing towns to compare, with a button to remove each one.
+ * - **The summary,** which names the town being viewed and the towns it is compared with, with a button to
+ *   remove each one.
+ * - **The search box and the sort menu,** which filter and order the listing.
  * - **The listing,** which shows one of two panes: the counties, or the towns of one county or of all.
  *
  * ## Interaction design
+ *
+ * Tapping a town adds it to the comparison or removes it. The View button beside it makes it the town being
+ * viewed. Both take effect at once and leave the dialog open. The Done button closes it, and so do the
+ * close button, the Escape key and a click outside the dialog. Keyboard focus then returns to the button
+ * that opened it.
  *
  * The listing starts with the counties, and says how many towns are selected in those that have any.
  * Choosing a county, or "All counties", moves on to its towns, and a back button returns to the
  * counties. Typing a search while the counties are showing searches every town in the state. A search
  * inside a county stays there, and when other counties have matches too, a button offers to show them.
  *
- * A chosen town is in bold with a checkmark after its name. A town that cannot be chosen is gray, and a
+ * By name, towns are grouped under their counties. By a figure, such as population, they are in one list
+ * with their values, and the towns that the site has no figures for come after it. Choosing a figure while
+ * the counties are showing moves on to the towns of all counties.
+ *
+ * A compared town is in bold with a checkmark after its name. A town that cannot be chosen is gray, and a
  * tooltip says why: usually that the site has no data for it yet. The tooltip shows when a mouse is over
  * the town or a finger taps it. Screen readers get the same words as the button's description.
- *
- * Choosing a town to view closes the dialog. Choosing towns to compare takes effect at once and leaves
- * it open, so that several can be chosen; the Done button closes it. So do the close button, the Escape
- * key and a click outside the dialog, and keyboard focus then returns to the button that opened it.
  */
 
 import {
@@ -27,6 +33,7 @@ import {
   useId,
   useRef,
   useState,
+  type ChangeEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactElement,
@@ -34,9 +41,10 @@ import {
 } from 'react';
 
 import directoryJson from '../data/municipalities.json';
-import { parseDirectory, searchDirectory, type Municipality } from '../data/municipalityDirectory.ts';
+import { parseDirectory, searchDirectory, type CountyGroup, type Municipality } from '../data/municipalityDirectory.ts';
 import type { TownFacts } from '../data/townFacts.ts';
 import { MAX_COMPARED_TOWNS } from '../metrics/metricContext.ts';
+import { rankTowns, TOWN_SORTS, townSortMetric, type TownSort } from '../metrics/townSorts.ts';
 
 /** Every municipality in the state, checked when the page loads, sorted by county and name. */
 const DIRECTORY = parseDirectory(directoryJson);
@@ -53,12 +61,10 @@ type Tooltip = { text: string; left: number; top: number };
 /** The least room, in pixels, between a tooltip's center and the window's sides, so that its text fits. */
 const TOOLTIP_SIDE_ROOM = 120;
 
-/** What the chooser is for: choosing the town to view, or the towns to compare it with. */
-export type ChooserPurpose = 'view' | 'compare';
+/** The sort menu's value for the order by name. The other values are the figures' names. */
+const SORT_BY_NAME = 'name';
 
 type TownChooserProps = {
-  purpose: ChooserPurpose;
-
   /** The towns the site has data for. */
   towns: TownFacts[];
 
@@ -95,7 +101,6 @@ function selectedCount(count: number): string {
 }
 
 export function TownChooser({
-  purpose,
   towns,
   focal,
   compared,
@@ -106,6 +111,7 @@ export function TownChooser({
 }: TownChooserProps): ReactElement {
   const [query, setQuery] = useState('');
   const [chosenPane, setChosenPane] = useState<Pane>({ kind: 'counties' });
+  const [sort, setSort] = useState<TownSort>({ kind: 'name' });
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
   const headingId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -176,9 +182,27 @@ export function TownChooser({
     }
   }
 
+  /** Views a town. Its View button goes away, so keyboard focus moves to the heading. */
   function handleView(key: string): void {
     onView(key);
-    closeDialog();
+    headingRef.current?.focus();
+  }
+
+  function handleSortChange(event: ChangeEvent<HTMLSelectElement>): void {
+    const metric = townSortMetric(event.target.value);
+    setTooltip(null);
+    if (metric === null) {
+      setSort({ kind: 'name' });
+
+      return;
+    }
+
+    setSort({ kind: 'figure', metric, direction: sort.kind === 'figure' ? sort.direction : 'largestFirst' });
+
+    // The counties have no figures to sort by, so show every town.
+    if (pane.kind === 'counties') {
+      setChosenPane({ kind: 'towns', county: null });
+    }
   }
 
   /** Removes a chosen town. Its button goes away, so keyboard focus moves to the heading. */
@@ -198,11 +222,11 @@ export function TownChooser({
       return 'Not yet available';
     }
 
-    if (purpose === 'compare' && town.key === focal.key) {
+    if (town.key === focal.key) {
       return 'The town you are viewing';
     }
 
-    if (purpose === 'compare' && isFull && !compared.includes(town)) {
+    if (isFull && !compared.includes(town)) {
       return `${MAX_COMPARED_TOWNS} towns selected: remove one first`;
     }
 
@@ -217,53 +241,86 @@ export function TownChooser({
     setTooltip({ text, left: center, top });
   }
 
-  /** One municipality's button in the list. */
-  function renderEntry(municipality: Municipality): ReactElement {
-    const town = towns.find((candidate) => candidate.stateCode === municipality.stateCode);
+  /** The site's figures for a municipality, or undefined if it has none yet. */
+  function townOf(municipality: Municipality): TownFacts | undefined {
+    return towns.find((candidate) => candidate.stateCode === municipality.stateCode);
+  }
+
+  /**
+   * One municipality's row in the listing: a button that compares it, then a button that views it. `note` is
+   * shown under the name, and `value` at the end, in a list sorted by a figure.
+   */
+  function renderEntry(municipality: Municipality, note?: string, value?: string): ReactElement {
+    const town = townOf(municipality);
     const reason = unavailableReason(town);
-
-    // The button is marked as disabled rather than being disabled, since a disabled button gets no
-    // mouse events, which the tooltip needs. The Tab key skips it.
-    if (!town || reason !== null) {
-      return (
-        <button
-          type="button"
-          className="chooser-entry is-unavailable"
-          aria-disabled="true"
-          aria-description={reason ?? undefined}
-          tabIndex={-1}
-          onMouseEnter={(event) => showTooltip(event, reason ?? '')}
-          onMouseLeave={() => setTooltip(null)}
-          onClick={(event) => showTooltip(event, reason ?? '')}
-        >
-          <span className="chooser-entry-name">{municipality.name}</span>
-        </button>
-      );
-    }
-
-    const isChosen = purpose === 'view' ? town.key === focal.key : compared.includes(town);
+    const isFocal = town !== undefined && town.key === focal.key;
+    const isCompared = town !== undefined && compared.includes(town);
+    const label = (
+      <>
+        <span className="chooser-entry-label">
+          <span className="chooser-entry-name">
+            {municipality.name}
+            {isCompared && (
+              <span className="chooser-check" aria-hidden="true">
+                ✓
+              </span>
+            )}
+          </span>
+          {note && <span className="chooser-entry-note">{note}</span>}
+        </span>
+        {value && <span className="chooser-entry-value">{value}</span>}
+      </>
+    );
 
     return (
-      <button
-        type="button"
-        className={isChosen ? 'chooser-entry is-chosen' : 'chooser-entry'}
-        aria-pressed={purpose === 'compare' ? isChosen : undefined}
-        aria-current={purpose === 'view' && isChosen ? 'true' : undefined}
-        onClick={() => (purpose === 'view' ? handleView(town.key) : onToggleCompared(town.key))}
-      >
-        <span className="chooser-entry-name">{municipality.name}</span>
-        {isChosen && (
-          <span className="chooser-check" aria-hidden="true">
-            ✓
+      <div className="chooser-row">
+        {town && reason === null ? (
+          <button
+            type="button"
+            className={isCompared ? 'chooser-entry is-chosen' : 'chooser-entry'}
+            aria-pressed={isCompared}
+            onClick={() => onToggleCompared(town.key)}
+          >
+            {label}
+          </button>
+        ) : (
+          // The button is marked as disabled rather than being disabled, since a disabled button gets no
+          // mouse events, which the tooltip needs. The Tab key skips it.
+          <button
+            type="button"
+            className={isFocal ? 'chooser-entry is-focal' : 'chooser-entry is-unavailable'}
+            aria-disabled="true"
+            aria-description={reason ?? undefined}
+            tabIndex={-1}
+            onMouseEnter={(event) => showTooltip(event, reason ?? '')}
+            onMouseLeave={() => setTooltip(null)}
+            onClick={(event) => showTooltip(event, reason ?? '')}
+          >
+            {label}
+          </button>
+        )}
+        {isFocal && (
+          <span className="chooser-viewing" aria-hidden="true">
+            Viewing
           </span>
         )}
-      </button>
+        {town && !isFocal && (
+          <button
+            type="button"
+            className="chooser-view"
+            aria-label={`View ${town.place}`}
+            onClick={() => handleView(town.key)}
+          >
+            View
+          </button>
+        )}
+      </div>
     );
   }
 
   /** The pane of counties, each a button that leads to its towns. */
   function renderCounties(): ReactElement {
-    const selected = purpose === 'view' ? [focal] : compared;
+    const selected = [focal, ...compared];
 
     return (
       <>
@@ -295,6 +352,66 @@ export function TownChooser({
     );
   }
 
+  /** Towns grouped under their counties, by name. */
+  function renderByCounty(groups: CountyGroup[]): ReactElement[] {
+    return groups.map((group) => (
+      <section key={group.county} aria-label={`${group.county} County`}>
+        <h3>{group.county} County</h3>
+        <ul className="chooser-towns">
+          {group.municipalities.map((municipality) => (
+            <li key={municipality.stateCode}>{renderEntry(municipality)}</li>
+          ))}
+        </ul>
+      </section>
+    ));
+  }
+
+  /** Towns in one list in order of a figure, then those the site has no figures for. */
+  function renderByFigure(
+    groups: CountyGroup[],
+    county: string | null,
+    figureSort: Extract<TownSort, { kind: 'figure' }>,
+  ): ReactElement {
+    const found = groups.flatMap((group) => group.municipalities);
+    const available = found.map(townOf).filter((town): town is TownFacts => town !== undefined);
+    const unavailable = found.filter((municipality) => !townOf(municipality));
+
+    // Towns from several counties say which one each is in, as some share a name.
+    const noteFor = (municipality: Municipality): string | undefined =>
+      county === null ? municipality.county : undefined;
+
+    return (
+      <>
+        {available.length > 0 && (
+          <section aria-label={county === null ? 'All counties' : `${county} County`}>
+            <h3>{county === null ? 'All counties' : `${county} County`}</h3>
+            <ol className="chooser-towns is-ranked">
+              {rankTowns(available, figureSort.metric, figureSort.direction).map(({ town, value }) => {
+                const municipality = found.find((candidate) => candidate.stateCode === town.stateCode);
+
+                return (
+                  municipality && (
+                    <li key={town.key}>{renderEntry(municipality, noteFor(municipality), value ?? 'not collected')}</li>
+                  )
+                );
+              })}
+            </ol>
+          </section>
+        )}
+        {unavailable.length > 0 && (
+          <section aria-label="Not yet available">
+            <h3>Not yet available</h3>
+            <ul className="chooser-towns">
+              {unavailable.map((municipality) => (
+                <li key={municipality.stateCode}>{renderEntry(municipality, noteFor(municipality))}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </>
+    );
+  }
+
   /** The pane of towns that match the search, in one county or in all, grouped under their counties. */
   function renderTowns(county: string | null): ReactElement {
     const groups = searchDirectory(DIRECTORY, query, county);
@@ -311,16 +428,7 @@ export function TownChooser({
             ? `No towns match${county === null ? '' : ` in ${county} County`}.`
             : `${townCount(foundCount)} listed.`}
         </p>
-        {groups.map((group) => (
-          <section key={group.county} aria-label={`${group.county} County`}>
-            <h3>{group.county} County</h3>
-            <ul className="chooser-towns">
-              {group.municipalities.map((municipality) => (
-                <li key={municipality.stateCode}>{renderEntry(municipality)}</li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {sort.kind === 'name' ? renderByCounty(groups) : renderByFigure(groups, county, sort)}
         {foundElsewhere > 0 && (
           <button type="button" className="chooser-link" onClick={() => showPane({ kind: 'towns', county: null })}>
             {foundCount > 0 ? `Show ${foundElsewhere} more` : `Show ${townCount(foundElsewhere)}`} in other counties
@@ -342,14 +450,43 @@ export function TownChooser({
       <div className="chooser-content">
         <div className="chooser-header">
           <h2 id={headingId} ref={headingRef} tabIndex={-1}>
-            {purpose === 'view' ? 'Choose a town' : `Compare ${focal.place} with`}
+            Choose towns
           </h2>
           <button type="button" className="metric-drawer-close" aria-label="Close" onClick={closeDialog}>
             ×
           </button>
         </div>
 
-        <div className="chooser-search">
+        <div className="chooser-chosen">
+          <div className="chooser-summary">
+            <p role="status">
+              Viewing <strong>{focal.place}</strong>, compared with {townCount(compared.length)}
+              {isFull && ', the most at once'}.
+            </p>
+            {compared.length > 0 && (
+              <button type="button" className="chooser-link" onClick={handleClear}>
+                Clear
+              </button>
+            )}
+          </div>
+          {compared.length > 0 && (
+            <div className="chooser-chips">
+              {compared.map((town) => (
+                <button
+                  key={town.key}
+                  type="button"
+                  className="chooser-chip"
+                  aria-label={`Remove ${town.place}`}
+                  onClick={() => handleRemove(town.key)}
+                >
+                  {town.place} <span aria-hidden="true">×</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="chooser-tools">
           <input
             ref={searchRef}
             type="text"
@@ -364,37 +501,37 @@ export function TownChooser({
               setQuery(event.target.value);
             }}
           />
-        </div>
-
-        {purpose === 'compare' && (
-          <div className="chooser-chosen">
-            <div className="chooser-chosen-summary">
-              <p>
-                {compared.length} of {MAX_COMPARED_TOWNS} selected{isFull && '. Remove one to add another.'}
-              </p>
-              {compared.length > 0 && (
-                <button type="button" className="chooser-link" onClick={handleClear}>
-                  Clear all
-                </button>
-              )}
-            </div>
-            {compared.length > 0 && (
-              <div className="chooser-chips">
-                {compared.map((town) => (
-                  <button
-                    key={town.key}
-                    type="button"
-                    className="chooser-chip"
-                    aria-label={`Remove ${town.place}`}
-                    onClick={() => handleRemove(town.key)}
-                  >
-                    {town.place} <span aria-hidden="true">×</span>
-                  </button>
-                ))}
-              </div>
+          <div className="chooser-sort">
+            <select
+              aria-label="Sort towns by"
+              value={sort.kind === 'name' ? SORT_BY_NAME : sort.metric}
+              onChange={handleSortChange}
+            >
+              <option value={SORT_BY_NAME}>Sort by name</option>
+              {TOWN_SORTS.map((option) => (
+                <option key={option.metric} value={option.metric}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            {sort.kind === 'figure' && (
+              <button
+                type="button"
+                className="chooser-direction"
+                onClick={() =>
+                  setSort({
+                    ...sort,
+                    direction: sort.direction === 'largestFirst' ? 'smallestFirst' : 'largestFirst',
+                  })
+                }
+              >
+                {sort.direction === 'largestFirst' ? 'Largest first' : 'Smallest first'}
+              </button>
             )}
           </div>
-        )}
+        </div>
+
+        <p className="chooser-hint">Tap a town to compare it, or View to switch to it.</p>
 
         <div className="chooser-list" onScroll={() => setTooltip(null)}>
           <div
@@ -415,13 +552,11 @@ export function TownChooser({
           </div>
         )}
 
-        {purpose === 'compare' && (
-          <div className="chooser-footer">
-            <button type="button" className="chooser-done" onClick={closeDialog}>
-              Done
-            </button>
-          </div>
-        )}
+        <div className="chooser-footer">
+          <button type="button" className="chooser-done" onClick={closeDialog}>
+            Done
+          </button>
+        </div>
       </div>
     </dialog>
   );
