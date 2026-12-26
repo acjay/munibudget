@@ -8,7 +8,7 @@
  *
  * ## Interaction design
  *
- * The listing starts with the counties, and says how many towns are available in those that have any.
+ * The listing starts with the counties, and says how many towns are selected in those that have any.
  * Choosing a county, or "All counties", moves on to its towns, and a back button returns to the
  * counties. Typing a search while the counties are showing searches every town in the state. A search
  * inside a county stays there, and when other counties have matches too, a button offers to show them.
@@ -87,6 +87,11 @@ function countFound(query: string, county: string | null): number {
 /** A count of towns in words, e.g. "1 town" or "25 towns". */
 function townCount(count: number): string {
   return count === 1 ? '1 town' : `${count} towns`;
+}
+
+/** A count of selected towns in words, e.g. "2 selected", or nothing if there are none. */
+function selectedCount(count: number): string {
+  return count === 0 ? '' : `${count} selected`;
 }
 
 export function TownChooser({
@@ -198,7 +203,7 @@ export function TownChooser({
     }
 
     if (purpose === 'compare' && isFull && !compared.includes(town)) {
-      return `${MAX_COMPARED_TOWNS} towns chosen: remove one first`;
+      return `${MAX_COMPARED_TOWNS} towns selected: remove one first`;
     }
 
     return null;
@@ -258,6 +263,8 @@ export function TownChooser({
 
   /** The pane of counties, each a button that leads to its towns. */
   function renderCounties(): ReactElement {
+    const selected = purpose === 'view' ? [focal] : compared;
+
     return (
       <>
         <button
@@ -265,13 +272,11 @@ export function TownChooser({
           className="chooser-county is-all"
           onClick={() => showPane({ kind: 'towns', county: null })}
         >
-          All counties <span className="chooser-county-note">{townCount(DIRECTORY.length)}</span>
+          All counties <span className="chooser-county-note">{selectedCount(selected.length)}</span>
         </button>
         <ul className="chooser-counties">
           {COUNTY_GROUPS.map((group) => {
-            const availableCount = group.municipalities.filter((municipality) =>
-              towns.some((town) => town.stateCode === municipality.stateCode),
-            ).length;
+            const selectedHere = selected.filter((town) => town.county === group.county).length;
 
             return (
               <li key={group.county}>
@@ -280,8 +285,7 @@ export function TownChooser({
                   className="chooser-county"
                   onClick={() => showPane({ kind: 'towns', county: group.county })}
                 >
-                  {group.county}{' '}
-                  <span className="chooser-county-note">{availableCount > 0 && `${availableCount} available`}</span>
+                  {group.county} <span className="chooser-county-note">{selectedCount(selectedHere)}</span>
                 </button>
               </li>
             );
@@ -366,7 +370,7 @@ export function TownChooser({
           <div className="chooser-chosen">
             <div className="chooser-chosen-summary">
               <p>
-                {compared.length} of {MAX_COMPARED_TOWNS} chosen{isFull && '. Remove one to add another.'}
+                {compared.length} of {MAX_COMPARED_TOWNS} selected{isFull && '. Remove one to add another.'}
               </p>
               {compared.length > 0 && (
                 <button type="button" className="chooser-link" onClick={handleClear}>
