@@ -15,7 +15,7 @@ import { z } from 'zod';
 export const PIN_FILE = 'data.lock.json';
 
 /** The parts of the data repository that the site uses. Its scripts and other tables are left out. */
-const USED_PATHS = ['data/munibudget', 'data/tidy/municipalities.csv', 'sources'];
+const USED_PATHS = ['data/munibudget', 'data/tidy/municipalities.csv', 'data/boundaries', 'sources'];
 
 const pinSchema = z.object({
   /** The data repository, as owner/name. */
@@ -52,7 +52,8 @@ export function latestCommit(repository: string): string {
 /**
  * Downloads the files that the site uses from the data repository, at the pinned commit, into a new or empty
  * folder, with the same paths. The repository is public,
- * so this needs no token. Throws if the commit does not exist, lacks those files, or cannot be downloaded.
+ * so this needs no token. It passes over files that the commit does not have, as older ones lack some. Throws
+ * if the commit does not exist or cannot be downloaded.
  */
 export function fetchData({ repository, commit }: DataPin, folder: string): void {
   mkdirSync(folder, { recursive: true });
@@ -62,7 +63,10 @@ export function fetchData({ repository, commit }: DataPin, folder: string): void
 
   git('init', '--quiet');
   git('fetch', '--quiet', '--depth', '1', repositoryUrl(repository), commit);
-  git('checkout', '--quiet', 'FETCH_HEAD', '--', ...USED_PATHS);
+  const present = execFileSync('git', ['-C', folder, 'ls-tree', '--name-only', 'FETCH_HEAD', '--', ...USED_PATHS], {
+    encoding: 'utf8',
+  });
+  git('checkout', '--quiet', 'FETCH_HEAD', '--', ...present.trim().split('\n'));
 }
 
 function repositoryUrl(repository: string): string {

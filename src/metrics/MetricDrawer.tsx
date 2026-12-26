@@ -24,7 +24,7 @@ import { sourceWithId } from '../data/siteSources.ts';
 import { CopyLink, SourceLink } from '../sections/SourceLink.tsx';
 import { useMetrics } from './metricContext.ts';
 import {
-  formatMetric,
+  formatReading,
   formattedValue,
   metricFor,
   type Metric,
@@ -148,9 +148,7 @@ function NumberComparePanel({ metric }: { metric: NumberMetric }): ReactElement 
                 />
               )}
             </span>
-            <span className="metric-compare-value">
-              {reading ? formatMetric(metric.format, reading.value) : 'Not collected'}
-            </span>
+            <span className="metric-compare-value">{reading ? formatReading(metric, reading) : 'Not collected'}</span>
           </li>
         ))}
       </ul>
@@ -173,7 +171,7 @@ function NumberComparePanel({ metric }: { metric: NumberMetric }): ReactElement 
 function ComparePanel({ metric }: { metric: Metric }): ReactElement {
   const { compared } = useMetrics();
   if (compared.length === 0) {
-    return <p className="note">Choose towns to compare with, using the Compare button at the top of the page.</p>;
+    return <p className="note">Choose towns to compare with, using the button at the top of the page.</p>;
   }
 
   return metric.kind === 'trait' ? <TraitComparePanel metric={metric} /> : <NumberComparePanel metric={metric} />;

@@ -23,6 +23,7 @@ import type {
   AppropriationCategory,
   BudgetCategoryTotal,
   CensusEstimate,
+  CensusIncome,
   Condominiums,
   Location,
   MunicipalBudget,
@@ -60,6 +61,14 @@ const FIRST_YEAR_OF_COUNTY_ABSTRACTS = 2023;
 
 const valueSchema = z.object({ value: z.number() });
 const censusSchema = z.object({ estimate: z.number(), margin_of_error: z.number() });
+
+/** A row of a Census table. A median above the highest that the Census publishes is capped, with no margin of error. */
+const censusRowSchema = z.object({
+  row: z.string(),
+  estimate: z.number().nullable(),
+  margin_of_error: z.number().nullable(),
+  is_capped: z.boolean().optional(),
+});
 
 const budgetLineSchema = z.object({
   category: z.string(),
@@ -145,7 +154,9 @@ const municipalitySchema = z.object({
   school_district: schoolDistrictSchema.nullable().optional(),
   census_acs: z.object({
     year: z.string(),
-    tables: z.object({ B26001: z.object({ rows: z.array(censusSchema).min(1) }) }),
+    tables: z
+      .object({ B26001: z.object({ rows: z.array(censusSchema).min(1) }) })
+      .catchall(z.object({ rows: z.array(censusRowSchema) })),
     site_grouping: z.object({
       B25033_population_by_tenure: z.object({
         all_tenures: z.object({
@@ -178,6 +189,9 @@ export type CollectedContext = {
 
   /** The source of each file path that the towns' files cite. */
   sourceByPath: Map<string, SourceId>;
+
+  /** The state codes of towns that need their kind in their name, to tell them from another in their county. */
+  namesakeCodes: Set<string>;
 };
 
 type Municipality = z.infer<typeof municipalitySchema>;
@@ -214,7 +228,7 @@ const APPROPRIATION_CATEGORIES = new Set<string>([
 ]);
 
 /** A town's name split into its place and its kind, e.g. "Metuchen Borough" into "Metuchen" and "borough". */
-function splitName(name: string): { place: string; kind: string } {
+export function splitName(name: string): { place: string; kind: string } {
   const kind = MUNICIPALITY_KINDS.find((candidate) => name.endsWith(` ${candidate}`));
   if (!kind) {
     return { place: name, kind: 'municipality' };
@@ -341,10 +355,32 @@ const DISTRICT_KIND_WORDS: [string, SpecialDistrictKind][] = [
   ['fire', 'fire'],
   ['garbage', 'garbage'],
   ['improv', 'improvement'],
+  ['special imp', 'improvement'],
 ];
 
-/** The kind of a special district, from its name. Throws for a name that tells none of the kinds. */
-function districtKindOf(name: string): SpecialDistrictKind {
+/**
+ * The towns whose special district the state's abstract of ratables names only by the town, e.g. "SUMMIT,
+ * CITY". Each is an improvement district: the state's list of those has exactly one in each of these towns.
+ * See the New Jersey 2010 Improvement District Census, https://www.nj.gov/dca/dlps/pdf/id_census.pdf.
+ */
+const TOWNS_WITH_UNNAMED_IMPROVEMENT_DISTRICT = new Set([
+  'Cranford Township',
+  'New Providence Borough',
+  'Summit City',
+  'Westfield Town',
+]);
+
+/** Whether a district's name is only its town's, as in "CRANFORD, TWP". */
+function isNamedForTown(districtName: string, townName: string): boolean {
+  return districtName.split(',')[0].toLowerCase() === splitName(townName).place.toLowerCase();
+}
+
+/** The kind of a special district, from its name and its town's. Throws if they do not tell. */
+function districtKindOf(name: string, townName: string): SpecialDistrictKind {
+  if (TOWNS_WITH_UNNAMED_IMPROVEMENT_DISTRICT.has(townName) && isNamedForTown(name, townName)) {
+    return 'improvement';
+  }
+
   const match = DISTRICT_KIND_WORDS.find(([word]) => name.toLowerCase().includes(word));
   if (!match) {
     throw new Error(`The kind of the special district "${name}" is not one the site knows.`);
@@ -387,9 +423,30 @@ function condominiumsOf(municipality: Municipality): Condominiums | null {
   };
 }
 
+/** The highest income that the Census publishes a median for, in dollars. It prints one dollar more for any above it. */
+const HIGHEST_MEDIAN_INCOME = 250_000;
+
+/** The first row of a Census table of incomes, or null if the town's file does not have it. */
+function incomeOf(municipality: Municipality, table: 'B19013' | 'B19113' | 'B19301'): CensusIncome | null {
+  const census = municipality.census_acs;
+  const row = census.tables[table]?.rows[0];
+  if (!row || row.estimate === null) {
+    return null;
+  }
+
+  return {
+    value: row.is_capped ? HIGHEST_MEDIAN_INCOME : row.estimate,
+    isCapped: row.is_capped ?? false,
+    marginOfError: row.margin_of_error,
+    years: census.year,
+    sources: [censusTable(table.toLowerCase(), census.year)],
+  };
+}
+
 /** One town's entry, in the site's names and units. */
 function toTownFacts(municipality: Municipality, context: CollectedContext): TownFacts {
-  const { place, kind } = splitName(municipality.town.name);
+  const { place: shortPlace, kind } = splitName(municipality.town.name);
+  const place = context.namesakeCodes.has(municipality.town.dlgs_code) ? municipality.town.name : shortPlace;
   const population = municipality.site_opening.population;
   const levy = municipality.levy_split;
   const figures = levy.figures;
@@ -445,7 +502,7 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       ratePer100: figures.general_tax_rate_per_100.value,
       districts: (levy.special_and_fire_districts ?? []).map((district) => ({
         name: district.name,
-        kind: districtKindOf(district.name),
+        kind: districtKindOf(district.name, municipality.town.name),
         levy: district.levy,
       })),
     },
@@ -465,6 +522,11 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       inApartments: toEstimate(housing.apartments_5_or_more_units),
       inOtherHousing: toEstimate(housing.mobile_home_boat_rv_other),
       inGroupQuarters: toEstimate(municipality.census_acs.tables.B26001.rows[0]),
+    },
+    income: {
+      household: incomeOf(municipality, 'B19013'),
+      family: incomeOf(municipality, 'B19113'),
+      perCapita: incomeOf(municipality, 'B19301'),
     },
     condominiums: condominiumsOf(municipality),
     typicalHome: {

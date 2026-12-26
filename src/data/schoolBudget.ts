@@ -53,6 +53,7 @@ const SPENDING_CATEGORY_BY_ACCOUNT_PREFIX: [string, SchoolSpendingCategory][] = 
   ['11-1', 'instruction'],
   ['11-230-100', 'instruction'],
   ['11-240-100', 'instruction'],
+  ['11-3', 'instruction'],
   ['11-4', 'instruction'],
   ['13-', 'instruction'],
   // Attendance, health, guidance, curriculum, school libraries and teacher training.

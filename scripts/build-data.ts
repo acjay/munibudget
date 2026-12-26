@@ -1,5 +1,5 @@
 /**
- * Builds the site's data files, `towns.json`, `municipalities.json` and `sources.json` in `src/data/`, from
+ * Builds the site's data files, `towns.json`, `municipalities.json`, `sources.json` and `boundaries.json` in `src/data/`, from
  * the data repository at the pinned commit (see `scripts/data-pin.ts`). None of them is in git.
  *
  * Run it with `npm run data`. The build, the development server, the type check and the tests all run it
@@ -14,10 +14,14 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { buildTownMap } from './build-boundaries.ts';
 import { fetchData, readPin } from './data-pin.ts';
 import { buildSiteData } from './pulled-data.ts';
 
 const PULLED_FOLDER = 'data/pulled';
+
+/** Where the pulled data has every municipality's shape. */
+const BOUNDARIES_FILE = join(PULLED_FOLDER, 'data/boundaries/municipalities.geojson');
 
 /** Written once a download is complete: the commit that the folder holds. */
 const COMMIT_FILE = join(PULLED_FOLDER, '.commit');
@@ -34,6 +38,10 @@ const { data, leftOut } = buildSiteData(PULLED_FOLDER);
 for (const [name, contents] of Object.entries(data)) {
   writeFileSync(`src/data/${name}.json`, `${JSON.stringify(contents, null, 2)}\n`);
 }
+
+// The map is one long line, as nobody reads it.
+const townMap = buildTownMap(JSON.parse(readFileSync(BOUNDARIES_FILE, 'utf8')), data.municipalities);
+writeFileSync('src/data/boundaries.json', JSON.stringify(townMap));
 
 for (const { name, reason } of leftOut) {
   console.warn(`Left out ${name}, because its file has an error: ${reason}`);

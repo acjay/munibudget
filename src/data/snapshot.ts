@@ -13,7 +13,7 @@
 import { csvParse } from 'd3-dsv';
 import { z } from 'zod';
 
-import { townFactsFromCollected, type CollectedContext } from './collected.ts';
+import { splitName, townFactsFromCollected, type CollectedContext } from './collected.ts';
 import type { Municipality } from './municipalityDirectory.ts';
 import { sourceCopySchema, sourceIdSchema, type Source, type SourceCopy, type SourceId } from './sources.ts';
 import type { TownFacts } from './townFacts.ts';
@@ -93,6 +93,20 @@ function messageOf(error: unknown): string {
 }
 
 /**
+ * The codes of municipalities that share their place's name with another in their county, such as Chatham
+ * Borough and Chatham Township.
+ */
+function namesakeCodes(municipalities: z.infer<typeof municipalityRowSchema>[]): Set<string> {
+  const placeIn = (row: { name: string; county: string }): string => `${splitName(row.name).place}, ${row.county}`;
+  const counts = new Map<string, number>();
+  for (const row of municipalities) {
+    counts.set(placeIn(row), (counts.get(placeIn(row)) ?? 0) + 1);
+  }
+
+  return new Set(municipalities.filter((row) => (counts.get(placeIn(row)) ?? 0) > 1).map((row) => row.muni_code));
+}
+
+/**
  * Every town's facts. A town whose file has an error is left out, with the reason, so that it does not stop
  * the other towns from being shown. `checkTown` can refuse a town too, by throwing. Throws if no town at all
  * can be used, because then the fault is probably not in the towns.
@@ -108,6 +122,7 @@ export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFa
       ),
     ),
     sourceByPath: new Map(sourcePaths.map((row) => [row.staged_path, row.source_id])),
+    namesakeCodes: namesakeCodes(municipalities),
   };
 
   const towns: TownFacts[] = [];

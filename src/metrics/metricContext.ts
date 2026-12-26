@@ -11,7 +11,10 @@ import type { TownFacts } from '../data/townFacts.ts';
 import type { MetricId } from './metrics.ts';
 
 /** The most towns the focal town can be compared with at once. */
-export const MAX_COMPARED_TOWNS = 5;
+export const MAX_COMPARED_TOWNS = 10;
+
+/** How many towns, the nearest ones, the focal town is compared with until the reader chooses others. */
+export const DEFAULT_COMPARED_TOWNS = 5;
 
 /** What `useMetrics` gives: the towns, the open metric, and the functions that open and close it. */
 export type MetricState = {

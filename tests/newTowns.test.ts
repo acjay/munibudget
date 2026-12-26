@@ -12,7 +12,8 @@ import { combinedLocalBudget, isMissingBudget, schoolCost } from '../src/budget/
 import { nearestTowns } from '../src/data/nearestTowns.ts';
 import { townsFromSnapshot, type TownsRead } from '../src/data/snapshot.ts';
 import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
-import { allMetricIds, metricFor, readMetric } from '../src/metrics/metrics.ts';
+import townsJson from '../src/data/towns.json';
+import { allMetricIds, formatReading, metricFor, readMetric } from '../src/metrics/metrics.ts';
 
 const PULLED = 'data/pulled';
 const METUCHEN_FILE = `${PULLED}/data/munibudget/Metuchen-latest-finances-munibudget.json`;
@@ -143,5 +144,31 @@ describe('nearestTowns', () => {
   it('gives the nearest first, without the town itself, and those with no location last', () => {
     expect(nearestTowns(towns[3], towns, 5).map((town) => town.key)).toEqual(['near', 'far', 'unknown']);
     expect(nearestTowns(towns[3], towns, 1).map((town) => town.key)).toEqual(['near']);
+  });
+});
+
+describe('towns outside Middlesex County', () => {
+  const towns = parseTowns(townsJson);
+
+  it('tells apart two towns with the same name in the same county', () => {
+    const chathams = towns.filter((town) => town.place.startsWith('Chatham'));
+
+    expect(chathams.map((town) => town.key).sort()).toEqual(['chatham-borough', 'chatham-township']);
+    expect(new Set(chathams.map((town) => town.place)).size).toBe(2);
+  });
+
+  it('says "over" for a median income above the most that the Census Bureau reports', () => {
+    const millburn = towns.find((town) => town.key === 'millburn')!;
+    const metric = metricFor('medianHouseholdIncome');
+
+    expect(formatReading(metric, readMetric('medianHouseholdIncome', millburn)!)).toBe('over $250,000');
+  });
+
+  it('reads every kind of income for every town', () => {
+    for (const town of towns) {
+      for (const id of ['medianHouseholdIncome', 'medianFamilyIncome', 'incomePerCapita'] as const) {
+        expect(readMetric(id, town)?.value, `${town.place}, ${id}`).toBeGreaterThan(0);
+      }
+    }
   });
 });
