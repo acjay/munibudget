@@ -4,18 +4,25 @@
  * publishes new data, and reverting it brings the old data back.
  *
  * - `readPin` reads the pin, and `writePin` changes its commit.
- * - `fetchData` downloads the data repository's files that the site uses, at a commit.
+ * - `fetchData` downloads the data that the site uses, at a commit: the towns' files from R2, and the rest from
+ *   the repository.
  */
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { z } from 'zod';
 
+import { downloadTownFiles, INDEX_PATH, townFilesIn, TOWNS_FOLDER } from './town-files.ts';
+
 export const PIN_FILE = 'data.lock.json';
 
-/** The parts of the data repository that the site uses. Its scripts and other tables are left out. */
-const USED_PATHS = ['data/munibudget', 'data/tidy/municipalities.csv', 'data/boundaries', 'sources'];
+/**
+ * The parts of the data repository that the site uses, besides the towns' files. Its scripts and other tables
+ * are left out.
+ */
+const USED_PATHS = ['data/tidy/municipalities.csv', 'data/boundaries', 'sources'];
 
 const pinSchema = z.object({
   /** The data repository, as owner/name. */
@@ -50,12 +57,15 @@ export function latestCommit(repository: string): string {
 }
 
 /**
- * Downloads the files that the site uses from the data repository, at the pinned commit, into a new or empty
- * folder, with the same paths. The repository is public,
- * so this needs no token. It passes over files that the commit does not have, as older ones lack some. Throws
- * if the commit does not exist or cannot be downloaded.
+ * Downloads the data that the site uses, at the pinned commit, into a new or empty folder, with the data
+ * repository's paths. The towns' files come from R2, in the versions that the commit's index lists. A commit
+ * from before there was an index has them in the repository, so they come from there.
+ *
+ * The repository and the towns' files are public, so this needs no token. It passes over files that the
+ * commit does not have, as older ones lack some. Throws if the commit does not exist, and a `DownloadError`
+ * if a town's file cannot be downloaded.
  */
-export function fetchData({ repository, commit }: DataPin, folder: string): void {
+export async function fetchData({ repository, commit }: DataPin, folder: string): Promise<void> {
   mkdirSync(folder, { recursive: true });
   const git = (...words: string[]): void => {
     execFileSync('git', ['-C', folder, ...words], { stdio: ['ignore', 'ignore', 'inherit'] });
@@ -63,10 +73,21 @@ export function fetchData({ repository, commit }: DataPin, folder: string): void
 
   git('init', '--quiet');
   git('fetch', '--quiet', '--depth', '1', repositoryUrl(repository), commit);
-  const present = execFileSync('git', ['-C', folder, 'ls-tree', '--name-only', 'FETCH_HEAD', '--', ...USED_PATHS], {
-    encoding: 'utf8',
-  });
-  git('checkout', '--quiet', 'FETCH_HEAD', '--', ...present.trim().split('\n'));
+
+  /** Which of some paths the commit has. */
+  function presentOf(paths: string[]): string[] {
+    const names = execFileSync('git', ['-C', folder, 'ls-tree', '--name-only', 'FETCH_HEAD', '--', ...paths], {
+      encoding: 'utf8',
+    });
+
+    return names.split('\n').filter((name) => name !== '');
+  }
+
+  const hasIndex = presentOf([INDEX_PATH]).length > 0;
+  git('checkout', '--quiet', 'FETCH_HEAD', '--', ...presentOf([...USED_PATHS, hasIndex ? INDEX_PATH : TOWNS_FOLDER]));
+  if (hasIndex) {
+    await downloadTownFiles(townFilesIn(readFileSync(join(folder, INDEX_PATH), 'utf8')), folder);
+  }
 }
 
 function repositoryUrl(repository: string): string {

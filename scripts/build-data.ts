@@ -1,6 +1,6 @@
 /**
  * Builds the site's data files, `towns.json`, `municipalities.json`, `sources.json` and `boundaries.json` in `src/data/`, from
- * the data repository at the pinned commit (see `scripts/data-pin.ts`). None of them is in git.
+ * the data at the pinned commit of the data repository (see `scripts/data-pin.ts`). None of them is in git.
  *
  * Run it with `npm run data`. The build, the development server, the type check and the tests all run it
  * first. It keeps the downloaded data in `data/pulled/`, and downloads it again only when the pin changes.
@@ -30,7 +30,7 @@ const pin = readPin();
 const isPulled = existsSync(COMMIT_FILE) && readFileSync(COMMIT_FILE, 'utf8').trim() === pin.commit;
 if (!isPulled) {
   rmSync(PULLED_FOLDER, { recursive: true, force: true });
-  fetchData(pin, PULLED_FOLDER);
+  await fetchData(pin, PULLED_FOLDER);
   writeFileSync(COMMIT_FILE, `${pin.commit}\n`);
 }
 
