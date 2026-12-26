@@ -42,7 +42,8 @@ The plan keeps all of this. It moves it to the cloud, makes the source of every 
 
 | What                                       | Where                                          | Written by                    | Lifetime                |
 | ------------------------------------------ | ---------------------------------------------- | ----------------------------- | ----------------------- |
-| Files from the download session            | R2 bucket `munibudget-staging`                 | the download session          | until reorganized       |
+| Files from the download session            | R2 `munibudget-staging`, `2026-12/`            | the download session          | until a table uses each |
+| Files a person saves, on arrival           | R2 `munibudget-staging`, `saved/`              | the user                      | until registered        |
 | Original files                             | R2 `munibudget-data`, `files/`                 | the fetch session             | permanent               |
 | Large tables, OCR text                     | R2 `munibudget-data`, `tables/` and `derived/` | the fetch session             | replaced by new runs    |
 | The pipeline, recipes, source records      | `acjay/munibudget-data`                        | the fetch session             | permanent, versioned    |
@@ -54,7 +55,7 @@ The plan keeps all of this. It moves it to the cloud, makes the source of every 
 
 - **Key:** `files/<sha256>.<extension>`. The extension is for people; the hash identifies the file.
 - **Never overwritten or deleted.** When an agency republishes a file with changes, the new file gets a new hash and a new key, and both versions stay.
-- **What is kept:** every file a table cites, and every file a recipe needs to produce a table. MOD-IV tax lists are kept even though only their totals by class are used, because those totals cite them. Downloads that nothing uses are not kept.
+- **What is kept:** every file a table cites, and every file a recipe needs to produce a table. MOD-IV tax lists are kept even though only their totals by class are used, because those totals cite them. Downloads that nothing uses yet are not copied here: they stay in `munibudget-staging` until a table first uses them.
 
 ## Source records
 
@@ -176,7 +177,7 @@ The data repository also holds Claude Code skills for its routine jobs, in `.cla
 - `refresh-source`: run a recipe for a new year;
 - `ocr-documents`: the OCR steps, with their checks;
 - `register-saved-files`: take in files a person saved;
-- `reorganize-staging`: the one-time move described below.
+- `reorganize-staging`: the move described below, for the files in use now, and later for each file a table first uses.
 
 ## Files a person saves
 
@@ -194,7 +195,7 @@ A Claude Code cloud session working in `acjay/munibudget-data`, in its own cloud
 
 - take requests from the repository's issues, collect and process the data, and open a pull request for each;
 - keep the recipes current: a fetch that teaches it something updates the recipe in the same pull request;
-- do the one-time reorganization of staging.
+- do the one-time reorganization of staging, then move each remaining file across when a table first uses it.
 
 ### The site session
 
@@ -253,7 +254,9 @@ Steps in order, with who does each.
    4. adds the schemas and the new checks, and GitHub Actions to run them;
    5. moves the large tables and OCR text to R2.
 6. **The site session** adds the snapshot, the source links and the copy-serving Worker to the site, in pull requests here.
-7. **The user** deletes the staging bucket once the reorganization is confirmed.
+7. **The staging bucket stays.** `munibudget-staging` is not deleted once the reorganization is done, because it still has two uses:
+   - **Files that no table uses yet** stay there under `2026-12/`, which must not be deleted. The fetch session moves each one to `munibudget-data` when a table first uses it. [munibudget-data issue 4](https://github.com/acjay/munibudget-data/issues/4) lists them.
+   - **Files a person saves** still arrive there, under `saved/<issue number>/` (see "Files a person saves").
 8. **Then the queue,** one issue each, in an order the user sets. The download session's open items are a starting list: OCR of Tier 1's and Tier 3's scanned files, the files people must save (Highland Park first), Tier 4, and the items it lists as not started (fire district and county budgets, PILOT lists, who provides police, fire and other services, park restrooms).
 
 ### Reorganizing staging
@@ -267,7 +270,7 @@ For each file in the staging manifest, the fetch session:
    - not found, or blocked: the staged version only, and `originalUnavailable` where it is gone;
 3. uploads each new version to `munibudget-data` and writes the source record.
 
-Files that no table cites are listed on the issue, with their sizes, and the user decides which to keep. Files the manifest cannot place (no address recorded) are listed too, never guessed.
+Files that nothing uses yet are listed on an issue, with their sizes, and stay in staging. The user decided on 2026-12-26 to keep them all ([munibudget-data issue 4](https://github.com/acjay/munibudget-data/issues/4)). When a table first uses one, the fetch session takes it through the same three steps. Files the manifest cannot place (no address recorded) are listed too, never guessed.
 
 ## Instructions for the download session
 
@@ -289,7 +292,6 @@ This section is for the Claude Code session on the user's computer that built `n
 ## Open questions
 
 - **Should `acjay/munibudget-data` be public?** Its contents are public records, and a public repository lets readers check the work. The plan works either way.
-- **Which unused downloads to keep.** Statewide files for later tiers save fetching them again; the rest costs storage. The reorganization's report will show what they are.
 - **Network for the fetch environment:** unrestricted, or a list of hosts that grows with each town.
 - **The upload route** for files over the API's limit, once a first test shows whether there are any.
 - **The order of the queue** after the move: more OCR, files people must save, or Tier 4.
