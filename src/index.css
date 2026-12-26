@@ -1622,3 +1622,65 @@ html:has(.chooser[open]) {
   font-weight: 400;
   color: var(--text-secondary);
 }
+
+/* The population chart: columns 24px wide at most, rounded 4px at the top, each centered on its year. */
+.population-chart {
+  margin: 1rem 0 0;
+}
+
+.population-columns {
+  position: relative;
+  height: 13rem;
+  margin-bottom: 1.6rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.population-column {
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--position) * 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: min(calc(var(--slot) * 48%), 24px);
+  height: 100%;
+  transform: translateX(-50%);
+}
+
+/* The room above the tallest column is for its value. */
+.population-bar {
+  position: relative;
+  width: 100%;
+  height: calc((100% - 1.5rem) * var(--height));
+  border-radius: 4px 4px 0 0;
+  background: var(--bar);
+}
+
+.population-column.is-estimate .population-bar {
+  background: color-mix(in srgb, var(--bar) 55%, var(--surface));
+}
+
+.population-column:hover .population-bar,
+.population-column:focus-visible .population-bar {
+  filter: brightness(1.12);
+}
+
+.population-value,
+.population-year {
+  position: absolute;
+  left: 50%;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.population-value {
+  bottom: calc(100% + 0.2rem);
+  color: var(--text-primary);
+}
+
+.population-year {
+  top: calc(100% + 0.3rem);
+  color: var(--text-secondary);
+}

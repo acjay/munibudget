@@ -10,6 +10,7 @@
 
 import { z } from 'zod';
 
+import { demographicsSchema, type Demographics } from './demographics.ts';
 import { sourceIdsSchema, type SourceId } from './sources.ts';
 
 /** A figure from a source: its value, the year it describes, and where it came from. */
@@ -301,6 +302,7 @@ export type TownFacts = {
   taxBaseShares: TaxBaseShares;
   residents: Residents;
   income: Incomes;
+  demographics: Demographics;
   condominiums: Condominiums | null;
   typicalHome: TypicalHome;
 
@@ -449,6 +451,7 @@ export const townFactsSchema = z.object({
     family: censusIncomeSchema.nullable(),
     perCapita: censusIncomeSchema.nullable(),
   }),
+  demographics: demographicsSchema,
   condominiums: z
     .object({
       year: z.number().int(),
