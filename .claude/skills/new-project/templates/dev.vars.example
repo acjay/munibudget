@@ -1,3 +1,0 @@
-# Copy to .dev.vars for local development; git ignores it. In Cloudflare, these are the
-# Worker's secrets (docs/hosting.md). One line per secret, e.g.:
-# EXAMPLE_API_KEY=

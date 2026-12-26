@@ -1,11 +1,11 @@
 ---
 name: devops-sync
-description: Update this project's copy of the shared workflow and skills from the acjay/devops repository, and open a pull request with the result. Use when asked to update or sync the shared workflow, or after a change to acjay/devops. To start a new project, use new-project instead.
+description: Update this project's copy of the shared workflow and skills from the acjay/devops repository, and open a pull request with the result. Use when asked to update or sync the shared workflow, or after a change to acjay/devops. To start a new project, follow the new-project playbook in acjay/devops instead.
 ---
 
 # Sync the shared workflow
 
-To set up a new project, follow `new-project` instead. It runs this sync as one of its steps.
+To set up a new project, follow the [`new-project` playbook](https://github.com/acjay/devops/blob/main/new-project/SKILL.md) in acjay/devops instead. It runs this sync as one of its steps.
 
 This project's `.claude/devops/WORKFLOW.md`, and its shared skills, are copies from [acjay/devops](https://github.com/acjay/devops). The list of shared skills is in `.claude/devops/skills.txt`.
 
@@ -16,8 +16,8 @@ This project's `.claude/devops/WORKFLOW.md`, and its shared skills, are copies f
 A project with `.github/workflows/sync-devops.yml` syncs itself: when the shared files change, devops starts that workflow, which opens or updates a pull request. To sync at another time, run it by hand instead of following the steps below: **Actions** → **Sync devops** → **Run workflow**. Its header comment explains how it works, and why it never runs code from devops.
 
 - **Never merge its pull request, or switch it to `MODE: commit`, unless the user asks you to.** Their review is what keeps a change to devops from reaching the project unseen.
-- **If a project doesn't have it,** offer to add it (step 4 of `new-project`).
-- **The sync can't update the workflow file itself.** If it differs from the template, `.claude/skills/new-project/templates/sync-devops.yml`, by more than its `MODE` and any steps marked as the project's own, offer to update it in a pull request of its own.
+- **If a project doesn't have it,** offer to add it (step 4 of the `new-project` playbook).
+- **The sync can't update the workflow file itself.** If it differs from the template in acjay/devops, [`new-project/templates/sync-devops.yml`](https://github.com/acjay/devops/blob/main/new-project/templates/sync-devops.yml), by more than its `MODE` and any steps marked as the project's own, offer to update it in a pull request of its own.
 
 ## Steps, by hand
 
