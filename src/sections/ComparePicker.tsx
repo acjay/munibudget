@@ -45,7 +45,7 @@ export function ComparePicker({ towns, focal, comparedKeys, onToggle }: CompareP
             );
           })}
       </div>
-      <p className="compare-picker-hint">Tap any underlined number to see what it means and how these towns compare.</p>
+      <p className="compare-picker-hint">Tap anything underlined to see what it means and how these towns compare.</p>
     </div>
   );
 }

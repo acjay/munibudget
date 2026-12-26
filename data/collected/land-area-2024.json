@@ -1,0 +1,46 @@
+{
+  "_about": "Land area of each Tier 1 town, copied from land_area_sq_mi in data/tidy/municipalities.csv of acjay/munibudget-data (commit 92b4bcd). It excludes water.",
+  "year": 2024,
+  "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey",
+  "source_url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2024_Gazetteer/2024_gaz_cousubs_34.txt",
+  "source_sha256": "858cdb105d49188f827783dd34354ae3affd474b35e0b2e466b66d0bd3700779",
+  "source_locator": "column ALAND_SQMI, row by GEOID",
+  "towns": [
+    {
+      "name": "Edison Township",
+      "dlgs_code": "1205",
+      "geoid": "3402320230",
+      "land_area_sq_mi": 30.082
+    },
+    {
+      "name": "Highland Park Borough",
+      "dlgs_code": "1207",
+      "geoid": "3402331470",
+      "land_area_sq_mi": 1.821
+    },
+    {
+      "name": "Metuchen Borough",
+      "dlgs_code": "1210",
+      "geoid": "3402345690",
+      "land_area_sq_mi": 2.837
+    },
+    {
+      "name": "Piscataway Township",
+      "dlgs_code": "1217",
+      "geoid": "3402359010",
+      "land_area_sq_mi": 18.794
+    },
+    {
+      "name": "South Plainfield Borough",
+      "dlgs_code": "1222",
+      "geoid": "3402369390",
+      "land_area_sq_mi": 8.296
+    },
+    {
+      "name": "Woodbridge Township",
+      "dlgs_code": "1225",
+      "geoid": "3402382000",
+      "land_area_sq_mi": 23.258
+    }
+  ]
+}

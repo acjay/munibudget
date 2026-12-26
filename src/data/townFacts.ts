@@ -229,6 +229,9 @@ export type TownFacts = {
 
   population: { value: number; marginOfError: number; years: string; source: string };
 
+  /** The town's land area in square miles, without its water. */
+  landArea: SourcedFigure;
+
   /** The adopted budget for the collected year, or the nearest year with one; null if none was readable. */
   budget: MunicipalBudget | null;
 
@@ -317,6 +320,7 @@ export const townFactsSchema = z.object({
     years: z.string(),
     source: z.string(),
   }),
+  landArea: sourcedFigureSchema.extend({ value: z.number().positive() }),
   budget: z
     .object({
       year: z.number().int(),

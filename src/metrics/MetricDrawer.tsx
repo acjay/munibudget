@@ -1,9 +1,10 @@
 /**
- * The metric drawer: a panel fixed to the bottom of the screen that explains the number the reader
- * last tapped. It has two tabs:
+ * The metric drawer: a panel fixed to the bottom of the screen that explains the number or
+ * fact the reader last tapped. It has two tabs:
  *
  * - **Compare:** the focal town's value next to the compared towns' values, largest first, with a bar
- *   for each and a line saying where the focal town ranks.
+ *   for each and a line saying where the focal town ranks. A fact that is a word, such as the
+ *   county, has no bars or rank: towns that share the focal town's value come first.
  * - **About:** what the number is, how the site works it out, and the years and sources of the focal
  *   town's value.
  *
@@ -20,12 +21,24 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 
 import type { TownFacts } from '../data/townFacts.ts';
 import { useMetrics } from './metricContext.ts';
-import { formatMetric, metricFor, type Metric, type MetricReading } from './metrics.ts';
+import {
+  formatMetric,
+  formattedValue,
+  metricFor,
+  type Metric,
+  type MetricReading,
+  type NumberMetric,
+  type TraitMetric,
+} from './metrics.ts';
 
 /** The drawer's tabs, in order. */
 type DrawerTab = 'compare' | 'about';
 
-const TAB_LABELS: Record<DrawerTab, string> = { compare: 'Compare towns', about: 'About this number' };
+/** The tabs' labels, for a metric that is a number and for one that is a word. */
+const TAB_LABELS: Record<Metric['kind'], Record<DrawerTab, string>> = {
+  number: { compare: 'Compare towns', about: 'About this number' },
+  trait: { compare: 'Compare towns', about: 'What this means' },
+};
 
 const TABS: DrawerTab[] = ['compare', 'about'];
 
@@ -48,7 +61,7 @@ function ordinal(rank: number): string {
 type ComparisonRow = { town: TownFacts; reading: MetricReading | null; isFocal: boolean };
 
 /** The comparison's rows: towns with a value, largest first, then towns without one. */
-function comparisonRows(metric: Metric, focal: TownFacts, compared: TownFacts[]): ComparisonRow[] {
+function comparisonRows(metric: NumberMetric, focal: TownFacts, compared: TownFacts[]): ComparisonRow[] {
   const rows = [focal, ...compared].map((town) => ({ town, reading: metric.read(town), isFocal: town === focal }));
 
   return rows.sort((first, second) => {
@@ -79,17 +92,41 @@ function rankSentence(rows: ComparisonRow[], focal: TownFacts): string | null {
   return `${focal.place} is ${ordinal(position + 1)} highest of the ${withValues.length} towns shown.`;
 }
 
-/** The Compare tab: every town's value, with bars on one scale. */
-function ComparePanel({ metric }: { metric: Metric }): ReactElement {
+/** The Compare tab for a metric that is a word: each town's value, the focal town and those that share it first. */
+function TraitComparePanel({ metric }: { metric: TraitMetric }): ReactElement {
+  const { focal, compared } = useMetrics();
+  const focalValue = metric.read(focal).value;
+  const rows = [focal, ...compared].map((town) => ({ town, value: metric.read(town).value }));
+  const matching = rows.filter((row) => row.value === focalValue);
+  const others = rows
+    .filter((row) => row.value !== focalValue)
+    .sort((first, second) => first.value.localeCompare(second.value));
+
+  return (
+    <>
+      <p className="metric-rank">{metric.summarize({ town: focal, matching: matching.length, shown: rows.length })}</p>
+      <ul className="metric-compare" aria-label={`${metric.name}, by town`}>
+        {[...matching, ...others].map(({ town, value }) => (
+          <li
+            key={town.key}
+            className={town === focal ? 'metric-compare-row is-trait is-focal' : 'metric-compare-row is-trait'}
+          >
+            <span className="metric-compare-name">{town.place}</span>
+            <span>{value}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+/** The Compare tab for a number: every town's value, with bars on one scale. */
+function NumberComparePanel({ metric }: { metric: NumberMetric }): ReactElement {
   const { focal, compared } = useMetrics();
   const rows = comparisonRows(metric, focal, compared);
   const scaleMax = Math.max(...rows.map((row) => Math.abs(row.reading?.value ?? 0)));
   const focalYear = metric.read(focal)?.year;
   const sentence = rankSentence(rows, focal);
-
-  if (compared.length === 0) {
-    return <p className="note">Choose towns to compare with, under the town’s name at the top of the page.</p>;
-  }
 
   return (
     <>
@@ -128,6 +165,16 @@ function ComparePanel({ metric }: { metric: Metric }): ReactElement {
       )}
     </>
   );
+}
+
+/** The Compare tab: the focal town next to the compared towns, or how to choose some if there are none. */
+function ComparePanel({ metric }: { metric: Metric }): ReactElement {
+  const { compared } = useMetrics();
+  if (compared.length === 0) {
+    return <p className="note">Choose towns to compare with, under the town’s name at the top of the page.</p>;
+  }
+
+  return metric.kind === 'trait' ? <TraitComparePanel metric={metric} /> : <NumberComparePanel metric={metric} />;
 }
 
 /** The About tab: the metric's definition, method, and the focal town's years and sources. */
@@ -225,7 +272,7 @@ export function MetricDrawer(): ReactElement | null {
             {metric.name}
           </h2>
           <p className="metric-drawer-value">
-            {focal.place}: <strong>{reading ? formatMetric(metric.format, reading.value) : 'not collected'}</strong>
+            {focal.place}: <strong>{formattedValue(metric, focal) ?? 'not collected'}</strong>
             {reading && <span className="metric-drawer-year"> · {reading.year}</span>}
           </p>
         </div>
@@ -234,7 +281,7 @@ export function MetricDrawer(): ReactElement | null {
         </button>
       </div>
 
-      <div className="metric-drawer-tabs" role="tablist" aria-label="About the number">
+      <div className="metric-drawer-tabs" role="tablist" aria-label={metric.name}>
         {TABS.map((candidate) => (
           <button
             key={candidate}
@@ -251,7 +298,7 @@ export function MetricDrawer(): ReactElement | null {
             onClick={() => setTab(candidate)}
             onKeyDown={handleTabKeyDown}
           >
-            {TAB_LABELS[candidate]}
+            {TAB_LABELS[metric.kind][candidate]}
           </button>
         ))}
       </div>

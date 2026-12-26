@@ -11,6 +11,11 @@
       "years": "ACS 5-year 2020-2024",
       "source": "Census ACS table B01003"
     },
+    "landArea": {
+      "value": 30.082,
+      "year": 2024,
+      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+    },
     "budget": {
       "year": 2025,
       "source": "2025 adopted budget (town_edison/1205_certifiedadoptbudget_2025.pdf)",
@@ -621,6 +626,11 @@
       "years": "ACS 5-year 2020-2024",
       "source": "Census ACS table B01003"
     },
+    "landArea": {
+      "value": 1.821,
+      "year": 2024,
+      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+    },
     "budget": null,
     "schools": {
       "district": "Highland Park Boro School District",
@@ -895,6 +905,11 @@
       "marginOfError": 39,
       "years": "ACS 5-year 2020-2024",
       "source": "Census ACS table B01003"
+    },
+    "landArea": {
+      "value": 2.837,
+      "year": 2024,
+      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
     },
     "budget": {
       "year": 2025,
@@ -1513,6 +1528,11 @@
       "marginOfError": 67,
       "years": "ACS 5-year 2020-2024",
       "source": "Census ACS table B01003"
+    },
+    "landArea": {
+      "value": 18.794,
+      "year": 2024,
+      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
     },
     "budget": {
       "year": 2026,
@@ -2141,6 +2161,11 @@
       "years": "ACS 5-year 2020-2024",
       "source": "Census ACS table B01003"
     },
+    "landArea": {
+      "value": 8.296,
+      "year": 2024,
+      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
+    },
     "budget": {
       "year": 2025,
       "source": "2025 adopted budget (town_south_plainfield/2025/2025_Municipal_Budget_Adoption.unsigned.pdf)",
@@ -2739,6 +2764,11 @@
       "marginOfError": 64,
       "years": "ACS 5-year 2020-2024",
       "source": "Census ACS table B01003"
+    },
+    "landArea": {
+      "value": 23.258,
+      "year": 2024,
+      "source": "Census Bureau Gazetteer 2024, county subdivisions of New Jersey"
     },
     "budget": null,
     "schools": {

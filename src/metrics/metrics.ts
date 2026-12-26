@@ -8,6 +8,9 @@
  * value for a town. A town that lacks the data for a metric (for example, a town whose budget is not
  * collected yet) reads as null, and is shown as not collected rather than as zero.
  *
+ * Two of them are not numbers: a town's type and its county. These are `TraitMetric`s, whose values are
+ * words, and the comparison lists them without bars or a rank.
+ *
  * ## Design
  *
  * Each reading carries the year and the sources it comes from, because towns' figures can come from
@@ -35,12 +38,23 @@ import {
   type FlowSource,
   type SpendingBody,
 } from '../budget/localFlow.ts';
-import { groupByStateCost, LEFT_OUT_OF_STATE_COST, residentialTaxFigures } from '../budget/townFigures.ts';
+import {
+  combinedLocalBudget,
+  groupByStateCost,
+  LEFT_OUT_OF_STATE_COST,
+  residentialTaxFigures,
+} from '../budget/townFigures.ts';
 import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '../data/townFacts.ts';
 
-/** The name of a comparable figure. Parameterized ids name one category or source of a family. */
-export type MetricId =
+/** The name of a comparable fact about a town that is a word rather than a number. */
+export type TraitMetricId = 'municipalityType' | 'county';
+
+/** The name of a comparable number. Parameterized ids name one category or source of a family. */
+export type NumberMetricId =
   | 'population'
+  | 'landArea'
+  | 'populationDensity'
+  | 'combinedBudgetTotal'
   | 'schoolBudgetTotal'
   | 'townBudgetTotal'
   | 'countyLevyTotal'
@@ -78,15 +92,18 @@ export type MetricId =
   | 'taxBasePerResident'
   | 'debtShareOfValue';
 
+/** The name of anything on the page that can be compared between towns. */
+export type MetricId = NumberMetricId | TraitMetricId;
+
 /**
  * How a metric's values are written: dollars ("$6,566"), large dollar totals ("$61.2M"), a percentage
- * ("62%"), a tax rate ("2.46%"), or a count ("15,144").
+ * ("62%"), a tax rate ("2.46%"), a count ("15,144"), or an area ("2.8 square miles").
  */
-export type MetricFormat = 'money' | 'moneyCompact' | 'percent' | 'rate' | 'count';
+export type MetricFormat = 'money' | 'moneyCompact' | 'percent' | 'rate' | 'count' | 'area';
 
-/** One town's value for a metric, with the year and the sources it comes from. */
-export type MetricReading = {
-  value: number;
+/** One town's value for a metric, a number unless it is a trait, with the year and the sources it comes from. */
+export type MetricReading<Value = number> = {
+  value: Value;
   year: string;
   sources: string[];
 
@@ -94,10 +111,8 @@ export type MetricReading = {
   caveat?: string;
 };
 
-/** A comparable figure: what it is, and how to read it for a town. */
-export type Metric = {
-  id: MetricId;
-
+/** What every metric has: its name and what it means. */
+type MetricDescription = {
   /** A short name, e.g. "Spending per resident". */
   name: string;
 
@@ -106,12 +121,35 @@ export type Metric = {
 
   /** How the site works it out, if that is not plain from the definition. */
   method?: string;
+};
 
+/** A comparable number: what it is, and how to read it for a town. */
+export type NumberMetric = MetricDescription & {
+  kind: 'number';
+  id: NumberMetricId;
   format: MetricFormat;
 
   /** The town's value, or null if the data for it is not collected. */
   read: (town: TownFacts) => MetricReading | null;
 };
+
+/** How many of the towns shown share the focal town's value of a trait. */
+export type TraitMatch = { town: TownFacts; matching: number; shown: number };
+
+/** A comparable fact that is a word, such as the town's county. */
+export type TraitMetric = MetricDescription & {
+  kind: 'trait';
+  id: TraitMetricId;
+
+  /** The town's value, as the drawer shows it, e.g. "Borough". */
+  read: (town: TownFacts) => MetricReading<string>;
+
+  /** A sentence saying how many of the towns shown share the focal town's value. */
+  summarize: (match: TraitMatch) => string;
+};
+
+/** Anything on the page that can be compared between towns. */
+export type Metric = NumberMetric | TraitMetric;
 
 /** Writes a value in a metric's format. */
 export function formatMetric(format: MetricFormat, value: number): string {
@@ -122,11 +160,24 @@ export function formatMetric(format: MetricFormat, value: number): string {
       return formatMoneyCompact(value);
     case 'count':
       return Math.round(value).toLocaleString('en-US');
+    case 'area':
+      return `${value.toFixed(1)} square miles`;
     case 'percent':
       return formatPercent(value);
     case 'rate':
       return formatRate(value);
   }
+}
+
+/** A metric's value for a town, as text; null if its data is not collected. */
+export function formattedValue(metric: Metric, town: TownFacts): string | null {
+  if (metric.kind === 'trait') {
+    return metric.read(town).value;
+  }
+
+  const reading = metric.read(town);
+
+  return reading ? formatMetric(metric.format, reading.value) : null;
 }
 
 // Each town's main diagram, worked out once.
@@ -145,8 +196,15 @@ function localFlowOf(town: TownFacts): FlowGraph {
   return graph;
 }
 
-/** The year and sources of a town's main diagram, which combines its three budgets. */
-function localFlowProvenance(town: TownFacts): Pick<MetricReading, 'year' | 'sources' | 'caveat'> {
+/**
+ * The year and sources of a figure that combines a town's three budgets. A figure from the main diagram
+ * is also split by kind of property and divided by residents; `isPerResident` is false for one that is
+ * neither, and leaves those sources out.
+ */
+function localFlowProvenance(
+  town: TownFacts,
+  isPerResident = true,
+): Pick<MetricReading, 'year' | 'sources' | 'caveat'> {
   const townYear = town.budget ? String(town.budget.year) : String(town.levy.year);
 
   return {
@@ -156,8 +214,7 @@ function localFlowProvenance(town: TownFacts): Pick<MetricReading, 'year' | 'sou
         town.schools.source,
         town.budget ? town.budget.source : town.levy.source,
         town.levy.source,
-        town.taxBaseShares.source,
-        town.population.source,
+        ...(isPerResident ? [town.taxBaseShares.source, town.population.source] : []),
       ]),
     ],
     caveat: town.budget ? undefined : 'Its town budget is not collected, so its town counts property tax only.',
@@ -195,8 +252,64 @@ function perStudent(town: TownFacts, amount: number): MetricReading | null {
 const TOTAL_METHOD =
   'A total grows with the town’s size. To compare what towns spend on each resident, tap a figure per resident instead.';
 
-/** The fixed metrics, by id. */
-const FIXED_METRICS: Metric[] = [
+/** The state's list of municipalities, which gives each town's name, with its type, and its county. */
+const MUNICIPALITY_LIST = {
+  year: '2026',
+  sources: ['NJ Division of Local Government Services, municipal information sheets (Muniinfo_sheets_2026.xlsx)'],
+};
+
+/** The plural of each type of municipality. */
+const MUNICIPALITY_TYPE_PLURALS: Record<string, string> = {
+  borough: 'boroughs',
+  township: 'townships',
+  city: 'cities',
+  town: 'towns',
+  village: 'villages',
+};
+
+/** The metrics that are words rather than numbers. */
+const TRAIT_METRICS: TraitMetric[] = [
+  {
+    kind: 'trait',
+    id: 'municipalityType',
+    name: 'Type of municipality',
+    definition:
+      'New Jersey has five types of municipality: borough, township, city, town and village. The type is a legal category, and says little about a place’s size or the services it provides.',
+    method:
+      'The type is not the same as the form of government, such as a mayor and council or a council and manager. The form is not collected yet.',
+    read: (town) => ({ value: `${town.kind.charAt(0).toUpperCase()}${town.kind.slice(1)}`, ...MUNICIPALITY_LIST }),
+    summarize: ({ town, matching, shown }) => {
+      const plural = MUNICIPALITY_TYPE_PLURALS[town.kind] ?? 'municipalities';
+      if (matching === shown) {
+        return `All ${shown} towns shown are ${plural}.`;
+      }
+
+      return matching === 1
+        ? `${town.place} is the only ${town.kind} of the ${shown} towns shown.`
+        : `${town.place} is one of ${matching} ${plural} among the ${shown} towns shown.`;
+    },
+  },
+  {
+    kind: 'trait',
+    id: 'county',
+    name: 'County',
+    definition:
+      'The county the town is in. Towns in the same county pay for the same county government, each by its share of the county’s property value.',
+    read: (town) => ({ value: `${town.county} County`, ...MUNICIPALITY_LIST }),
+    summarize: ({ town, matching, shown }) => {
+      if (matching === shown) {
+        return `All ${shown} towns shown are in ${town.county} County.`;
+      }
+
+      return matching === 1
+        ? `${town.place} is the only one of the ${shown} towns shown in ${town.county} County.`
+        : `${town.place} is one of ${matching} towns in ${town.county} County, of the ${shown} shown.`;
+    },
+  },
+];
+
+/** The metrics with a fixed id, without their kind, which is always a number. */
+const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
   {
     id: 'population',
     name: 'Population',
@@ -208,6 +321,39 @@ const FIXED_METRICS: Metric[] = [
       year: `Census ${town.population.years}`,
       sources: [town.population.source],
     }),
+  },
+  {
+    id: 'landArea',
+    name: 'Land area',
+    definition: 'The area of the town’s land, without its water, as the Census Bureau measures it.',
+    format: 'area',
+    read: (town) => ({
+      value: town.landArea.value,
+      year: String(town.landArea.year),
+      sources: [town.landArea.source],
+    }),
+  },
+  {
+    id: 'populationDensity',
+    name: 'Residents per square mile',
+    definition: 'The town’s population divided by its land area.',
+    method:
+      'Density affects costs: roads, pipes and other services that cover the whole town are shared by more people in a denser one.',
+    format: 'count',
+    read: (town) => ({
+      value: town.population.value / town.landArea.value,
+      year: `Census ${town.population.years}, land area ${town.landArea.year}`,
+      sources: [town.population.source, town.landArea.source],
+    }),
+  },
+  {
+    id: 'combinedBudgetTotal',
+    name: 'Schools, town and county combined',
+    definition:
+      'What local government costs the town in a year: the school district’s whole budget, the town’s own budget with its library, and the town’s share of county property tax.',
+    method: `${TOTAL_METHOD} Special districts, such as fire districts, are not counted. The budgets cover different years, because schools budget by school year.`,
+    format: 'moneyCompact',
+    read: (town) => ({ value: combinedLocalBudget(town), ...localFlowProvenance(town, false) }),
   },
   {
     id: 'schoolBudgetTotal',
@@ -587,8 +733,9 @@ const FIXED_METRICS: Metric[] = [
 ];
 
 /** A metric for one source of the main diagram, per resident. */
-function flowSourceMetric(source: FlowSource): Metric {
+function flowSourceMetric(source: FlowSource): NumberMetric {
   return {
+    kind: 'number',
     id: `flowSource:${source}`,
     name: `${SOURCE_LABELS[source].name}, per resident`,
     definition: SOURCE_LABELS[source].description,
@@ -625,8 +772,9 @@ function bodyProvenance(town: TownFacts, body: SpendingBody): Pick<MetricReading
 }
 
 /** A metric for one body of the main diagram, per resident. */
-function bodyMetric(body: SpendingBody): Metric {
+function bodyMetric(body: SpendingBody): NumberMetric {
   return {
+    kind: 'number',
     id: `body:${body}`,
     name: `${BODY_NAMES[body]}, per resident`,
     definition: BODY_DEFINITIONS[body],
@@ -636,10 +784,11 @@ function bodyMetric(body: SpendingBody): Metric {
 }
 
 /** A metric for one category of school spending, per student. */
-function schoolCategoryMetric(category: SchoolSpendingCategory): Metric {
+function schoolCategoryMetric(category: SchoolSpendingCategory): NumberMetric {
   const label = SCHOOL_SPENDING_LABELS[category];
 
   return {
+    kind: 'number',
     id: `schoolCategory:${category}`,
     name: `${label.name}, per student`,
     definition: `${label.description} ${
@@ -653,10 +802,11 @@ function schoolCategoryMetric(category: SchoolSpendingCategory): Metric {
 }
 
 /** A metric for one category of the town's budget, per resident. */
-function townCategoryMetric(category: AppropriationCategory): Metric {
+function townCategoryMetric(category: AppropriationCategory): NumberMetric {
   const label = APPROPRIATION_LABELS[category];
 
   return {
+    kind: 'number',
     id: `townCategory:${category}`,
     name: `Town: ${label.name}, per resident`,
     definition: label.description,
@@ -674,8 +824,9 @@ function townCategoryMetric(category: AppropriationCategory): Metric {
 }
 
 /** A metric for one body's share of the property tax levy. */
-function levyShareMetric(body: LevyBody): Metric {
+function levyShareMetric(body: LevyBody): NumberMetric {
   return {
+    kind: 'number',
     id: `levyShare:${body}`,
     name: `Share of property tax for ${LEVY_BODY_LABELS[body].name.toLowerCase()}`,
     definition: LEVY_BODY_LABELS[body].description,
@@ -695,8 +846,15 @@ function splitId(id: MetricId): [string, string] {
   return colon < 0 ? [id, ''] : [id.slice(0, colon), id.slice(colon + 1)];
 }
 
-/** The metric an id names. Throws for an id that names no metric, which is a mistake in the page's code. */
+/** The metric an id names, a `NumberMetric` unless the id is a trait's. Throws for an id that names no metric, which is a mistake in the page's code. */
+export function metricFor(id: NumberMetricId): NumberMetric;
+export function metricFor(id: MetricId): Metric;
 export function metricFor(id: MetricId): Metric {
+  const trait = TRAIT_METRICS.find((candidate) => candidate.id === id);
+  if (trait) {
+    return trait;
+  }
+
   const [family, parameter] = splitId(id);
   switch (family) {
     case 'flowSource':
@@ -716,10 +874,10 @@ export function metricFor(id: MetricId): Metric {
     throw new Error(`No metric is named ${id}.`);
   }
 
-  return metric;
+  return { ...metric, kind: 'number' };
 }
 
-/** A town's value for a metric, or null if its data is not collected. */
-export function readMetric(id: MetricId, town: TownFacts): MetricReading | null {
+/** A town's value for a numeric metric, or null if its data is not collected. */
+export function readMetric(id: NumberMetricId, town: TownFacts): MetricReading | null {
   return metricFor(id).read(town);
 }
