@@ -142,20 +142,16 @@ describe('school budgets', () => {
   });
 });
 
-/** Metuchen's one special district, a business improvement district, levied this much in 2025. */
-const METUCHEN_DISTRICT_LEVY = 350_000;
-
 describe('the main flow, of all local spending', () => {
   const graph = buildLocalFlow(metuchen);
   const population = metuchen.population.value;
 
-  it('adds up the schools’, the town’s, the county’s and the special districts’ money, per resident', () => {
+  it('adds up the schools’, the town’s and the county’s money, per resident', () => {
     expect(bodyPerResident(graph, 'schools')).toBeCloseTo(metuchen.schools.total / population);
     expect(bodyPerResident(graph, 'town')).toBeCloseTo(metuchen.budget!.total / population);
     expect(bodyPerResident(graph, 'county')).toBeCloseTo(metuchen.levy.county / population);
-    expect(bodyPerResident(graph, 'districts')).toBeCloseTo(METUCHEN_DISTRICT_LEVY / population);
     expect(graph.totalPerResident).toBeCloseTo(
-      (metuchen.schools.total + metuchen.budget!.total + metuchen.levy.county + METUCHEN_DISTRICT_LEVY) / population,
+      (metuchen.schools.total + metuchen.budget!.total + metuchen.levy.county) / population,
     );
   });
 
@@ -170,20 +166,34 @@ describe('the main flow, of all local spending', () => {
       .filter((link) => link.sourceId === 'source:residential')
       .reduce((total, link) => total + link.perResident, 0);
 
-    // The improvement district's tax is counted as paid by businesses, so it is not in the residential part.
-    expect(propertyTaxPerResident(graph)).toBeCloseTo((propertyTax + METUCHEN_DISTRICT_LEVY) / population);
+    expect(propertyTaxPerResident(graph)).toBeCloseTo(propertyTax / population);
     expect(residential).toBeCloseTo((propertyTax * (shares.homes + shares.apartments)) / allShares / population);
   });
 
-  it('shows only sources and bodies, with special districts only where there are some', () => {
+  it('shows only sources and the bodies with money', () => {
     expect(new Set(graph.nodes.map((node) => node.column))).toEqual(new Set(['source', 'body']));
     expect(graph.nodes.filter((node) => node.column === 'body').map((node) => node.name)).toEqual([
       'Schools',
       'Town',
       'County',
-      'Districts',
     ]);
-    expect(buildLocalFlow(townWithKey('south-plainfield')).nodes.some((node) => node.name === 'Districts')).toBe(false);
+  });
+
+  it('counts fire and garbage districts, and leaves out improvement districts, which businesses pay for', () => {
+    for (const town of towns) {
+      const flow = buildLocalFlow(town);
+      const counted = town.levy.districts.filter((district) => district.kind !== 'improvement');
+      const levy = counted.reduce((total, district) => total + district.levy, 0);
+
+      expect(bodyPerResident(flow, 'districts'), town.place).toBeCloseTo(levy / town.population.value);
+      expect(
+        flow.nodes.some((node) => node.name === 'Districts'),
+        town.place,
+      ).toBe(counted.length > 0);
+    }
+
+    expect(bodyPerResident(buildLocalFlow(townWithKey('woodbridge')), 'districts')).toBeGreaterThan(0);
+    expect(bodyPerResident(graph, 'districts')).toBe(0);
   });
 
   it('shows a town without a budget by its property tax alone', () => {

@@ -1,8 +1,8 @@
 /**
  * The page's main section: everything local government spends on the town's residents, per resident.
  *
- * It leads with one figure (what the schools, the town, the county and any special districts spend, divided by the town's
- * population) and a simple diagram of where that money comes from and which body spends it.
+ * It leads with one figure (what the schools, the town, the county and any special districts that
+ * residents pay for spend, divided by the town's population) and a simple diagram of where that money comes from and which body spends it.
  * Below the diagram, a card for each body gives its own figure, and opens to show what it spends on.
  *
  * ## Design
@@ -37,16 +37,11 @@ import {
   type SpendingBody,
 } from '../budget/localFlow.ts';
 import { buildBudgetFlow, sourceId } from '../budget/flows.ts';
-import { groupByStateCost } from '../budget/townFigures.ts';
+import { groupByStateCost, residentPaidDistricts, type ResidentPaidDistrict } from '../budget/townFigures.ts';
 import { BarList } from '../charts/BarList.tsx';
 import { FlowDiagram } from '../charts/FlowDiagram.tsx';
 import type { ChartPart } from '../charts/types.ts';
-import type {
-  AppropriationCategory,
-  SchoolSpendingCategory,
-  SpecialDistrictKind,
-  TownFacts,
-} from '../data/townFacts.ts';
+import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '../data/townFacts.ts';
 import { useMetrics } from '../metrics/metricContext.ts';
 import type { MetricId } from '../metrics/metrics.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
@@ -99,11 +94,10 @@ function nodeOfMetric(metric: MetricId | null): string | null {
   return null;
 }
 
-/** What each kind of special district pays for. */
-const DISTRICT_DESCRIPTIONS: Record<SpecialDistrictKind, string> = {
+/** What each kind of special district in this section pays for. */
+const DISTRICT_DESCRIPTIONS: Record<ResidentPaidDistrict['kind'], string> = {
   fire: 'Fire protection, run by its own board and paid for by property in the district.',
   garbage: 'Trash collection, paid for by the property it serves.',
-  improvement: 'Upkeep and promotion of a business area, paid for by property in it.',
 };
 
 type BodyCardProps = {
@@ -178,7 +172,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
   const schoolsPerResident = bodyPerResident(graph, 'schools');
   const townPerResident = bodyPerResident(graph, 'town');
   const countyPerResident = bodyPerResident(graph, 'county');
-  const districts = facts.levy.districts;
+  const districts = residentPaidDistricts(facts);
+  const hasImprovementDistrict = facts.levy.districts.some((district) => district.kind === 'improvement');
   const students = schools.enrolled;
   const townGraph = budget ? buildBudgetFlow(budget, facts.taxBaseShares, population) : null;
 
@@ -472,8 +467,13 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
         {districts.length > 0 && (
           <li>
             The sources do not say which kinds of property pay the special districts, so that split is an estimate: fire
-            taxes by each kind’s share of taxable value, garbage taxes by homes, and improvement district taxes by
-            businesses.
+            taxes by each kind’s share of taxable value, and garbage taxes by homes.
+          </li>
+        )}
+        {hasImprovementDistrict && (
+          <li>
+            The town’s business improvement district is not counted here, because its tax appears to be paid by
+            businesses rather than residents. It is in the total at the top of the page.
           </li>
         )}
       </ul>

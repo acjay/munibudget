@@ -7,7 +7,7 @@
  *    its schools, its town government and its share of the county and any special districts, and
  *    each of them.
  * 2. What they all spend for each resident: a flow from where the money comes from to the schools,
- *    the town, the county and any special districts, with a card for each that opens to show what it spends on.
+ *    the town, the county and any special districts that residents pay for, with a card for each that opens to show what it spends on.
  * 3. Residential property taxes: the shares paid on homes and on apartment buildings, next to where
  *    residents live.
  * 4. Where the property tax goes: the schools, the town, the county and the library.

@@ -9,7 +9,7 @@
  *    then state aid, surplus and reserves, fees, grants, payments in lieu of taxes and other revenue.
  *    A source can feed several bodies; property tax feeds all of them.
  * 2. The bodies: the school district, the town (with its library), the county, and the town's
- *    special districts together, if it has any.
+ *    special districts that residents pay for, together, if it has any.
  *
  * What each body spends its money on is shown below the diagram, in a card for each body, rather
  * than in the diagram.
@@ -22,9 +22,8 @@
  *   shows only its property tax.
  * - The county: only the town's share of county property tax. The county's other revenue is not
  *   collected yet.
- *
- * - The special districts: their levies. Leaving them out would make a town whose fire service has its
- *   own tax look cheaper than one that pays for it through its budget.
+ * - The special districts: the levies of fire and garbage districts. Leaving them out would make a town
+ *   whose fire service has its own tax look cheaper than one that pays for it through its budget.
  *
  * ## Who pays the special districts' levies
  *
@@ -35,16 +34,18 @@
  *   nearly all of Woodbridge's and Piscataway's taxable value.
  * - Garbage: homes. Edison's garbage district taxes 62% of the town's taxable value, which is close to
  *   homes' share of it (63%).
- * - Improvement: businesses, as these districts cover shopping and office areas.
+ *
+ * Improvement districts are not in this diagram: they cover business areas and appear to be paid for by
+ * businesses, not residents (see `residentPaidDistricts`).
  *
  * The bodies cover different years (a school year, and the town's and county's calendar years), which
  * the page says beside the diagram.
  */
 
-import type { SpecialDistrictKind, TaxBaseShares, TownFacts } from '../data/townFacts.ts';
+import type { TaxBaseShares, TownFacts } from '../data/townFacts.ts';
 import { propertyTaxByPayer, sourceId, type FlowGraph, type FlowLink, type FlowNode, type TaxPayer } from './flows.ts';
 import { REVENUE_LABELS, type CategoryLabel, type LocalBody } from './labels.ts';
-import { specialDistrictsLevy } from './townFigures.ts';
+import { residentPaidDistricts, type ResidentPaidDistrict } from './townFigures.ts';
 
 /** The bodies the main diagram shows, top to bottom. The library is part of the town's budget. */
 export type SpendingBody = Exclude<LocalBody, 'library'>;
@@ -116,18 +117,16 @@ export const BODY_NAMES: Record<SpendingBody, string> = {
   districts: 'Districts',
 };
 
-/** Shares of a levy that no kind of property pays, to set one kind's share in. */
-const NO_PROPERTY = { homes: 0, apartments: 0, businesses: 0, vacantLand: 0, farms: 0 };
+/** The shares of a levy that only homes pay. */
+const PAID_BY_HOMES = { homes: 1, apartments: 0, businesses: 0, vacantLand: 0, farms: 0 };
 
 /** The estimated share of a special district's levy that each kind of property pays (see the module's comment). */
-function districtPayerShares(kind: SpecialDistrictKind, townShares: TaxBaseShares): TaxBaseShares {
+function districtPayerShares(kind: ResidentPaidDistrict['kind'], townShares: TaxBaseShares): TaxBaseShares {
   switch (kind) {
     case 'fire':
       return townShares;
     case 'garbage':
-      return { ...townShares, ...NO_PROPERTY, homes: 1 };
-    case 'improvement':
-      return { ...townShares, ...NO_PROPERTY, businesses: 1 };
+      return { ...townShares, ...PAID_BY_HOMES };
   }
 }
 
@@ -184,7 +183,8 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
 
   addPropertyTax('county', facts.levy.county);
 
-  for (const district of facts.levy.districts) {
+  const districts = residentPaidDistricts(facts);
+  for (const district of districts) {
     addPropertyTax('districts', district.levy, districtPayerShares(district.kind, facts.taxBaseShares));
   }
 
@@ -225,12 +225,11 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
       ? `The town’s adopted budget for ${budget.year}, including the library.`
       : `The town’s ${facts.levy.year} property tax, with its library’s. Its other revenue is not collected yet.`,
     county: `${facts.place}’s share of ${facts.county} County’s property tax in ${facts.levy.year}. The county’s other revenue is not counted.`,
-    districts: `Special districts’ levies in ${facts.levy.year}: ${facts.levy.districts.map((district) => district.name).join(', ')}.`,
+    districts: `Special districts’ levies in ${facts.levy.year}: ${districts.map((district) => district.name).join(', ')}.`,
   };
-  const hasDistricts = specialDistrictsLevy(facts) > 0;
 
   for (const body of SPENDING_BODIES) {
-    if (body === 'districts' && !hasDistricts) {
+    if (body === 'districts' && districts.length === 0) {
       continue;
     }
 

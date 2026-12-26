@@ -7,7 +7,13 @@
  * Each function names the years it combines, because a town's facts can come from different years.
  */
 
-import type { SchoolSpendingCategory, SourcedFigure, TownFacts } from '../data/townFacts.ts';
+import type {
+  SchoolSpendingCategory,
+  SourcedFigure,
+  SpecialDistrict,
+  SpecialDistrictKind,
+  TownFacts,
+} from '../data/townFacts.ts';
 
 /**
  * The school spending categories the state leaves out of its cost per pupil (the Taxpayers' Guide to
@@ -92,12 +98,23 @@ export function specialDistrictsLevy(facts: TownFacts): number {
   return facts.levy.districts.reduce((total, district) => total + district.levy, 0);
 }
 
+/** A special district whose tax falls on homes, at least in part, so that residents pay it. */
+export type ResidentPaidDistrict = SpecialDistrict & { kind: Exclude<SpecialDistrictKind, 'improvement'> };
+
 /**
- * What the schools, the town, the county and the special districts together cost the town in a year, in dollars: the school
- * district's budget, the town's budget, the town's share of county property tax, and its special
- * districts' levies. A town whose
- * budget is not collected counts its own property tax, with its library's, instead, so its total is a
- * minimum.
+ * A town's special districts that residents pay for: fire and garbage districts. Improvement districts
+ * are left out, as they cover business areas and appear to be paid for by businesses. The figures per
+ * resident count only these districts, while the town's totals count all of them.
+ */
+export function residentPaidDistricts(facts: TownFacts): ResidentPaidDistrict[] {
+  return facts.levy.districts.filter((district): district is ResidentPaidDistrict => district.kind !== 'improvement');
+}
+
+/**
+ * What the schools, the town, the county and the special districts together cost the town in a year, in
+ * dollars: the school district's budget, the town's budget, the town's share of county property tax, and
+ * all its special districts' levies. A town whose budget is not collected counts its own property tax,
+ * with its library's, instead, so its total is a minimum.
  */
 export function combinedLocalBudget(facts: TownFacts): number {
   const townAmount = facts.budget ? facts.budget.total : facts.levy.town + facts.levy.library;
