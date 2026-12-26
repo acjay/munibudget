@@ -334,7 +334,6 @@ function toTownFacts(municipality: Municipality, prepared: string, landAreas: La
 
   return {
     key: place.toLowerCase().replaceAll(' ', '-'),
-    stateCode: municipality.town.dlgs_code,
     place,
     kind,
     county: municipality.town.county,

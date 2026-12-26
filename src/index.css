@@ -85,6 +85,12 @@ section {
   border-radius: 12px;
 }
 
+.eyebrow {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
 .lede {
   max-width: 44rem;
   margin: 0 0 1rem;
@@ -414,6 +420,14 @@ section {
   line-height: 1.15;
 }
 
+/* The draft notice at the top of the page. */
+.draft-banner {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--text-primary) 6%, transparent);
+}
+
 .subtitle {
   margin: 0.25rem 0 0;
   color: var(--text-secondary);
@@ -485,7 +499,22 @@ h3.subsection {
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-  margin-bottom: 1.25rem;
+}
+
+.town-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.town-picker select {
+  padding: 0.3rem 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 25%, transparent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
 }
 
 .opening {
@@ -693,9 +722,7 @@ h3.subsection {
 }
 
 .metric-value:focus-visible,
-.header-button:focus-visible,
-.chooser button:focus-visible,
-.chooser input:focus-visible,
+.compare-chip:focus-visible,
 .metric-drawer button:focus-visible,
 .body-card-more:focus-visible {
   outline: 2px solid var(--series-1);
@@ -717,367 +744,54 @@ h3.subsection {
   stroke-width: 2;
 }
 
-/* The header: the site's name, with the buttons that choose the town and those it is compared with. */
-.site-name {
-  margin: 0;
-  font-weight: 650;
+/* The compare picker, under the town's name. */
+.compare-picker {
+  margin: 0.5rem 0 0.75rem;
 }
 
-.header-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.header-button {
-  padding: 0.45rem 0.85rem;
-  border: 1px solid color-mix(in srgb, var(--text-primary) 25%, transparent);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-.header-button:hover {
-  border-color: var(--text-primary);
-}
-
-.header-button.is-town {
+.compare-picker-label {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
   font-weight: 600;
 }
 
-/* A downward chevron, drawn from two borders. */
-.header-button.is-town::after {
-  display: inline-block;
-  width: 0.4em;
-  height: 0.4em;
-  margin-left: 0.6em;
-  border: solid currentColor;
-  border-width: 0 1.5px 1.5px 0;
-  transform: translateY(-0.2em) rotate(45deg);
-  content: '';
-}
-
-.page-hint {
-  max-width: 44rem;
-  margin: 0.4rem 0 1rem;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/*
- * The town chooser: a dialog in the middle of the window, or the whole of a phone's screen. Its height is
- * fixed, so that it does not jump as a search shortens the list.
- */
-.chooser {
-  width: min(42rem, calc(100vw - 2rem));
-  height: min(44rem, calc(100dvh - 2rem));
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--text-primary);
-}
-
-.chooser::backdrop {
-  background: rgba(0, 0, 0, 0.45);
-}
-
-/* Keep the page from scrolling behind the open chooser. */
-html:has(.chooser[open]) {
-  overflow: hidden;
-}
-
-.chooser-content {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.chooser-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.85rem 1rem 0.5rem;
-}
-
-.chooser-header h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  outline: none;
-}
-
-.chooser-search {
-  padding: 0.25rem 1rem 0.75rem;
-}
-
-/* The text is at least 16px, below which iPhones zoom the page in on a focused field. */
-.chooser-search input {
-  box-sizing: border-box;
-  width: 100%;
-  height: 2.6rem;
-  padding: 0 0.75rem;
-  border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
-  border-radius: 8px;
-  background: var(--surface);
-  color: var(--text-primary);
-  font: inherit;
-}
-
-.chooser-chosen {
-  padding: 0 1rem 0.75rem;
-}
-
-.chooser-chosen-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.chooser-chosen p {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-}
-
-.chooser-chips {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.chooser-chip {
-  padding: 0.3rem 0.7rem;
-  border: none;
-  border-radius: 999px;
-  background: var(--text-primary);
-  color: var(--surface);
-  font: inherit;
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.chooser-link {
-  padding: 0.3rem 0;
-  border: none;
-  background: none;
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.85rem;
-  text-decoration: underline;
-  cursor: pointer;
-}
-
-.chooser-list {
-  flex: 1;
-  min-height: 0;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border-top: 1px solid var(--hairline);
-}
-
-/* Each pane slides in: the towns from the right, and the counties back from the left. */
-.chooser-pane {
-  --slide-from: 1.5rem;
-  padding: 0.5rem 1rem 1.25rem;
-  outline: none;
-  animation: chooser-slide 0.18s ease-out;
-}
-
-.chooser-pane.is-counties {
-  --slide-from: -1.5rem;
-}
-
-@keyframes chooser-slide {
-  from {
-    opacity: 0;
-    transform: translateX(var(--slide-from));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chooser-pane {
-    animation: none;
-  }
-}
-
-/* Two columns read downward where there is room, one on a phone. */
-.chooser-counties,
-.chooser-towns {
-  columns: 2;
-  column-gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.chooser-counties li,
-.chooser-towns li {
-  break-inside: avoid;
-}
-
-.chooser-county,
-.chooser-entry {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 2.5rem;
-  padding: 0.3rem 0.6rem;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  color: var(--text-primary);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-.chooser-county:hover,
-.chooser-entry:not(.is-unavailable):hover {
-  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
-}
-
-.chooser-county.is-all {
-  margin-bottom: 0.25rem;
-  font-weight: 600;
-}
-
-.chooser-county-note {
-  margin-left: auto;
-  font-size: 0.85rem;
+.compare-picker-limit,
+.compare-picker-hint {
   font-weight: 400;
   color: var(--text-secondary);
 }
 
-/* A chevron, to say that a county leads to its towns. */
-.chooser-county::after {
-  color: var(--text-secondary);
-  content: '›';
+.compare-picker-towns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
 }
 
-.chooser-back {
-  padding: 0.4rem 0.6rem;
-  border: none;
-  border-radius: 6px;
-  background: none;
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-}
-
-.chooser-back:hover {
-  color: var(--text-primary);
-}
-
-.chooser-status {
-  margin: 0.5rem 0.6rem;
-  color: var(--text-secondary);
-}
-
-.chooser-pane > .chooser-link {
-  margin: 0.75rem 0.6rem 0;
-}
-
-/* The page's sections are cards; the chooser's counties are plain. */
-.chooser-list section {
-  margin: 0 0 1rem;
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: none;
-}
-
-.chooser-list h3 {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  margin: 0;
-  padding: 0.5rem 0.6rem;
+.compare-chip {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 25%, transparent);
+  border-radius: 999px;
   background: var(--surface);
-  font-size: 1.05rem;
-}
-
-/* The towns are indented under their county's name. */
-.chooser-towns {
-  padding-left: 1.25rem;
-}
-
-.chooser-entry.is-chosen {
-  font-weight: 700;
-}
-
-.chooser-entry.is-unavailable {
-  color: color-mix(in srgb, var(--text-secondary) 75%, var(--surface));
-  cursor: default;
-}
-
-.chooser-tooltip {
-  position: fixed;
-  z-index: 2;
-  padding: 0.3rem 0.6rem;
-  border-radius: 6px;
-  background: var(--text-primary);
-  color: var(--surface);
-  font-size: 0.8rem;
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translate(-50%, calc(-100% - 0.15rem));
-}
-
-.chooser-footer {
-  padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--hairline);
-  text-align: right;
-}
-
-.chooser-done {
-  padding: 0.5rem 1.4rem;
-  border: none;
-  border-radius: 8px;
-  background: var(--text-primary);
-  color: var(--surface);
+  color: var(--text-primary);
   font: inherit;
-  font-weight: 600;
+  font-size: 0.85rem;
   cursor: pointer;
 }
 
-@media (max-width: 40rem) {
-  .chooser {
-    width: 100vw;
-    height: 100dvh;
-    margin: 0;
-    border: none;
-    border-radius: 0;
-  }
+.compare-chip.is-chosen {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--surface);
+}
 
-  .chooser-counties,
-  .chooser-towns {
-    columns: 1;
-  }
+.compare-chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
 
-  .chooser-done {
-    width: 100%;
-  }
+.compare-picker-hint {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
 }
 
 /* The metric drawer: fixed to the bottom of the screen, as wide as the page's column at most. */

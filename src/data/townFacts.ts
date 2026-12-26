@@ -225,9 +225,6 @@ export type TownFacts = {
   /** A short, stable key for the town, for links, e.g. "metuchen". */
   key: string;
 
-  /** The state's four-digit code for the town, which finds it in the municipality directory. */
-  stateCode: string;
-
   /** The town's name without its kind, e.g. "Metuchen". */
   place: string;
 
@@ -322,7 +319,6 @@ function categoryTotalSchema<Category extends z.ZodType<string>>(category: Categ
 
 export const townFactsSchema = z.object({
   key: z.string(),
-  stateCode: z.string(),
   place: z.string(),
   kind: z.string(),
   county: z.string(),
