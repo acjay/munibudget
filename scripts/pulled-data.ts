@@ -23,6 +23,7 @@ import type { Source, SourceId } from '../src/data/sources.ts';
 import type { TownFacts } from '../src/data/townFacts.ts';
 import { MUNICIPALITY_LIST } from '../src/metrics/metrics.ts';
 import { fetchData, type DataPin } from './data-pin.ts';
+import { TOWNS_FOLDER } from './town-files.ts';
 
 /** The contents of the site's data files, each named as in `src/data/`. */
 export type SiteData = {
@@ -41,7 +42,7 @@ export type SiteDataBuild = { data: SiteData; leftOut: TownLeftOut[] };
 
 /** Where the data repository keeps the files the site uses. */
 const DATA_PATHS = {
-  towns: 'data/munibudget',
+  towns: TOWNS_FOLDER,
   municipalities: 'data/tidy/municipalities.csv',
   sourcePaths: 'sources/staging-paths.csv',
   sources: 'sources',
@@ -104,10 +105,10 @@ export function buildSiteData(folder: string): SiteDataBuild {
 }
 
 /** The site's data as a pinned commit gives it. Throws as `fetchData` and `buildSiteData` do. */
-export function siteDataAt(pin: DataPin): SiteDataBuild {
+export async function siteDataAt(pin: DataPin): Promise<SiteDataBuild> {
   const folder = mkdtempSync(join(tmpdir(), 'munibudget-data-'));
   try {
-    fetchData(pin, folder);
+    await fetchData(pin, folder);
 
     return buildSiteData(folder);
   } finally {

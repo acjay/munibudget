@@ -17,5 +17,5 @@ const base = process.argv[2] ?? 'origin/main';
 const before = parsePin(execFileSync('git', ['show', `${base}:${PIN_FILE}`], { encoding: 'utf8' }));
 const after = readPin();
 
-console.log(describeChanges(siteDataAt(before), siteDataAt(after)));
+console.log(describeChanges(await siteDataAt(before), await siteDataAt(after)));
 console.log(`\n[All the changes in the data repository](${compareUrl(before, after)})`);
