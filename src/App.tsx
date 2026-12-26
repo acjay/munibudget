@@ -91,17 +91,23 @@ function townFromAddress(): TownFacts {
 }
 
 /** What each kind of special district's tax is for, as the opening says it. */
-const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, string> = {
-  fire: 'fire district taxes',
-  garbage: 'a garbage district tax',
-  improvement: 'a business improvement district tax',
+const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, { one: string; several: string }> = {
+  fire: { one: 'a fire district tax', several: 'fire district taxes' },
+  garbage: { one: 'a garbage district tax', several: 'garbage district taxes' },
+  improvement: { one: 'a business improvement district tax', several: 'business improvement district taxes' },
 };
 
 /** A town's special district taxes by kind, e.g. "fire district taxes". */
 function districtPhrase(facts: TownFacts): string {
   const kinds = [...new Set(facts.levy.districts.map((district) => district.kind))];
 
-  return kinds.map((kind) => DISTRICT_TAX_PHRASES[kind]).join(' and ');
+  return kinds
+    .map((kind) => {
+      const count = facts.levy.districts.filter((district) => district.kind === kind).length;
+
+      return count === 1 ? DISTRICT_TAX_PHRASES[kind].one : DISTRICT_TAX_PHRASES[kind].several;
+    })
+    .join(' and ');
 }
 
 /** What the opening says a town's schools cost: the district's budget, the town's share of it, or its school tax. */
