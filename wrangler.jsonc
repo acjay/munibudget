@@ -1,4 +1,5 @@
-// Cloudflare Workers configuration: the site is a static-assets-only Worker.
+// Cloudflare Workers configuration: static files, and a small Worker script
+// (worker/index.ts) that serves the project's stored copies of source documents.
 // Workers Builds (connected to GitHub) runs the build and deploys: the default
 // branch to production, and every other branch to its own preview URL.
 // See docs/hosting.md.
@@ -7,7 +8,9 @@
   "name": "munibudget",
   "compatibility_date": "2026-12-24",
 
-  // No server code: Cloudflare serves the built files.
+  "main": "./worker/index.ts",
+
+  // Cloudflare serves the built files itself, and calls the script only for the stored copies.
   "assets": {
     "directory": "./dist",
 
@@ -16,7 +19,12 @@
 
     // Unknown paths get the app (index.html), so a single-page app can route them in the browser.
     "not_found_handling": "single-page-application",
+
+    "run_worker_first": ["/source/*"],
   },
+
+  // The project's private bucket of original files. The script only reads from it.
+  "r2_buckets": [{ "binding": "DATA", "bucket_name": "munibudget-data" }],
 
   // Production at https://munibudget.alanjay1.workers.dev, and each branch's preview at
   // https://<branch>-munibudget.alanjay1.workers.dev. A custom domain can be added later
@@ -25,6 +33,8 @@
   "preview_urls": true,
 
   // Required by `wrangler preview` (Worker Previews, the preview builds for branches).
-  // Empty: previews use the same settings as production.
-  "previews": {},
+  // Previews do not take bindings from the settings above, so the bucket is named again.
+  "previews": {
+    "r2_buckets": [{ "binding": "DATA", "bucket_name": "munibudget-data" }],
+  },
 }

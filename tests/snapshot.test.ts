@@ -19,17 +19,49 @@ describe('the site’s sources', () => {
 
 describe('sourcesFromRecords', () => {
   const id = 'publisher/series/2025/statewide';
-  const record = { id, title: 'A table', publisher: 'A publisher', originalUrl: 'https://example.com/table.pdf' };
+  const sha256 = 'a'.repeat(64);
+  const record = {
+    id,
+    title: 'A table',
+    publisher: 'A publisher',
+    originalUrl: 'https://example.com/table.pdf',
+    versions: [{ sha256, mediaType: 'application/pdf' }],
+  };
+  const sourcePathsCsv = `staged_path,sha256,source_id\nfolder/Table.PDF,${sha256},${id}\n`;
+  const unrecorded = { sources: [] };
 
-  it('gives no address for a document that is no longer online', () => {
-    const [source] = sourcesFromRecords([id], [{ ...record, originalUnavailable: '2026-12-26' }], { sources: [] });
+  it('gives no address for a document that is no longer online, but keeps its stored copy', () => {
+    const records = [{ ...record, originalUnavailable: '2026-12-26' }];
+    const [source] = sourcesFromRecords([id], { records, unrecorded, sourcePathsCsv });
 
     expect(source.originalUrl).toBeNull();
+    expect(source.copy).toEqual({ sha256, extension: 'pdf', mediaType: 'application/pdf' });
   });
 
   it('refuses a source with no description, and one described twice', () => {
-    expect(() => sourcesFromRecords([id], [], { sources: [] })).toThrow(/no source record/);
-    expect(() => sourcesFromRecords([id], [record], { sources: [record] })).toThrow(/has a source record now/);
+    expect(() => sourcesFromRecords([id], { records: [], unrecorded, sourcePathsCsv })).toThrow(/no source record/);
+    expect(() =>
+      sourcesFromRecords([id], { records: [record], unrecorded: { sources: [record] }, sourcePathsCsv }),
+    ).toThrow(/has a source record now/);
+  });
+
+  it('refuses a source whose figures could have come from either of two files', () => {
+    const twoFiles = `${sourcePathsCsv}folder/Table2.pdf,${'b'.repeat(64)},${id}\n`;
+
+    expect(() => sourcesFromRecords([id], { records: [record], unrecorded, sourcePathsCsv: twoFiles })).toThrow(
+      /which stored file/,
+    );
+  });
+
+  it('gives no stored copy of the lists of every property', () => {
+    const listId = 'nj-taxation/mod-iv/2025/statewide';
+    const [source] = sourcesFromRecords([listId], {
+      records: [{ ...record, id: listId }],
+      unrecorded,
+      sourcePathsCsv: sourcePathsCsv.replace(id, listId),
+    });
+
+    expect(source.copy).toBeNull();
   });
 });
 

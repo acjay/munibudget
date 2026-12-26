@@ -2,7 +2,9 @@
 
 > 🤖 **Agent-written.** This document was written by an AI agent.
 
-The site is a static Cloudflare Worker: no server code, just the files `npm run build` produces in `dist/`, served by Cloudflare.
+The site is a Cloudflare Worker: the files `npm run build` produces in `dist/`, served by Cloudflare, and one small script, `worker/index.ts`.
+
+The script answers only `/source/<sha256>.<extension>`: the project's stored copies of the documents its figures came from, which it reads from the private R2 bucket `munibudget-data`. It serves only the files listed in `src/data/sources.json`, and never writes to the bucket. The state's lists of every property (MOD-IV) are not served, because they describe individual homes.
 
 [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) connects it to GitHub:
 
@@ -12,6 +14,7 @@ The site is a static Cloudflare Worker: no server code, just the files `npm run 
 ## What's in the repository
 
 - `wrangler.jsonc`: the Worker. Its `name` must match the Worker's name in Cloudflare (`munibudget`).
+  - It gives the script its bucket twice, as `r2_buckets` for production and again under `previews`, because previews do not take it from the production settings. The bucket must exist in the same Cloudflare account.
   - `.node-version`: the Node version Cloudflare's builds use.
 - `wrangler` in `devDependencies`, for the deploy and preview commands.
 
@@ -50,12 +53,13 @@ Cloudflare can attach a domain to the Worker once the domain's DNS is on Cloudfl
 
 ## Checking locally
 
-Run `npm run build`, then `npx wrangler dev`. It serves the build as Cloudflare will.
+Run `npm run build`, then `npx wrangler dev`. It serves the build as Cloudflare will, with an empty bucket of its own on your computer. To try a stored copy, put a file there first: `npx wrangler r2 object put munibudget-data/files/<sha256>.<extension> --file <file> --local`.
 
 ## Costs
 
 The free plans cover this (check Cloudflare's current pricing pages):
 
-- **Workers:** requests for static files are free and unlimited.
+- **Workers:** requests for static files are free and unlimited. Requests for stored copies run the script, which counts toward the free plan's 100,000 requests a day.
+  - **R2:** each stored copy opened is one read, of the 10 million a month that are free, and downloads cost nothing.
   - **Builds:** 500 a month across the account, one at a time. Every push to a branch of a connected repository is one build.
 - **Access** (optional sign-in for previews): free for up to 50 users.

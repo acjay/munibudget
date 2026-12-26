@@ -21,7 +21,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent
 
 import type { TownFacts } from '../data/townFacts.ts';
 import { sourceWithId } from '../data/siteSources.ts';
-import { SourceLink } from '../sections/SourceLink.tsx';
+import { CopyLink, SourceLink } from '../sections/SourceLink.tsx';
 import { useMetrics } from './metricContext.ts';
 import {
   formatMetric,
@@ -198,6 +198,7 @@ function AboutPanel({ metric }: { metric: Metric }): ReactElement {
             {[...new Set(reading.sources)].map((id) => (
               <li key={id}>
                 <SourceLink id={id} />, <span className="metric-source-publisher">{sourceWithId(id).publisher}</span>
+                <CopyLink id={id} />
               </li>
             ))}
           </ul>

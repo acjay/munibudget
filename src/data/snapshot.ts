@@ -15,7 +15,7 @@ import { z } from 'zod';
 
 import { townFactsFromCollected, type CollectedContext } from './collected.ts';
 import type { Municipality } from './municipalityDirectory.ts';
-import { sourceIdSchema, type Source, type SourceId } from './sources.ts';
+import { sourceCopySchema, sourceIdSchema, type Source, type SourceCopy, type SourceId } from './sources.ts';
 import type { TownFacts } from './townFacts.ts';
 
 /** The files the towns' figures come from. */
@@ -37,7 +37,7 @@ const municipalityRowSchema = z.object({
   land_area_sq_mi: z.coerce.number().positive(),
 });
 
-const sourcePathRowSchema = z.object({ staged_path: z.string(), source_id: sourceIdSchema });
+const sourcePathRowSchema = z.object({ staged_path: z.string(), sha256: z.string(), source_id: sourceIdSchema });
 
 const nameCorrectionsSchema = z.object({
   corrections: z.array(z.object({ code: z.string(), listed: z.string(), corrected: z.string() })),
@@ -49,7 +49,17 @@ const sourceRecordSchema = z.object({
   publisher: z.string(),
   originalUrl: z.string(),
   originalUnavailable: z.string().optional(),
+  versions: z.array(z.object({ sha256: z.string(), mediaType: z.string() })),
 });
+
+type SourceRecord = z.infer<typeof sourceRecordSchema>;
+
+/**
+ * The start of the ids of the state's lists of every property, whose stored copies the site does not
+ * serve. They describe individual homes, and the state may later remove details from its own copy to
+ * protect a person. They are also about 250 MB each. The site links to the state's copy instead.
+ */
+const PROPERTY_LIST_PREFIX = 'nj-taxation/mod-iv/';
 
 const unrecordedSourcesSchema = z.object({
   sources: z.array(z.object({ id: sourceIdSchema, title: z.string(), publisher: z.string() })),
@@ -94,18 +104,52 @@ export function directoryFromSnapshot(municipalitiesCsv: string, correctionsJson
 }
 
 /**
- * The sources with the given ids, sorted by id. Takes the parsed JSON of their source records, and of
- * `data/unrecorded-sources.json`, which describes the sources that the data repository has no record of
- * yet. Throws if a source is in neither, or in both.
+ * The stored copy that a source's figures were read from, or null for a list of every property. The
+ * list of source paths names the file, and the source's record gives its type. Throws if they do not
+ * settle on one file, because the page must not link to a file that the figures did not come from.
  */
-export function sourcesFromRecords(ids: SourceId[], recordsJson: unknown[], unrecordedJson: unknown): Source[] {
+function copyOf(record: SourceRecord, paths: z.infer<typeof sourcePathRowSchema>[]): SourceCopy | null {
+  if (record.id.startsWith(PROPERTY_LIST_PREFIX)) {
+    return null;
+  }
+
+  const files = new Map(paths.filter((path) => path.source_id === record.id).map((path) => [path.sha256, path]));
+  const [file] = files.values();
+  const version = record.versions.find((candidate) => candidate.sha256 === file?.sha256);
+  if (files.size !== 1 || !version) {
+    throw new Error(`Cannot tell which stored file the figures from ${record.id} were read from.`);
+  }
+
+  const extension = file.staged_path.slice(file.staged_path.lastIndexOf('.') + 1).toLowerCase();
+
+  return sourceCopySchema.parse({ sha256: file.sha256, extension, mediaType: version.mediaType });
+}
+
+/** What `sourcesFromRecords` reads. */
+export type SourceDescriptions = {
+  /** The parsed JSON of each source record. */
+  records: unknown[];
+
+  /** The parsed JSON of `data/unrecorded-sources.json`: the sources with no record yet. */
+  unrecorded: unknown;
+
+  /** The data repository's list of source paths, as CSV text. */
+  sourcePathsCsv: string;
+};
+
+/**
+ * The sources with the given ids, sorted by id. Throws if a source has neither a record nor a
+ * description among the unrecorded ones, or has both, or if its stored copy cannot be identified.
+ */
+export function sourcesFromRecords(ids: SourceId[], descriptions: SourceDescriptions): Source[] {
   const records = new Map(
     z
       .array(sourceRecordSchema)
-      .parse(recordsJson)
+      .parse(descriptions.records)
       .map((record) => [record.id, record]),
   );
-  const { sources: unrecorded } = unrecordedSourcesSchema.parse(unrecordedJson);
+  const { sources: unrecorded } = unrecordedSourcesSchema.parse(descriptions.unrecorded);
+  const paths = z.array(sourcePathRowSchema).parse(csvParse(descriptions.sourcePathsCsv));
   const recordedSince = unrecorded.find((source) => records.has(source.id));
   if (recordedSince) {
     throw new Error(`${recordedSince.id} has a source record now, so remove it from the unrecorded sources.`);
@@ -116,7 +160,13 @@ export function sourcesFromRecords(ids: SourceId[], recordsJson: unknown[], unre
     if (record) {
       const { title, publisher, originalUrl, originalUnavailable } = record;
 
-      return { id, title, publisher, originalUrl: originalUnavailable === undefined ? originalUrl : null };
+      return {
+        id,
+        title,
+        publisher,
+        originalUrl: originalUnavailable === undefined ? originalUrl : null,
+        copy: copyOf(record, paths),
+      };
     }
 
     const description = unrecorded.find((source) => source.id === id);
@@ -124,7 +174,7 @@ export function sourcesFromRecords(ids: SourceId[], recordsJson: unknown[], unre
       throw new Error(`There is no source record for ${id}.`);
     }
 
-    return { ...description, originalUrl: null };
+    return { ...description, originalUrl: null, copy: null };
   });
 }
 
