@@ -1,6 +1,6 @@
 /**
  * Describes how the site's data differs from an earlier commit's, as Markdown tables for a pull request,
- * because the data files themselves are too long to compare by eye.
+ * because the pull request itself changes only the pin (see `scripts/data-pin.ts`).
  *
  * - `describeChanges` takes the old and new contents of the data files, and gives the Markdown: first the
  *   figures that read differently on the page, by town, then every value that changed in the files.
@@ -8,13 +8,9 @@
  * `scripts/print-data-changes.ts` runs it, as `npm run data:changes`.
  */
 
-import { z } from 'zod';
-
-import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
+import type { TownFacts } from '../src/data/townFacts.ts';
 import { allMetricIds, formattedValue, metricFor } from '../src/metrics/metrics.ts';
-
-/** The parsed JSON of the site's three data files. */
-export type DataFiles = { towns: unknown; municipalities: unknown; sources: unknown };
+import type { SiteData } from './pulled-data.ts';
 
 /** One value that differs. `before` is null for a new value, and `after` for one that is gone. */
 type Change = { where: string; what: string; before: string | null; after: string | null };
@@ -109,24 +105,8 @@ function table(changes: Change[]): string {
   return ['| Where | What | Before | After |', '| --- | --- | --- | --- |', ...rows].join('\n');
 }
 
-/**
- * The Markdown that describes the difference between two versions of the data. If the old version was made
- * for an older form of the site's data, it says that the page's figures cannot be compared, and still lists
- * the values. Throws a Zod error if the new version is not what the site expects.
- */
-export function describeChanges(before: DataFiles, after: DataFiles): string {
-  const current = parseTowns(after.towns);
-  let figures: string;
-  try {
-    figures = table(changedFigures(parseTowns(before.towns), current));
-  } catch (error) {
-    if (!(error instanceof z.ZodError)) {
-      throw error;
-    }
-
-    figures = 'Cannot be compared, because the form of the data changed. See the values below.';
-  }
-
+/** The Markdown that describes the difference between two versions of the site's data. */
+export function describeChanges(before: SiteData, after: SiteData): string {
   const values = [
     ...changedValues('Towns', before.towns, after.towns),
     ...changedValues('Municipalities', before.municipalities, after.municipalities),
@@ -135,8 +115,8 @@ export function describeChanges(before: DataFiles, after: DataFiles): string {
 
   return [
     '### Figures that change on the page',
-    figures,
-    `<details><summary>Every value that changes in the data files (${values.length})</summary>`,
+    table(changedFigures(before.towns, after.towns)),
+    `<details><summary>Every value that changes in the site’s data (${values.length})</summary>`,
     table(values),
     '</details>',
   ].join('\n\n');

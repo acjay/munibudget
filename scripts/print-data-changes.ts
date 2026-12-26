@@ -1,35 +1,38 @@
 /**
- * Prints how the site's data files differ from an earlier commit's, as Markdown for a pull request's
- * description. Run it with `npm run --silent data:changes`, which compares with `origin/main`, or name
- * another commit after `--`. Fails if git does not have that commit.
+ * Prints what changes on the site between the data that an earlier commit pins and the data pinned now, as
+ * Markdown for a pull request's description. Run it with `npm run --silent data:changes`, which compares
+ * with `origin/main`, or name another commit after `--`.
+ *
+ * It builds both versions with the code as it is now, so that a change to the code does not show as a change
+ * to the data. Fails if the earlier commit has no pin, or if this code cannot read its data.
  */
 
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
-import { describeChanges, type DataFiles } from './data-changes.ts';
-import { readJson } from './snapshot-files.ts';
+import { describeChanges } from './data-changes.ts';
+import { fetchData, parsePin, PIN_FILE, readPin, type DataPin } from './data-pin.ts';
+import { buildSiteData, type SiteData } from './pulled-data.ts';
 
-/** Room for the largest data file, in bytes: far more than any is now. */
-const LARGEST_FILE = 100 * 1024 * 1024;
+/** The site's data as the pinned commit gives it. */
+function siteDataAt(pin: DataPin): SiteData {
+  const folder = mkdtempSync(join(tmpdir(), 'munibudget-data-'));
+  try {
+    fetchData(pin, folder);
+
+    return buildSiteData(folder);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+}
 
 const base = process.argv[2] ?? 'origin/main';
+const before = parsePin(execFileSync('git', ['show', `${base}:${PIN_FILE}`], { encoding: 'utf8' }));
+const after = readPin();
 
-/** A data file as it was in the earlier commit, or an empty list if that commit did not have it. */
-function readAtBase(path: string): unknown {
-  const isThere = execFileSync('git', ['ls-tree', '--name-only', base, path], { encoding: 'utf8' }) !== '';
-
-  return isThere
-    ? JSON.parse(execFileSync('git', ['show', `${base}:${path}`], { encoding: 'utf8', maxBuffer: LARGEST_FILE }))
-    : [];
-}
-
-/** The three data files, read by the given function. */
-function dataFiles(read: (path: string) => unknown): DataFiles {
-  return {
-    towns: read('src/data/towns.json'),
-    municipalities: read('src/data/municipalities.json'),
-    sources: read('src/data/sources.json'),
-  };
-}
-
-console.log(describeChanges(dataFiles(readAtBase), dataFiles(readJson)));
+console.log(describeChanges(siteDataAt(before), siteDataAt(after)));
+console.log(
+  `\n[All the changes in the data repository](https://github.com/${after.repository}/compare/${before.commit}...${after.commit})`,
+);

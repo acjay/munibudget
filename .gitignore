@@ -25,3 +25,9 @@ dist-ssr
 
 # Cloudflare
 .wrangler/
+
+# Built by `npm run data` from the data repository, at the commit that data.lock.json pins
+data/pulled/
+src/data/towns.json
+src/data/municipalities.json
+src/data/sources.json

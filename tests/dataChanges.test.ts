@@ -2,15 +2,19 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { describeChanges, type DataFiles } from '../scripts/data-changes.ts';
+import { describeChanges } from '../scripts/data-changes.ts';
+import type { SiteData } from '../scripts/pulled-data.ts';
 import municipalities from '../src/data/municipalities.json';
-import sources from '../src/data/sources.json';
-import towns from '../src/data/towns.json';
+import { parseSources } from '../src/data/sources.ts';
+import sourcesJson from '../src/data/sources.json';
+import { parseTowns } from '../src/data/townFacts.ts';
+import townsJson from '../src/data/towns.json';
 
-const before: DataFiles = { towns, municipalities, sources };
+const towns = parseTowns(townsJson);
+const before: SiteData = { towns, municipalities, sources: [...parseSources(sourcesJson).values()] };
 
 /** The data with Metuchen's population changed. */
-function withPopulation(population: number): DataFiles {
+function withPopulation(population: number): SiteData {
   const changed = towns.map((town) =>
     town.key === 'metuchen' ? { ...town, population: { ...town.population, value: population } } : town,
   );
@@ -35,12 +39,5 @@ describe('describeChanges', () => {
 
   it('shows no change when a list is only in another order', () => {
     expect(describeChanges(before, { ...before, towns: towns.toReversed() })).toContain('(0)</summary>');
-  });
-
-  it('still lists the values when the old data has another form', () => {
-    const description = describeChanges({ ...before, towns: [{ key: 'metuchen', kind: 'borough' }] }, before);
-
-    expect(description).toContain('Cannot be compared');
-    expect(description).toContain('metuchen › population › value | *none* | 15,144');
   });
 });

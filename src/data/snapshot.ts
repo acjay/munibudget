@@ -1,6 +1,6 @@
 /**
- * Reading the snapshot: the files that `npm run data:pull` copies from the data repository
- * (acjay/munibudget-data) into `data/snapshot/`, at the commit named in its `VERSION` file.
+ * Reading the snapshot: the data repository's files (acjay/munibudget-data) as they are at the commit that
+ * `data.lock.json` pins, which `scripts/build-data.ts` downloads.
  *
  * - `townsFromSnapshot` turns the towns' files into the figures the site shows.
  * - `directoryFromSnapshot` lists every municipality, for the town chooser.

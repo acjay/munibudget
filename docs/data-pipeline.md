@@ -33,7 +33,7 @@ The plan keeps all of this. It moves it to the cloud, makes the source of every 
                                     │                     large tables; OCR text)
                                     │ pull request              ▲
                                     ▼                           │ served at /source/<hash>
-                    repo: acjay/munibudget-data ──snapshot──▶ repo: acjay/munibudget (site)
+                    repo: acjay/munibudget-data ──pinned commit──▶ repo: acjay/munibudget (site)
                     (pipeline, recipes, source records,          (site session)
                      smaller tables, gaps, known issues)
 ```
@@ -49,7 +49,7 @@ The plan keeps all of this. It moves it to the cloud, makes the source of every 
 | The pipeline, recipes, source records      | `acjay/munibudget-data`                        | the fetch session             | permanent, versioned    |
 | Smaller tables, gaps, known issues         | `acjay/munibudget-data`                        | the fetch session             | permanent, versioned    |
 | Requests for data, questions, manual saves | GitHub issues on `acjay/munibudget-data`       | the site session, or the user | closed when done        |
-| The site's data snapshot                   | `acjay/munibudget`, `data/snapshot/` (new)     | the site session              | replaced on each update |
+| Which data the site shows                  | `acjay/munibudget`, `data.lock.json` (new)     | the site session              | replaced on each update |
 
 ## Original files in R2
 
@@ -203,7 +203,7 @@ This repository's session. Its jobs, for data:
 
 - **ask for data by opening an issue** on `acjay/munibudget-data`, saying which figures and why;
 - **review the fetch session's pull requests,** using the checks' results and spot-checking figures against the stored files;
-- **update the site's snapshot** after data merges, in a pull request here.
+- **move the site's pin** (`data.lock.json`) after data merges, in a pull request here.
 
 ### How they talk
 
@@ -226,7 +226,10 @@ A separate environment from this repository's, because it reaches government and
 
 These are changes to this repository, made once the data repository exists.
 
-- **A pinned snapshot.** `npm run data:pull` copies the tables and records the site uses, at a data-repository commit named in `data/snapshot/VERSION`, into `data/snapshot/`, and `npm run data` builds `src/data/towns.json` from it. Each data update is a pull request here showing exactly what changed on the site. The files are too long to compare by eye, so its description carries the table that `npm run data:changes` prints: each figure that changes on the page, by town, before and after. The Cloudflare build reads only this repository, so the data repository can stay private.
+- **A pinned commit, as fakestory pins its story.** `data.lock.json` names the data-repository commit that the site is built from, and `npm run data` downloads that commit and builds the site's data files from it. Neither the data nor those files are in git here. New data is a pull request that moves the pin, with a preview build; merging it publishes the data, and reverting it brings the old data back. It differs from fakestory in three ways:
+  - **The description lists the figures that change,** by town, before and after (`npm run data:changes`), because the data repository's own diffs are too long to compare by eye.
+  - **A build with no data fails.** There is no invented stand-in, because the site must never show a figure that is not real.
+  - **No token,** because the data repository is public.
 - **Sources as records, not text.** The drawer's "About this number" tab lists each source with its title and publisher, where in the file to look, and two links: **Original** (`originalUrl`) and **Copy we used** (`/source/<sha256>.<extension>`). OCR figures say so; derived figures show their calculation.
 - **Serving the copies.** The site's Worker gets a read-only binding to `munibudget-data` and a small script that serves `/source/<sha256>.<extension>` with caching that never expires, since a hash's contents never change. The bucket stays private.
 - **Coverage shown, not hidden.** Statewide tables cover all 564 towns, while town documents exist for some. The site can offer every town for the statewide figures, and must say which figures a town lacks and why, from the gaps records.
@@ -253,7 +256,7 @@ Steps in order, with who does each.
    3. splits `methodology.md` into recipes, and the gaps log and source oddities into records;
    4. adds the schemas and the new checks, and GitHub Actions to run them;
    5. moves the large tables and OCR text to R2.
-6. **The site session** adds the snapshot, the source links and the copy-serving Worker to the site, in pull requests here.
+6. **The site session** adds the pin, the source links and the copy-serving Worker to the site, in pull requests here.
 7. **The staging bucket stays.** `munibudget-staging` is not deleted once the reorganization is done, because it still has two uses:
    - **Files that no table uses yet** stay there under `2026-12/`, which must not be deleted. The fetch session moves each one to `munibudget-data` when a table first uses it. [munibudget-data issue 4](https://github.com/acjay/munibudget-data/issues/4) lists them.
    - **Files a person saves** still arrive there, under `saved/<issue number>/` (see "Files a person saves").

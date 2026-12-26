@@ -1,7 +1,7 @@
 /**
  * The sources of the site's figures: each one a document published by a government body, such as a
  * town's budget or a state table. A figure names its sources by id, and the page looks them up in
- * `src/data/sources.json`, which `scripts/build-town-data.ts` makes from the data repository's source
+ * `src/data/sources.json`, which `scripts/build-data.ts` makes from the data repository's source
  * records (see `sourcesFromRecords` in `src/data/snapshot.ts`).
  */
 

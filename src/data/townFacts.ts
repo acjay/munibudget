@@ -1,6 +1,6 @@
 /**
  * A town's facts: the figures the site shows for one town, each with the year it describes and the
- * source it came from. `scripts/build-town-data.ts` makes them from the files the data-collection
+ * source it came from. `scripts/build-data.ts` makes them from the files the data-collection
  * work produces (see `src/data/collected.ts`), and writes them to `src/data/towns.json`, which the page
  * reads with `parseTowns`.
  *

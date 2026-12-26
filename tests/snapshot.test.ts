@@ -1,33 +1,19 @@
-/** Tests for the site's data files: that they match the snapshot, and that every figure has a source. */
+/** Tests for building the site's data from the data repository: the sources, and the municipalities' names. */
 
 import { describe, expect, it } from 'vitest';
 
-import { readJson, readSnapshotFiles, readSourceRecords, SNAPSHOT_FOLDER } from '../scripts/snapshot-files.ts';
-import municipalitiesJson from '../src/data/municipalities.json';
-import { directoryFromSnapshot, sourceIdsIn, sourcesFromRecords, townsFromSnapshot } from '../src/data/snapshot.ts';
+import { directoryFromSnapshot, sourceIdsIn, sourcesFromRecords } from '../src/data/snapshot.ts';
 import { parseSources } from '../src/data/sources.ts';
 import sourcesJson from '../src/data/sources.json';
 import { parseTowns } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
 import { MUNICIPALITY_LIST } from '../src/metrics/metrics.ts';
 
-const files = readSnapshotFiles(SNAPSHOT_FOLDER);
-const corrections = readJson('data/municipality-name-corrections.json');
-const unrecorded = readJson('data/unrecorded-sources.json');
-const towns = parseTowns(townsJson);
-const sourceIds = sourceIdsIn([towns, MUNICIPALITY_LIST]);
+describe('the site’s sources', () => {
+  it('are those that the figures cite, and no others', () => {
+    const cited = sourceIdsIn([parseTowns(townsJson), MUNICIPALITY_LIST]);
 
-describe('the site’s data files', () => {
-  it('match what the build script makes from the snapshot', () => {
-    expect(towns).toEqual(townsFromSnapshot(files));
-    expect(municipalitiesJson).toEqual(directoryFromSnapshot(files.municipalitiesCsv, corrections));
-    expect(sourcesJson).toEqual(
-      sourcesFromRecords(sourceIds, readSourceRecords(SNAPSHOT_FOLDER, sourceIds), unrecorded),
-    );
-  });
-
-  it('describe every source that the figures cite, and no others', () => {
-    expect([...parseSources(sourcesJson).keys()].sort()).toEqual([...sourceIds].sort());
+    expect([...parseSources(sourcesJson).keys()].sort()).toEqual(cited.sort());
   });
 });
 

@@ -2,7 +2,7 @@
  * The directory of every New Jersey municipality, which the town chooser lists: each one's state
  * code, name and county, whether or not the site has its finances yet.
  *
- * `scripts/build-town-data.ts` builds it, with `directoryFromSnapshot` (see `src/data/snapshot.ts`).
+ * `scripts/build-data.ts` builds it, with `directoryFromSnapshot` (see `src/data/snapshot.ts`).
  *
  * - `parseDirectory` checks the built file when the page loads.
  * - `searchDirectory` finds the municipalities that match a search and a county, grouped by county.
