@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { FLOW_SOURCES, SPENDING_BODIES } from '../src/budget/localFlow.ts';
+import { schoolCost } from '../src/budget/townFigures.ts';
 import { parseTowns } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
 import { metricFor, readMetric, type MetricId, type NumberMetricId } from '../src/metrics/metrics.ts';
@@ -31,7 +32,9 @@ const ALL_METRIC_IDS: NumberMetricId[] = [
   'stateCostPerPupil',
   'schoolCountedPerStudent',
   'schoolOtherPerStudent',
-  ...towns.flatMap((town) => town.schools.spending.map((line): NumberMetricId => `schoolCategory:${line.category}`)),
+  ...towns.flatMap((town) =>
+    (town.schools?.spending ?? []).map((line): NumberMetricId => `schoolCategory:${line.category}`),
+  ),
   'townResidentialShare',
   ...towns.flatMap((town) =>
     (town.budget?.appropriations ?? []).map((line): NumberMetricId => `townCategory:${line.category}`),
@@ -107,7 +110,7 @@ describe('metrics', () => {
       const townAmount = readMetric('townBudgetTotal', town)?.value ?? town.levy.town + town.levy.library;
       const perResident = readMetric('spendingPerResident', town)?.value ?? 0;
 
-      expect(combined).toBeCloseTo(town.schools.total + townAmount + town.levy.county + districts, 2);
+      expect(combined).toBeCloseTo(schoolCost(town) + townAmount + town.levy.county + districts, 2);
       const improvement = town.levy.districts
         .filter((district) => district.kind === 'improvement')
         .reduce((total, district) => total + district.levy, 0);
@@ -122,19 +125,15 @@ describe('metrics', () => {
       throw new Error('The type and the county should be traits.');
     }
 
-    expect(towns.map((town) => type.read(town).value)).toEqual([
-      'Township',
-      'Borough',
-      'Borough',
-      'Township',
-      'Borough',
-      'Township',
-    ]);
-    expect(county.read(towns[0]).value).toBe('Middlesex County');
-    expect(type.summarize({ town: towns[1], matching: 3, shown: 6 })).toBe(
+    const [edison, highlandPark] = ['edison', 'highland-park'].map((key) => towns.find((town) => town.key === key)!);
+
+    expect(type.read(edison).value).toBe('Township');
+    expect(type.read(highlandPark).value).toBe('Borough');
+    expect(county.read(edison).value).toBe('Middlesex County');
+    expect(type.summarize({ town: highlandPark, matching: 3, shown: 6 })).toBe(
       'Highland Park is one of 3 boroughs among the 6 towns shown.',
     );
-    expect(county.summarize({ town: towns[1], matching: 6, shown: 6 })).toBe(
+    expect(county.summarize({ town: highlandPark, matching: 6, shown: 6 })).toBe(
       'All 6 towns shown are in Middlesex County.',
     );
   });

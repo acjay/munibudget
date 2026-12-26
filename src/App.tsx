@@ -26,9 +26,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { z } from 'zod';
 
-import { formatMoneyCompact } from './budget/labels.ts';
-import { specialDistrictsLevy } from './budget/townFigures.ts';
+import { formatMoneyCompact, formatPercent } from './budget/labels.ts';
+import { isMissingBudget, specialDistrictsLevy } from './budget/townFigures.ts';
 import { parseTowns, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
+import { nearestTowns } from './data/nearestTowns.ts';
 import townsJson from './data/towns.json';
 import { MAX_COMPARED_TOWNS, MetricContext, type MetricState } from './metrics/metricContext.ts';
 import { MetricDrawer } from './metrics/MetricDrawer.tsx';
@@ -60,19 +61,24 @@ const compareParameterSchema = z
   .transform((value) => value.split(',').filter((key) => key.length > 0))
   .pipe(z.array(z.string()));
 
+/** The keys of the towns that a town is compared with until the reader chooses others: the nearest ones. */
+function defaultCompared(focal: TownFacts): string[] {
+  return nearestTowns(focal, TOWNS, MAX_COMPARED_TOWNS).map((town) => town.key);
+}
+
 /**
  * The towns the address names for comparison: known towns only, without the focal town, at most
- * `MAX_COMPARED_TOWNS`. With no compare parameter, every other town, up to that limit.
+ * `MAX_COMPARED_TOWNS`. With no compare parameter, the nearest towns.
  */
 function comparedFromAddress(focal: TownFacts): string[] {
   const parameter = new URLSearchParams(window.location.search).get(COMPARE_PARAMETER);
-  const others = TOWNS.filter((town) => town.key !== focal.key).map((town) => town.key);
   if (parameter === null) {
-    return others.slice(0, MAX_COMPARED_TOWNS);
+    return defaultCompared(focal);
   }
 
   const parsed = compareParameterSchema.safeParse(parameter);
   const named = parsed.success ? parsed.data : [];
+  const others = TOWNS.filter((town) => town.key !== focal.key).map((town) => town.key);
 
   return [...new Set(named)].filter((key) => others.includes(key)).slice(0, MAX_COMPARED_TOWNS);
 }
@@ -96,6 +102,29 @@ function districtPhrase(facts: TownFacts): string {
   const kinds = [...new Set(facts.levy.districts.map((district) => district.kind))];
 
   return kinds.map((kind) => DISTRICT_TAX_PHRASES[kind]).join(' and ');
+}
+
+/** What the opening says a town's schools cost: the district's budget, the town's share of it, or its school tax. */
+function SchoolsOpening({ facts }: { facts: TownFacts }): ReactElement {
+  const schools = facts.schools;
+  if (!schools) {
+    return (
+      <>
+        {formatMoneyCompact(facts.levy.schools)} in property tax for {facts.levy.year}; the whole school budget is not
+        collected yet
+      </>
+    );
+  }
+
+  return (
+    <>
+      <MetricValue id="schoolBudgetTotal" />,{' '}
+      {schools.townShare
+        ? `${facts.place}’s share (${formatPercent(schools.townShare.value)}) of the budget of ${schools.district}, which it shares with other towns, for `
+        : 'the school district’s budget for '}
+      {schools.schoolYear}
+    </>
+  );
 }
 
 /** Joins names into a phrase, e.g. "Edison, Highland Park and Woodbridge". */
@@ -127,8 +156,14 @@ function App(): ReactElement {
       return;
     }
 
-    // A compared town that becomes the focal one swaps places with the old focal town.
-    setComparedKeys((current) => current.map((comparedKey) => (comparedKey === town.key ? facts.key : comparedKey)));
+    // While the comparison is the default one, it follows the focal town. Once the reader has chosen the
+    // compared towns they stay, and one that becomes the focal town swaps places with the old focal town.
+    const isDefaultComparison = [...comparedKeys].sort().join() === defaultCompared(facts).sort().join();
+    setComparedKeys(
+      isDefaultComparison
+        ? defaultCompared(town)
+        : comparedKeys.map((comparedKey) => (comparedKey === town.key ? facts.key : comparedKey)),
+    );
     setFacts(town);
   }
 
@@ -215,7 +250,7 @@ function App(): ReactElement {
             {hasDistricts
               ? 'Together, its schools, town government, special districts and share of the county cost '
               : 'Together, its schools, town government and share of the county cost '}
-            {facts.budget ? '' : 'at least '}
+            {isMissingBudget(facts) ? 'at least ' : ''}
             <strong>
               <MetricValue id="combinedBudgetTotal" />
             </strong>{' '}
@@ -223,8 +258,7 @@ function App(): ReactElement {
           </p>
           <ul className="lede opening opening-budgets">
             <li>
-              <strong>Schools:</strong> <MetricValue id="schoolBudgetTotal" />, the school district’s budget for{' '}
-              {facts.schools.schoolYear}
+              <strong>Schools:</strong> <SchoolsOpening facts={facts} />
             </li>
             <li>
               <strong>Town:</strong>{' '}

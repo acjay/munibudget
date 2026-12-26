@@ -37,11 +37,21 @@ import {
   type SpendingBody,
 } from '../budget/localFlow.ts';
 import { buildBudgetFlow, sourceId } from '../budget/flows.ts';
-import { groupByStateCost, residentPaidDistricts, type ResidentPaidDistrict } from '../budget/townFigures.ts';
+import {
+  groupByStateCost,
+  isMissingBudget,
+  residentPaidDistricts,
+  type ResidentPaidDistrict,
+} from '../budget/townFigures.ts';
 import { BarList } from '../charts/BarList.tsx';
 import { FlowDiagram } from '../charts/FlowDiagram.tsx';
 import type { ChartPart } from '../charts/types.ts';
-import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '../data/townFacts.ts';
+import {
+  LAST_GRADE_OF_HIGH_SCHOOL,
+  type AppropriationCategory,
+  type SchoolSpendingCategory,
+  type TownFacts,
+} from '../data/townFacts.ts';
 import { useMetrics } from '../metrics/metricContext.ts';
 import type { MetricId } from '../metrics/metrics.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
@@ -162,22 +172,26 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
   const schools = facts.schools;
   const budget = facts.budget;
   const total = graph.totalPerResident;
-  const qualifier = budget ? '' : 'at least ';
+  const qualifier = isMissingBudget(facts) ? 'at least ' : '';
 
   const schoolsPerResident = bodyPerResident(graph, 'schools');
   const townPerResident = bodyPerResident(graph, 'town');
   const countyPerResident = bodyPerResident(graph, 'county');
   const districts = residentPaidDistricts(facts);
   const hasImprovementDistrict = facts.levy.districts.some((district) => district.kind === 'improvement');
-  const students = schools.enrolled;
+  const students = schools?.enrolled ?? null;
+  const schoolSpending = schools?.spending ?? [];
+
+  // The part of the school district's costs that the town pays: all of them, unless other towns share it.
+  const schoolShare = schools?.townShare?.value ?? 1;
   const townGraph = budget ? buildBudgetFlow(budget, facts.taxBaseShares, population) : null;
 
   // The schools' spending per student, in two groups that share one scale so their bars compare.
-  const schoolGroups = groupByStateCost(schools.spending);
-  const schoolScaleMax = students ? Math.max(...schools.spending.map((line) => line.amount / students)) : 0;
+  const schoolGroups = groupByStateCost(schoolSpending);
+  const schoolScaleMax = students ? Math.max(...schoolSpending.map((line) => line.amount / students)) : 0;
 
   /** Bar rows for some of the schools' categories, per student. */
-  function schoolRows(lines: typeof schools.spending): ChartPart[] {
+  function schoolRows(lines: typeof schoolSpending): ChartPart[] {
     return lines.map((line) => ({
       key: line.category,
       amount: students ? line.amount / students : 0,
@@ -187,15 +201,13 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
 
   // The bar rows' keys are category names; open the metric of the category that was tapped.
   const selectedSchoolCategory =
-    schools.spending.find((line) => selected === `schoolCategory:${line.category}`)?.category ?? null;
+    schoolSpending.find((line) => selected === `schoolCategory:${line.category}`)?.category ?? null;
   const selectedTownCategory =
     budget?.appropriations.find((line) => selected === `townCategory:${line.category}`)?.category ?? null;
 
   /** Opens the metric of a school spending category, from its bar row's key. */
   function openSchoolCategory(key: string, element: HTMLElement): void {
-    const category: SchoolSpendingCategory | undefined = schools.spending.find(
-      (line) => line.category === key,
-    )?.category;
+    const category: SchoolSpendingCategory | undefined = schoolSpending.find((line) => line.category === key)?.category;
     if (category) {
       openMetric(`schoolCategory:${category}`, element);
     }
@@ -265,9 +277,18 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           name="Schools"
           shareOfTotal={schoolsPerResident / total}
           summary={
-            students !== null ? (
+            !schools ? (
+              'Property tax only: the school budget is not collected yet.'
+            ) : students !== null ? (
               <>
-                <MetricValue id="studentCount" /> students, <MetricValue id="studentShareOfResidents" /> of residents.{' '}
+                <MetricValue id="studentCount" /> students
+                {schools.townShare ? (
+                  ' in the whole district, which several towns share. '
+                ) : (
+                  <>
+                    , <MetricValue id="studentShareOfResidents" /> of residents.{' '}
+                  </>
+                )}
                 <strong>
                   <MetricValue id="schoolSpendingPerStudent" /> per student
                 </strong>
@@ -340,13 +361,25 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
         >
           {openBody === 'schools' && (
             <>
-              {students !== null ? (
+              {!schools ? (
+                <p className="note">
+                  The school budget is not collected yet, so what it is spent on cannot be shown. The figure above is
+                  the town’s school property tax alone; other revenue, such as state aid, is missing.
+                </p>
+              ) : students !== null ? (
                 <>
                   <p>
                     Per student, {schools.district} budgets <MetricValue id="schoolSpendingPerStudent" /> for the{' '}
                     {schools.schoolYear} school year, in all. The state’s cost per pupil, used to compare districts,
                     counts only some of it.
                   </p>
+                  {schools.lastGrade < LAST_GRADE_OF_HIGH_SCHOOL && (
+                    <p className="note">
+                      The district’s schools end at grade {schools.lastGrade}, and older students go to another
+                      district’s high school. The tuition paid for them is counted here, but they are not among the
+                      students, so the cost per student looks higher than in a district with a high school of its own.
+                    </p>
+                  )}
                   <h3 className="subsection">
                     Counted in the state’s cost per pupil: <MetricValue id="schoolCountedPerStudent" />
                   </h3>
@@ -355,7 +388,9 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                     rows={schoolRows(schoolGroups.countedByState)}
                     scaleMax={schoolScaleMax}
                     formatAmount={formatMoney}
-                    extraDetails={(row) => [`${formatMoney((row.amount * students) / population)} per resident`]}
+                    extraDetails={(row) => [
+                      `${formatMoney((row.amount * students * schoolShare) / population)} per resident`,
+                    ]}
                     selectedKey={selectedSchoolCategory}
                     onSelectRow={(key, element) => openSchoolCategory(key, element)}
                   />
@@ -378,7 +413,9 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                     rows={schoolRows(schoolGroups.leftOutByState)}
                     scaleMax={schoolScaleMax}
                     formatAmount={formatMoney}
-                    extraDetails={(row) => [`${formatMoney((row.amount * students) / population)} per resident`]}
+                    extraDetails={(row) => [
+                      `${formatMoney((row.amount * students * schoolShare) / population)} per resident`,
+                    ]}
                     selectedKey={selectedSchoolCategory}
                     onSelectRow={(key, element) => openSchoolCategory(key, element)}
                   />
@@ -449,7 +486,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
 
       <ul className="note-list">
         <li>
-          The budgets cover different years: the schools’ {schools.schoolYear} school year, and the{' '}
+          The budgets cover different years: the schools’{' '}
+          {schools ? `${schools.schoolYear} school year` : `${facts.levy.year} property tax`}, and the{' '}
           {budget ? `town’s ${budget.year}` : 'town’s'} and the county’s {facts.levy.year} calendar years. That is why
           property tax here differs a little from the {formatMoney(facts.levy.total / population)} per resident levied
           in {facts.levy.year}, shown below
@@ -459,6 +497,12 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           Property tax is split by each kind of property’s share of taxable value in {facts.taxBaseShares.year}. The
           school district’s budget counts all its funds, with money moved between them counted once.
         </li>
+        {schools?.townShare && (
+          <li>
+            {facts.place} shares {schools.district} with other towns, and pays {formatPercent(schools.townShare.value)}{' '}
+            of its property tax levy. The same share of the district’s budget is counted here.
+          </li>
+        )}
         {districts.length > 0 && (
           <li>
             The sources do not say which kinds of property pay the special districts, so that split is an estimate: fire
@@ -474,10 +518,11 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
       </ul>
 
       <SourceLine
-        year={`${schools.schoolYear} school year, ${budget ? budget.year : facts.levy.year} town, ${facts.levy.year} county`}
+        year={`${schools ? `${schools.schoolYear} school year` : `${facts.levy.year} schools`}, ${budget ? budget.year : facts.levy.year} town, ${facts.levy.year} county`}
         sources={[
-          ...schools.sources,
-          ...(schools.costPerPupil ? schools.costPerPupil.sources : []),
+          ...(schools?.sources ?? []),
+          ...(schools?.townShare?.sources ?? []),
+          ...(schools?.costPerPupil?.sources ?? []),
           ...(budget ?? facts.levy).sources,
           ...facts.levy.sources,
           ...facts.taxBaseShares.sources,

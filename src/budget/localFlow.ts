@@ -17,7 +17,9 @@
  * ## What each body counts
  *
  * - The schools: the district's whole budget for the school year (operating, grants and debt), from
- *   `SchoolBudget`.
+ *   `SchoolBudget`. A town in a district that several towns share counts its share of each source, by its
+ *   share of the district's levy. A town whose school budget is not collected shows only its school
+ *   property tax.
  * - The town: its adopted budget, which includes the library. A town whose budget was not readable
  *   shows only its property tax.
  * - The county: only the town's share of county property tax. The county's other revenue is not
@@ -44,7 +46,7 @@
 
 import type { TaxBaseShares, TownFacts } from '../data/townFacts.ts';
 import { propertyTaxByPayer, sourceId, type FlowGraph, type FlowLink, type FlowNode, type TaxPayer } from './flows.ts';
-import { REVENUE_LABELS, type CategoryLabel, type LocalBody } from './labels.ts';
+import { formatPercent, REVENUE_LABELS, type CategoryLabel, type LocalBody } from './labels.ts';
 import { residentPaidDistricts, type ResidentPaidDistrict } from './townFigures.ts';
 
 /** The bodies the main diagram shows, top to bottom. The library is part of the town's budget. */
@@ -130,6 +132,20 @@ function districtPayerShares(kind: ResidentPaidDistrict['kind'], townShares: Tax
   }
 }
 
+/** What the schools' node counts, in a sentence. */
+function schoolsDescription(facts: TownFacts): string {
+  const schools = facts.schools;
+  if (!schools) {
+    return `The town’s ${facts.levy.year} school property tax. The school budget is not collected yet.`;
+  }
+
+  const budget = `${schools.district}’s budget for the ${schools.schoolYear} school year`;
+
+  return schools.townShare
+    ? `${facts.place}’s ${formatPercent(schools.townShare.value)} share of ${budget}, which it shares with other towns.`
+    : `${budget}.`;
+}
+
 /** The id of a body's node. */
 export const bodyId = (body: SpendingBody): string => `body:${body}`;
 
@@ -164,10 +180,15 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
     }
   }
 
-  addPropertyTax('schools', schools.revenues.propertyTax);
-  addIncome('schools', 'stateAid', schools.revenues.stateAid);
-  addIncome('schools', 'surplus', schools.revenues.reserves);
-  addIncome('schools', 'otherRevenue', schools.revenues.other);
+  if (schools) {
+    const share = schools.townShare?.value ?? 1;
+    addPropertyTax('schools', schools.revenues.propertyTax * share);
+    addIncome('schools', 'stateAid', schools.revenues.stateAid * share);
+    addIncome('schools', 'surplus', schools.revenues.reserves * share);
+    addIncome('schools', 'otherRevenue', schools.revenues.other * share);
+  } else {
+    addPropertyTax('schools', facts.levy.schools);
+  }
 
   if (budget) {
     for (const line of budget.revenues) {
@@ -220,7 +241,7 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
   const links: FlowLink[] = [];
 
   const bodyDescriptions: Record<SpendingBody, string> = {
-    schools: `${schools.district}’s budget for the ${schools.schoolYear} school year.`,
+    schools: schoolsDescription(facts),
     town: budget
       ? `The town’s adopted budget for ${budget.year}, including the library.`
       : `The town’s ${facts.levy.year} property tax, with its library’s. Its other revenue is not collected yet.`,

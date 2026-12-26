@@ -10,13 +10,21 @@
 
 import type { TownFacts } from '../src/data/townFacts.ts';
 import { allMetricIds, formattedValue, metricFor } from '../src/metrics/metrics.ts';
-import type { SiteData } from './pulled-data.ts';
+import type { TownLeftOut } from '../src/data/snapshot.ts';
+import type { SiteData, SiteDataBuild } from './pulled-data.ts';
 
 /** One value that differs. `before` is null for a new value, and `after` for one that is gone. */
 type Change = { where: string; what: string; before: string | null; after: string | null };
 
-/** The longest a table may be, in characters: GitHub refuses a description of more than 65,536, and it holds two. */
-const LONGEST_TABLE = 28_000;
+/**
+ * The longest that each of the two tables, and the list of the towns left out, may be, in characters. GitHub
+ * refuses a description of more than 65,536.
+ */
+const LONGEST_TABLE = 24_000;
+const LONGEST_LEFT_OUT_LIST = 12_000;
+
+/** The most of the reason that a town is left out to show, in characters. */
+const LONGEST_REASON = 600;
 
 /** The fields that name an entry of a list, in order of preference, so that a reordered list shows no change. */
 const NAMING_FIELDS = ['key', 'stateCode', 'code', 'id', 'category', 'name', 'year'];
@@ -120,8 +128,39 @@ function table(changes: Change[]): string {
 }
 
 /** Whether anything at all differs between two versions of the site's data. */
-export function hasChanges(before: SiteData, after: SiteData): boolean {
-  return allChangedValues(before, after).length > 0;
+export function hasChanges(before: SiteDataBuild, after: SiteDataBuild): boolean {
+  return (
+    allChangedValues(before.data, after.data).length > 0 ||
+    changedValues('Left out', before.leftOut, after.leftOut).length > 0
+  );
+}
+
+/** A warning that names each town left out, and why; empty if there are none. */
+function leftOutWarning(leftOut: TownLeftOut[], shownBefore: TownFacts[]): string[] {
+  if (leftOut.length === 0) {
+    return [];
+  }
+
+  const items: string[] = [];
+  let length = 0;
+  for (const { name, reason } of leftOut) {
+    const isShownNow = shownBefore.some((town) => name.toLowerCase() === `${town.place} ${town.kind}`.toLowerCase());
+    const consequence = isShownNow ? ' **It is on the site now, and merging this would remove it.**' : '';
+    const item = `- **${cell(name)}:** ${cell(reason.slice(0, LONGEST_REASON))}${consequence}`;
+    length += item.length + 1;
+    if (length > LONGEST_LEFT_OUT_LIST) {
+      items.push(`- …and ${leftOut.length - items.length} more towns.`);
+      break;
+    }
+
+    items.push(item);
+  }
+
+  return [
+    '### ⚠️ Towns left out',
+    'Their files have errors, or something that the site’s code does not know yet, so the site cannot show them:',
+    items.join('\n'),
+  ];
 }
 
 function allChangedValues(before: SiteData, after: SiteData): Change[] {
@@ -133,12 +172,13 @@ function allChangedValues(before: SiteData, after: SiteData): Change[] {
 }
 
 /** The Markdown that describes the difference between two versions of the site's data. */
-export function describeChanges(before: SiteData, after: SiteData): string {
-  const values = allChangedValues(before, after);
+export function describeChanges(before: SiteDataBuild, after: SiteDataBuild): string {
+  const values = allChangedValues(before.data, after.data);
 
   return [
+    ...leftOutWarning(after.leftOut, before.data.towns),
     '### Figures that change on the page',
-    table(changedFigures(before.towns, after.towns)),
+    table(changedFigures(before.data.towns, after.data.towns)),
     `<details><summary>Every value that changes in the site’s data (${values.length})</summary>`,
     table(values),
     '</details>',
