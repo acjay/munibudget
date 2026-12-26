@@ -17,6 +17,7 @@ import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
 
 const collected: unknown = JSON.parse(readFileSync('data/collected/tier1-2025.json', 'utf8'));
+const landAreas: unknown = JSON.parse(readFileSync('data/collected/land-area-2024.json', 'utf8'));
 const towns = parseTowns(townsJson);
 
 /** How far apart two dollar figures may be and still agree, allowing for rounding in the sources. */
@@ -36,7 +37,9 @@ const metuchen = townWithKey('metuchen');
 
 describe('the site’s town data', () => {
   it('matches what the build script makes from the collected file', () => {
-    const rebuilt = townFactsFromCollected(collected).sort((first, second) => first.place.localeCompare(second.place));
+    const rebuilt = townFactsFromCollected(collected, landAreas).sort((first, second) =>
+      first.place.localeCompare(second.place),
+    );
 
     expect(towns).toEqual(rebuilt);
   });
@@ -80,7 +83,7 @@ describe('the site’s town data', () => {
   });
 
   it('refuses a collected file with a missing field, and names the field', () => {
-    expect(() => townFactsFromCollected({ prepared: '2026-12-24', municipalities: [{}] })).toThrow(/town/);
+    expect(() => townFactsFromCollected({ prepared: '2026-12-24', municipalities: [{}] }, landAreas)).toThrow(/town/);
   });
 });
 

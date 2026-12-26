@@ -8,6 +8,9 @@
  * field when the file does not match, and an `Error` when a town lacks a figure the site cannot do
  * without, such as the levy for the year of its average tax bill.
  *
+ * The towns' land areas come from a second file, `data/collected/land-area-2024.json`, matched to the
+ * towns by their state (DLGS) code.
+ *
  * `scripts/build-town-data.ts` runs it and writes the result to `src/data/towns.json`.
  */
 
@@ -78,7 +81,7 @@ const levyFiguresSchema = z.object({
 });
 
 const municipalitySchema = z.object({
-  town: z.object({ name: z.string(), county: z.string() }),
+  town: z.object({ name: z.string(), dlgs_code: z.string(), county: z.string() }),
   site_opening: z.object({
     population: z.object({ value: z.number().positive(), margin_of_error: z.number(), year: z.string() }),
   }),
@@ -148,6 +151,13 @@ const collectedFileSchema = z.object({
   municipalities: z.array(municipalitySchema),
 });
 
+const landAreaFileSchema = z.object({
+  year: z.number().int(),
+  source: z.string(),
+  towns: z.array(z.object({ dlgs_code: z.string(), land_area_sq_mi: z.number().positive() })),
+});
+
+type LandAreaFile = z.infer<typeof landAreaFileSchema>;
 type Municipality = z.infer<typeof municipalitySchema>;
 type BudgetYear = z.infer<typeof budgetYearSchema>;
 type BudgetSide = z.infer<typeof budgetSideSchema>;
@@ -277,8 +287,18 @@ function toEstimate(row: { estimate: number; margin_of_error: number }): CensusE
   return { estimate: row.estimate, marginOfError: row.margin_of_error };
 }
 
+/** A town's land area, matched by its state code. Throws if the land area file does not have the town. */
+function landAreaOf(municipality: Municipality, landAreas: LandAreaFile): TownFacts['landArea'] {
+  const entry = landAreas.towns.find((candidate) => candidate.dlgs_code === municipality.town.dlgs_code);
+  if (!entry) {
+    throw new Error(`${municipality.town.name} has no land area.`);
+  }
+
+  return { value: entry.land_area_sq_mi, year: landAreas.year, source: landAreas.source };
+}
+
 /** One town's entry, in the site's names and units. */
-function toTownFacts(municipality: Municipality, prepared: string): TownFacts {
+function toTownFacts(municipality: Municipality, prepared: string, landAreas: LandAreaFile): TownFacts {
   const { place, kind } = splitName(municipality.town.name);
   const population = municipality.site_opening.population;
   const levy = municipality.levy_split;
@@ -306,6 +326,7 @@ function toTownFacts(municipality: Municipality, prepared: string): TownFacts {
       years: population.year,
       source: 'Census ACS table B01003',
     },
+    landArea: landAreaOf(municipality, landAreas),
     budget: budgetOf(municipality),
     schools: schoolBudgetFrom(municipality.school_district, municipality.town.name),
     levy: {
@@ -374,12 +395,13 @@ function toTownFacts(municipality: Municipality, prepared: string): TownFacts {
 }
 
 /**
- * Reads a collected file and returns each town's facts, in the file's order. Takes the file's parsed
- * JSON. Throws a Zod error naming each field that is missing or of the wrong type, or an `Error` for a
+ * Reads a collected file and returns each town's facts, in the file's order. Takes the parsed JSON of
+ * the collected file and of the land area file. Throws a Zod error naming each field that is missing or of the wrong type, or an `Error` for a
  * town that lacks a figure the site needs.
  */
-export function townFactsFromCollected(json: unknown): TownFacts[] {
+export function townFactsFromCollected(json: unknown, landAreaJson: unknown): TownFacts[] {
   const file = collectedFileSchema.parse(json);
+  const landAreas = landAreaFileSchema.parse(landAreaJson);
 
-  return file.municipalities.map((municipality) => toTownFacts(municipality, file.prepared));
+  return file.municipalities.map((municipality) => toTownFacts(municipality, file.prepared, landAreas));
 }

@@ -3,13 +3,16 @@ import { describe, expect, it } from 'vitest';
 import { FLOW_SOURCES, SPENDING_BODIES } from '../src/budget/localFlow.ts';
 import { parseTowns } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
-import { metricFor, readMetric, type MetricId } from '../src/metrics/metrics.ts';
+import { metricFor, readMetric, type MetricId, type NumberMetricId } from '../src/metrics/metrics.ts';
 
 const towns = parseTowns(townsJson);
 
 /** Every metric the page can open, for the categories that appear in the data. */
-const ALL_METRIC_IDS: MetricId[] = [
+const ALL_METRIC_IDS: NumberMetricId[] = [
   'population',
+  'landArea',
+  'populationDensity',
+  'combinedBudgetTotal',
   'schoolBudgetTotal',
   'townBudgetTotal',
   'countyLevyTotal',
@@ -21,17 +24,17 @@ const ALL_METRIC_IDS: MetricId[] = [
   'spendingPerResident',
   'propertyTaxPerResident',
   'residentialShareOfSpending',
-  ...FLOW_SOURCES.map((source): MetricId => `flowSource:${source}`),
-  ...SPENDING_BODIES.map((body): MetricId => `body:${body}`),
+  ...FLOW_SOURCES.map((source): NumberMetricId => `flowSource:${source}`),
+  ...SPENDING_BODIES.map((body): NumberMetricId => `body:${body}`),
   'studentShareOfResidents',
   'schoolSpendingPerStudent',
   'stateCostPerPupil',
   'schoolCountedPerStudent',
   'schoolOtherPerStudent',
-  ...towns.flatMap((town) => town.schools.spending.map((line): MetricId => `schoolCategory:${line.category}`)),
+  ...towns.flatMap((town) => town.schools.spending.map((line): NumberMetricId => `schoolCategory:${line.category}`)),
   'townResidentialShare',
   ...towns.flatMap((town) =>
-    (town.budget?.appropriations ?? []).map((line): MetricId => `townCategory:${line.category}`),
+    (town.budget?.appropriations ?? []).map((line): NumberMetricId => `townCategory:${line.category}`),
   ),
   'housingShareOfTaxBase',
   'homesShareOfHousingTax',
@@ -95,6 +98,41 @@ describe('metrics', () => {
       expect(readMetric('townCategory:police', withoutBudget)).toBeNull();
       expect(readMetric('townResidentialShare', withoutBudget)).toBeNull();
     }
+  });
+
+  it('adds the three budgets up to the combined total, which matches spending per resident', () => {
+    for (const town of towns) {
+      const combined = readMetric('combinedBudgetTotal', town)?.value ?? 0;
+      const townAmount = readMetric('townBudgetTotal', town)?.value ?? town.levy.town + town.levy.library;
+      const perResident = readMetric('spendingPerResident', town)?.value ?? 0;
+
+      expect(combined).toBeCloseTo(town.schools.total + townAmount + town.levy.county, 2);
+      expect(Math.abs(combined / town.population.value - perResident), town.place).toBeLessThan(0.01);
+    }
+  });
+
+  it('compares the type of municipality and the county, which are words', () => {
+    const type = metricFor('municipalityType');
+    const county = metricFor('county');
+    if (type.kind !== 'trait' || county.kind !== 'trait') {
+      throw new Error('The type and the county should be traits.');
+    }
+
+    expect(towns.map((town) => type.read(town).value)).toEqual([
+      'Township',
+      'Borough',
+      'Borough',
+      'Township',
+      'Borough',
+      'Township',
+    ]);
+    expect(county.read(towns[0]).value).toBe('Middlesex County');
+    expect(type.summarize({ town: towns[1], matching: 3, shown: 6 })).toBe(
+      'Highland Park is one of 3 boroughs among the 6 towns shown.',
+    );
+    expect(county.summarize({ town: towns[1], matching: 6, shown: 6 })).toBe(
+      'All 6 towns shown are in Middlesex County.',
+    );
   });
 
   it('throws for an id that names no metric', () => {

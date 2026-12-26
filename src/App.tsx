@@ -3,8 +3,8 @@
  * relatable: it leads with the town's budget seen from a single resident, then shows the rest. In
  * order:
  *
- * 1. The opening: the town, its county, its population, and the budgets of its schools, its town
- *    government and its share of the county.
+ * 1. The opening: the town's type, county, population, land area and density, then the combined budget of
+ *    its schools, its town government and its share of the county, and each of the three.
  * 2. What all three spend for each resident: a flow from where the money comes from to the schools,
  *    the town and the county, with a card for each that opens to show what it spends on.
  * 3. Residential property taxes: the shares paid on homes and on apartment buildings, next to where
@@ -15,7 +15,7 @@
  * 7. Where the figures came from, and what is missing.
  *
  * The chosen town is the focal town. Under its name, the reader chooses up to five other towns to
- * compare it with. Every underlined number on the page can be tapped: it opens a drawer at the bottom
+ * compare it with. Everything underlined on the page can be tapped: it opens a drawer at the bottom
  * of the screen with what the number means, and the compared towns' values (see `MetricDrawer`).
  *
  * The focal town and the compared towns are kept in the address (`?town=metuchen&compare=edison,woodbridge`),
@@ -25,6 +25,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactElement } from 'react';
 import { z } from 'zod';
 
+import { formatMoneyCompact } from './budget/labels.ts';
 import { parseTowns, type TownFacts } from './data/townFacts.ts';
 import townsJson from './data/towns.json';
 import { MAX_COMPARED_TOWNS, MetricContext, type MetricState } from './metrics/metricContext.ts';
@@ -168,19 +169,38 @@ function App(): ReactElement {
           <h1>{facts.place}</h1>
           <ComparePicker towns={TOWNS} focal={facts} comparedKeys={comparedKeys} onToggle={toggleCompared} />
           <p className="lede opening">
-            {facts.place} is a {facts.kind} in {facts.county} County, with <MetricValue id="population" /> residents.
-            Its school district’s budget for {facts.schools.schoolYear} is <MetricValue id="schoolBudgetTotal" />
-            {facts.budget ? (
-              <>
-                , the town’s budget for {facts.budget.year} is <MetricValue id="townBudgetTotal" />
-              </>
-            ) : (
-              ', the town’s budget is not collected yet'
-            )}
-            , and its share of {facts.county} County’s taxes in {facts.levy.year} is{' '}
-            <MetricValue id="countyLevyTotal" />. Here is what all of that looks like from the perspective of a single
-            resident.
+            {facts.place} is a <MetricValue id="municipalityType">{facts.kind}</MetricValue> in{' '}
+            <MetricValue id="county" />, with <MetricValue id="population" /> residents. It covers{' '}
+            <MetricValue id="landArea" />, with <MetricValue id="populationDensity" /> residents per square mile.
           </p>
+          <p className="lede opening">
+            Together, its schools, town government and share of the county cost {facts.budget ? '' : 'at least '}
+            <strong>
+              <MetricValue id="combinedBudgetTotal" />
+            </strong>{' '}
+            a year:
+          </p>
+          <ul className="lede opening opening-budgets">
+            <li>
+              <strong>Schools:</strong> <MetricValue id="schoolBudgetTotal" />, the school district’s budget for{' '}
+              {facts.schools.schoolYear}
+            </li>
+            <li>
+              <strong>Town:</strong>{' '}
+              {facts.budget ? (
+                <>
+                  <MetricValue id="townBudgetTotal" />, the town’s budget for {facts.budget.year}
+                </>
+              ) : (
+                `${formatMoneyCompact(facts.levy.town + facts.levy.library)} in property tax for ${facts.levy.year}; the town’s whole budget is not collected yet`
+              )}
+            </li>
+            <li>
+              <strong>County:</strong> <MetricValue id="countyLevyTotal" />, {facts.place}’s share of {facts.county}{' '}
+              County’s property tax in {facts.levy.year}
+            </li>
+          </ul>
+          <p className="lede opening">Here is what all of that looks like from the perspective of a single resident.</p>
         </header>
 
         {/* Each town's sections start fresh, so a switch shows nothing left over from the last town. */}

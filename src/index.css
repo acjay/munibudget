@@ -96,6 +96,16 @@ section {
   margin: 0 0 1rem;
 }
 
+/* The schools', the town's and the county's budgets, in the opening. */
+.opening-budgets {
+  margin: -0.5rem 0 1rem;
+  padding-left: 1.25rem;
+}
+
+.opening-budgets li + li {
+  margin-top: 0.35rem;
+}
+
 .note {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
@@ -890,6 +900,11 @@ h3.subsection {
   grid-template-columns: minmax(6.5rem, 30%) 1fr auto;
   align-items: center;
   gap: 0.6rem;
+}
+
+/* A fact that is a word has no bar, so its value follows the town's name. */
+.metric-compare-row.is-trait {
+  grid-template-columns: minmax(6.5rem, 30%) 1fr;
 }
 
 .metric-compare-track {

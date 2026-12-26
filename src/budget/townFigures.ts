@@ -87,6 +87,18 @@ export function residentialTaxFigures(facts: TownFacts): ResidentialTaxFigures {
   };
 }
 
+/**
+ * What the schools, the town and the county together cost the town in a year, in dollars: the school
+ * district's budget, the town's budget and the town's share of county property tax. A town whose
+ * budget is not collected counts its own property tax, with its library's, instead, so its total is a
+ * minimum. Special districts, such as fire districts, are not counted.
+ */
+export function combinedLocalBudget(facts: TownFacts): number {
+  const townAmount = facts.budget ? facts.budget.total : facts.levy.town + facts.levy.library;
+
+  return facts.schools.total + townAmount + facts.levy.county;
+}
+
 /** A source written as a pointer to the one before it, such as "same Taxation file". */
 const SAME_AS_ABOVE_SOURCE = /^same\b/i;
 
