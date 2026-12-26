@@ -52,6 +52,7 @@ import type { SourceId } from '../data/sources.ts';
 import {
   LAST_GRADE_OF_HIGH_SCHOOL,
   type AppropriationCategory,
+  type CensusIncome,
   type SchoolBudget,
   type SchoolSpendingCategory,
   type TownFacts,
@@ -65,6 +66,9 @@ export type NumberMetricId =
   | 'population'
   | 'landArea'
   | 'populationDensity'
+  | 'medianHouseholdIncome'
+  | 'medianFamilyIncome'
+  | 'incomePerCapita'
   | 'combinedBudgetTotal'
   | 'schoolBudgetTotal'
   | 'townBudgetTotal'
@@ -115,6 +119,9 @@ export type MetricFormat = 'money' | 'moneyCompact' | 'percent' | 'rate' | 'coun
 /** One town's value for a metric, a number unless it is a trait, with the year and the sources it comes from. */
 export type MetricReading<Value = number> = {
   value: Value;
+
+  /** Whether the source gives only a limit that the value is above, e.g. a median income over $250,000. */
+  isAbove?: boolean;
   year: string;
   sources: SourceId[];
 
@@ -180,6 +187,11 @@ export function formatMetric(format: MetricFormat, value: number): string {
   }
 }
 
+/** A reading in its metric's format, e.g. "$158,052", or "over $250,000" if the source gives only that limit. */
+export function formatReading(metric: NumberMetric, reading: MetricReading): string {
+  return `${reading.isAbove ? 'over ' : ''}${formatMetric(metric.format, reading.value)}`;
+}
+
 /** A metric's value for a town, as text; null if its data is not collected. */
 export function formattedValue(metric: Metric, town: TownFacts): string | null {
   if (metric.kind === 'trait') {
@@ -188,7 +200,7 @@ export function formattedValue(metric: Metric, town: TownFacts): string | null {
 
   const reading = metric.read(town);
 
-  return reading ? formatMetric(metric.format, reading.value) : null;
+  return reading ? formatReading(metric, reading) : null;
 }
 
 // Each town's main diagram, worked out once.
@@ -267,6 +279,24 @@ function localFlowProvenance(
 /** A reading of the main diagram, with its provenance. */
 function fromLocalFlow(town: TownFacts, value: number): MetricReading {
   return { value, ...localFlowProvenance(town) };
+}
+
+/** A reading of one of a town's incomes, with its margin of error as the caveat, or null if it is not collected. */
+function incomeReading(income: CensusIncome | null): MetricReading | null {
+  if (!income) {
+    return null;
+  }
+
+  return {
+    value: income.value,
+    isAbove: income.isCapped,
+    year: `Census ${income.years}`,
+    sources: [...income.sources],
+    caveat:
+      income.marginOfError === null
+        ? `The Census does not publish a median above ${formatMoney(income.value)}.`
+        : `The Census’s margin of error is ${formatMoney(income.marginOfError)} either way.`,
+  };
 }
 
 /** The sum of some lines' amounts. */
@@ -398,6 +428,33 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
       year: `Census ${town.population.years}, land area ${town.landArea.year}`,
       sources: [...town.population.sources, ...town.landArea.sources],
     }),
+  },
+  {
+    id: 'medianHouseholdIncome',
+    name: 'Median household income',
+    definition:
+      'The income in the middle of the town’s households: half have more in a year, and half have less. It counts everyone in the household, and people who live alone.',
+    method: 'An estimate from the American Community Survey, in the dollars of the survey’s last year.',
+    format: 'money',
+    read: (town) => incomeReading(town.income.household),
+  },
+  {
+    id: 'medianFamilyIncome',
+    name: 'Median family income',
+    definition:
+      'The income in the middle of the town’s families: half have more in a year, and half have less. A family is two or more related people who live together, so people who live alone are not counted.',
+    method: 'An estimate from the American Community Survey, in the dollars of the survey’s last year.',
+    format: 'money',
+    read: (town) => incomeReading(town.income.family),
+  },
+  {
+    id: 'incomePerCapita',
+    name: 'Income per person',
+    definition:
+      'All the income of the town’s residents in a year, divided by the number of residents, children included.',
+    method: 'An estimate from the American Community Survey, in the dollars of the survey’s last year.',
+    format: 'money',
+    read: (town) => incomeReading(town.income.perCapita),
   },
   {
     id: 'combinedBudgetTotal',

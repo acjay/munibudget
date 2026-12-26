@@ -37,6 +37,17 @@ export function parseDirectory(json: unknown): Municipality[] {
 /** The types of municipality that a name can end with. */
 const MUNICIPALITY_TYPES = new Set(['borough', 'city', 'town', 'township', 'village']);
 
+/**
+ * A municipality's name without its type, e.g. "Metuchen", for where there is little room, as on the map.
+ * A city keeps it, because it is part of what some are called, e.g. "Jersey City".
+ */
+export function shortName({ name }: Municipality): string {
+  const lastSpace = name.lastIndexOf(' ');
+  const type = name.slice(lastSpace + 1).toLowerCase();
+
+  return MUNICIPALITY_TYPES.has(type) && type !== 'city' ? name.slice(0, lastSpace) : name;
+}
+
 /** Text as lowercase words without punctuation, with "Mt" written out, e.g. "Ho-Ho-Kus" as "ho", "ho", "kus". */
 function searchWords(text: string): string[] {
   return text

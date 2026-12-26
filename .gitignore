@@ -31,3 +31,4 @@ data/pulled/
 src/data/towns.json
 src/data/municipalities.json
 src/data/sources.json
+src/data/boundaries.json

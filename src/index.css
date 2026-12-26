@@ -795,8 +795,8 @@ h3.subsection {
  * fixed, so that it does not jump as a search shortens the list.
  */
 .chooser {
-  width: min(42rem, calc(100vw - 2rem));
-  height: min(44rem, calc(100dvh - 2rem));
+  width: min(72rem, calc(100vw - 2rem));
+  height: min(50rem, calc(100dvh - 2rem));
   max-width: none;
   max-height: none;
   padding: 0;
@@ -887,7 +887,10 @@ html:has(.chooser[open]) {
 }
 
 .chooser-hint {
-  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0.5rem 1rem 0.6rem;
   font-size: 0.85rem;
   color: var(--text-secondary);
@@ -938,13 +941,240 @@ html:has(.chooser[open]) {
   cursor: pointer;
 }
 
-.chooser-list {
+.chooser-hint p {
+  margin: 0;
+}
+
+/* The buttons that switch between the listing and the map, where only one of them fits. */
+.chooser-views {
+  display: none;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 35%, transparent);
+  border-radius: 8px;
+}
+
+.chooser-views button {
+  padding: 0.35rem 0.9rem;
+  border: none;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.chooser-views button[aria-pressed='true'] {
+  background: var(--text-primary);
+  color: var(--surface);
+}
+
+/* The listing and the map, side by side. */
+.chooser-body {
   flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  min-height: 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.chooser-map {
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--hairline);
+}
+
+.town-map {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.town-map-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.town-map svg {
+  display: block;
+  position: absolute;
+  cursor: pointer;
+}
+
+.map-shapes {
+  transition: transform 0.35s ease-in-out;
+}
+
+.map-town {
+  stroke: var(--surface);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+/* On the state's map, towns are small enough for full lines between them to hide their shades. */
+.is-state .map-town {
+  stroke-width: 0.35;
+}
+
+.map-town.is-viewing,
+.map-swatch.is-viewing {
+  fill: var(--text-primary);
+  background: var(--text-primary);
+}
+
+.map-town.is-compared,
+.map-swatch.is-compared {
+  fill: var(--series-1);
+  background: var(--series-1);
+}
+
+.map-town.is-available,
+.map-swatch.is-available {
+  fill: color-mix(in srgb, var(--series-1) 32%, var(--surface));
+  background: color-mix(in srgb, var(--series-1) 32%, var(--surface));
+}
+
+.map-town.is-unavailable,
+.map-swatch.is-unavailable {
+  fill: color-mix(in srgb, var(--text-primary) 9%, var(--surface));
+  background: color-mix(in srgb, var(--text-primary) 9%, var(--surface));
+}
+
+.map-town.is-faded {
+  opacity: 0.4;
+}
+
+@media (hover: hover) {
+  .is-county .map-town:hover {
+    stroke: var(--text-primary);
+    stroke-width: 2;
+  }
+}
+
+.map-county-borders {
+  fill: none;
+  stroke: var(--text-secondary);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+
+.map-names text {
+  fill: var(--text-primary);
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  font-size: 11px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.map-names text.is-viewing {
+  font-weight: 700;
+}
+
+/* The names wait for the zoom, which moves the shapes and not them. */
+.map-names {
+  animation: map-names-appear 0.15s 0.3s ease-out backwards;
+}
+
+@keyframes map-names-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-shapes {
+    transition: none;
+  }
+
+  .map-names {
+    animation: none;
+  }
+}
+
+.town-map-back {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.75rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 25%, transparent);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.town-map-tooltip {
+  position: absolute;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background: var(--text-primary);
+  color: var(--surface);
+  font-size: 0.8rem;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, calc(-100% - 0.6rem));
+}
+
+.town-map-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 2.4rem;
+  padding: 0.25rem 1rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.95rem;
+}
+
+.town-map-bar p {
+  margin: 0;
+}
+
+.town-map-bar span {
+  margin-left: 0.35rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.town-map-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 0.9rem;
+  margin: 0;
+  padding: 0 1rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  list-style: none;
+}
+
+.map-swatch {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  border-radius: 3px;
+}
+
+.town-map-credit {
+  margin: 0;
+  padding: 0.1rem 1rem 0.5rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.chooser-list {
   min-height: 0;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-top: 1px solid var(--hairline);
 }
 
 /* Each pane slides in: the towns from the right, and the counties back from the left. */
@@ -972,11 +1202,14 @@ html:has(.chooser[open]) {
   }
 }
 
-/* Two columns read downward where there is room, one on a phone. */
-.chooser-counties,
-.chooser-towns {
+/* The counties are short enough for two columns, which read downward. */
+.chooser-counties {
   columns: 2;
   column-gap: 1rem;
+}
+
+.chooser-counties,
+.chooser-towns {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1074,10 +1307,6 @@ html:has(.chooser[open]) {
 /* The towns are indented under their county's name. */
 .chooser-towns {
   padding-left: 1.25rem;
-}
-
-.chooser-towns.is-ranked {
-  columns: 1;
 }
 
 /* A town's row: the button that compares it, then the one that views it. */
@@ -1187,6 +1416,27 @@ html:has(.chooser[open]) {
   cursor: pointer;
 }
 
+/* Where the listing and the map do not fit side by side, one shows at a time. */
+@media (max-width: 52rem) {
+  .chooser-views {
+    display: flex;
+  }
+
+  .chooser-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chooser-body .chooser-map,
+  .chooser-body.is-map .chooser-list {
+    display: none;
+  }
+
+  .chooser-body.is-map .chooser-map {
+    display: block;
+    border-left: none;
+  }
+}
+
 @media (max-width: 40rem) {
   .chooser {
     width: 100vw;
@@ -1196,8 +1446,7 @@ html:has(.chooser[open]) {
     border-radius: 0;
   }
 
-  .chooser-counties,
-  .chooser-towns {
+  .chooser-counties {
     columns: 1;
   }
 

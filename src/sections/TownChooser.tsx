@@ -6,6 +6,8 @@
  *   remove each one.
  * - **The search box and the sort menu,** which filter and order the listing.
  * - **The listing,** which shows one of two panes: the counties, or the towns of one county or of all.
+ * - **The map** (see `TownMap`), beside the listing, or in its place on a phone, where two buttons switch
+ *   between them.
  *
  * ## Interaction design
  *
@@ -23,6 +25,9 @@
  * with their values, and the towns that the site has no figures for come after it. Choosing a figure while
  * the counties are showing moves on to the towns of all counties.
  *
+ * The map follows the listing: it shows the whole state, or the county whose towns are listed. Choosing a
+ * county on the map lists its towns too. A search fades the towns that do not match it.
+ *
  * A compared town is in bold with a checkmark after its name. A town that cannot be chosen is gray, and a
  * tooltip says why: usually that the site has no data for it yet. The tooltip shows when a mouse is over
  * the town or a finger taps it. Screen readers get the same words as the button's description.
@@ -31,6 +36,7 @@
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -43,8 +49,10 @@ import {
 import directoryJson from '../data/municipalities.json';
 import { parseDirectory, searchDirectory, type CountyGroup, type Municipality } from '../data/municipalityDirectory.ts';
 import type { TownFacts } from '../data/townFacts.ts';
+import { parseTownMap, type TownMap as TownMapData } from '../data/boundaries.ts';
 import { MAX_COMPARED_TOWNS } from '../metrics/metricContext.ts';
 import { rankTowns, TOWN_SORTS, townSortMetric, type TownSort } from '../metrics/townSorts.ts';
+import { TownMap } from './TownMap.tsx';
 
 /** Every municipality in the state, checked when the page loads, sorted by county and name. */
 const DIRECTORY = parseDirectory(directoryJson);
@@ -57,6 +65,12 @@ type Pane = { kind: 'counties' } | { kind: 'towns'; county: string | null };
 
 /** An open tooltip: its text, and the point in the window, in pixels, that its bottom edge is centered on. */
 type Tooltip = { text: string; left: number; top: number };
+
+/** The map while it downloads, once it has, or if it could not. */
+type MapState = { kind: 'loading' } | { kind: 'ready'; map: TownMapData } | { kind: 'failed' };
+
+/** Which of the listing and the map a phone shows. Wider windows show both. */
+type NarrowView = 'list' | 'map';
 
 /** The least room, in pixels, between a tooltip's center and the window's sides, so that its text fits. */
 const TOOLTIP_SIDE_ROOM = 120;
@@ -112,6 +126,8 @@ export function TownChooser({
   const [query, setQuery] = useState('');
   const [chosenPane, setChosenPane] = useState<Pane>({ kind: 'counties' });
   const [sort, setSort] = useState<TownSort>({ kind: 'name' });
+  const [mapState, setMapState] = useState<MapState>({ kind: 'loading' });
+  const [narrowView, setNarrowView] = useState<NarrowView>('list');
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
   const headingId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -135,6 +151,24 @@ export function TownChooser({
     (hasMouse ? searchRef.current : headingRef.current)?.focus();
   }, []);
 
+  // The map is large, so it downloads only once the chooser opens.
+  useEffect(() => {
+    let isCurrent = true;
+    import('../data/boundaries.json')
+      .then((module) => parseTownMap(module.default))
+      .then((map): MapState => ({ kind: 'ready', map }))
+      .catch((): MapState => ({ kind: 'failed' }))
+      .then((state) => {
+        if (isCurrent) {
+          setMapState(state);
+        }
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
+
   // A search typed over the counties is a search of every town, so it shows the towns.
   const isSearching = query.trim() !== '';
   const pane: Pane = chosenPane.kind === 'counties' && isSearching ? { kind: 'towns', county: null } : chosenPane;
@@ -147,6 +181,19 @@ export function TownChooser({
       paneRef.current?.focus();
     }
   }, [paneKey]);
+
+  // The towns that match the search, for the map to fade the others.
+  const matchingCodes = useMemo(
+    () =>
+      isSearching
+        ? new Set(
+            searchDirectory(DIRECTORY, query, null).flatMap((group) =>
+              group.municipalities.map((municipality) => municipality.stateCode),
+            ),
+          )
+        : null,
+    [isSearching, query],
+  );
 
   const isFull = compared.length >= MAX_COMPARED_TOWNS;
 
@@ -531,18 +578,66 @@ export function TownChooser({
           </div>
         </div>
 
-        <p className="chooser-hint">Tap a town to compare it, or View to switch to it.</p>
+        <div className="chooser-hint">
+          <p>Tap a town to compare it, or View to switch to it.</p>
+          <div className="chooser-views" role="group" aria-label="Show towns as">
+            {(['list', 'map'] as const).map((view) => (
+              <button
+                key={view}
+                type="button"
+                aria-pressed={narrowView === view}
+                onClick={() => {
+                  setTooltip(null);
+                  setNarrowView(view);
+                }}
+              >
+                {view === 'list' ? 'List' : 'Map'}
+              </button>
+            ))}
+          </div>
+        </div>
 
-        <div className="chooser-list" onScroll={() => setTooltip(null)}>
-          <div
-            key={paneKey}
-            ref={paneRef}
-            className={pane.kind === 'counties' ? 'chooser-pane is-counties' : 'chooser-pane is-towns'}
-            role="group"
-            aria-label={pane.kind === 'counties' ? 'Counties' : 'Towns'}
-            tabIndex={-1}
-          >
-            {pane.kind === 'counties' ? renderCounties() : renderTowns(pane.county)}
+        <div className={narrowView === 'map' ? 'chooser-body is-map' : 'chooser-body'}>
+          <div className="chooser-list" onScroll={() => setTooltip(null)}>
+            <div
+              key={paneKey}
+              ref={paneRef}
+              className={pane.kind === 'counties' ? 'chooser-pane is-counties' : 'chooser-pane is-towns'}
+              role="group"
+              aria-label={pane.kind === 'counties' ? 'Counties' : 'Towns'}
+              tabIndex={-1}
+            >
+              {pane.kind === 'counties' ? renderCounties() : renderTowns(pane.county)}
+            </div>
+          </div>
+
+          <div className="chooser-map">
+            {mapState.kind === 'ready' ? (
+              <TownMap
+                map={mapState.map}
+                directory={DIRECTORY}
+                towns={towns}
+                focal={focal}
+                compared={compared}
+                county={pane.kind === 'towns' ? pane.county : null}
+                matchingCodes={matchingCodes}
+                unavailableReason={unavailableReason}
+                onChooseCounty={(county) => {
+                  setTooltip(null);
+                  setChosenPane({ kind: 'towns', county });
+                }}
+                onShowState={() => {
+                  setTooltip(null);
+                  setChosenPane({ kind: 'counties' });
+                }}
+                onView={onView}
+                onToggleCompared={onToggleCompared}
+              />
+            ) : (
+              <p className="chooser-status" role="status">
+                {mapState.kind === 'loading' ? 'Loading the map…' : 'The map could not be loaded.'}
+              </p>
+            )}
           </div>
         </div>
 

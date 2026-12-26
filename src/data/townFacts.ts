@@ -28,6 +28,33 @@ export type CensusEstimate = {
   marginOfError: number;
 };
 
+/** An income from the Census, in dollars a year. */
+export type CensusIncome = {
+  value: number;
+
+  /** Whether the income is above `value`, which is then the highest that the Census publishes. */
+  isCapped: boolean;
+
+  /** The margin of error at 90% confidence, or null for a capped income, which has none. */
+  marginOfError: number | null;
+
+  /** The survey's period, e.g. "2020-2024". */
+  years: string;
+  sources: SourceId[];
+};
+
+/** The incomes of a town's residents. Each is null if it is not collected. */
+export type Incomes = {
+  /** The median of all households, including people who live alone. */
+  household: CensusIncome | null;
+
+  /** The median of families: households of two or more related people. */
+  family: CensusIncome | null;
+
+  /** All residents' income, divided by the number of residents. */
+  perCapita: CensusIncome | null;
+};
+
 /** Where the money in a municipal budget comes from, as the site groups its lines. */
 export type RevenueCategory =
   'propertyTax' | 'surplus' | 'localRevenues' | 'stateAid' | 'grants' | 'pilots' | 'otherRevenue';
@@ -273,6 +300,7 @@ export type TownFacts = {
   levy: LevySplit;
   taxBaseShares: TaxBaseShares;
   residents: Residents;
+  income: Incomes;
   condominiums: Condominiums | null;
   typicalHome: TypicalHome;
 
@@ -288,6 +316,13 @@ export type TownFacts = {
 const sourcedFigureSchema = z.object({ value: z.number(), year: z.number().int(), sources: sourceIdsSchema });
 const figureByYearSchema = z.array(sourcedFigureSchema);
 const censusEstimateSchema = z.object({ estimate: z.number(), marginOfError: z.number() });
+const censusIncomeSchema = z.object({
+  value: z.number(),
+  isCapped: z.boolean(),
+  marginOfError: z.number().nullable(),
+  years: z.string(),
+  sources: sourceIdsSchema,
+});
 
 const revenueCategorySchema = z.enum([
   'propertyTax',
@@ -408,6 +443,11 @@ export const townFactsSchema = z.object({
     inApartments: censusEstimateSchema,
     inOtherHousing: censusEstimateSchema,
     inGroupQuarters: censusEstimateSchema,
+  }),
+  income: z.object({
+    household: censusIncomeSchema.nullable(),
+    family: censusIncomeSchema.nullable(),
+    perCapita: censusIncomeSchema.nullable(),
   }),
   condominiums: z
     .object({

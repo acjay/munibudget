@@ -10,7 +10,7 @@
 
 import { isMissingBudget } from '../budget/townFigures.ts';
 import type { TownFacts } from '../data/townFacts.ts';
-import { formatMetric, metricFor, type NumberMetricId } from './metrics.ts';
+import { formatReading, metricFor, type NumberMetricId } from './metrics.ts';
 
 /** A figure that towns can be sorted by. */
 type TownSortOption = {
@@ -24,6 +24,8 @@ type TownSortOption = {
 export const TOWN_SORTS = [
   { metric: 'population', label: 'Population' },
   { metric: 'populationDensity', label: 'Residents per square mile' },
+  { metric: 'medianHouseholdIncome', label: 'Median household income' },
+  { metric: 'incomePerCapita', label: 'Income per person' },
   { metric: 'combinedBudgetTotal', label: 'Total local budget', countsBudgets: true },
   { metric: 'spendingPerResident', label: 'Spending per resident', countsBudgets: true },
   { metric: 'averageHomeBill', label: 'Average home’s tax bill' },
@@ -59,21 +61,21 @@ export function rankTowns(towns: TownFacts[], metricId: TownSortMetric, directio
   const sign = direction === 'largestFirst' ? -1 : 1;
 
   return towns
-    .map((town) => ({ town, amount: metric.read(town)?.value ?? null }))
+    .map((town) => ({ town, reading: metric.read(town) }))
     .sort((first, second) => {
-      if (first.amount === null || second.amount === null) {
-        return Number(first.amount === null) - Number(second.amount === null);
+      if (!first.reading || !second.reading) {
+        return Number(!first.reading) - Number(!second.reading);
       }
 
-      return sign * (first.amount - second.amount);
+      return sign * (first.reading.value - second.reading.value);
     })
-    .map(({ town, amount }) => {
-      if (amount === null) {
+    .map(({ town, reading }) => {
+      if (!reading) {
         return { town, value: null };
       }
 
       const isMinimum = option?.countsBudgets === true && isMissingBudget(town);
 
-      return { town, value: `${isMinimum ? 'at least ' : ''}${formatMetric(metric.format, amount)}` };
+      return { town, value: `${isMinimum ? 'at least ' : ''}${formatReading(metric, reading)}` };
     });
 }
