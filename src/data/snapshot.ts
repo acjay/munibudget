@@ -30,11 +30,21 @@ export type SnapshotFiles = {
   sourcePathsCsv: string;
 };
 
+/** Degrees that hold all of New Jersey, to catch coordinates that are swapped or wrong. */
+const NEW_JERSEY_BOUNDS = { latitude: [38.8, 41.4], longitude: [-75.6, -73.8] } as const;
+
+/** A column of degrees within the given bounds, which can be blank, or missing from the table. */
+function coordinateSchema([least, most]: readonly [number, number]): z.ZodType<number | undefined> {
+  return z.preprocess((cell) => (cell === '' ? undefined : cell), z.coerce.number().min(least).max(most).optional());
+}
+
 const municipalityRowSchema = z.object({
   muni_code: z.string().regex(/^\d{4}$/),
   name: z.string().min(1),
   county: z.string().min(1),
   land_area_sq_mi: z.coerce.number().positive(),
+  latitude: coordinateSchema(NEW_JERSEY_BOUNDS.latitude),
+  longitude: coordinateSchema(NEW_JERSEY_BOUNDS.longitude),
 });
 
 const sourcePathRowSchema = z.object({ staged_path: z.string(), sha256: z.string(), source_id: sourceIdSchema });
@@ -65,18 +75,72 @@ const unrecordedSourcesSchema = z.object({
   sources: z.array(z.object({ id: sourceIdSchema, title: z.string(), publisher: z.string() })),
 });
 
-/** Every town's facts, sorted by name. */
-export function townsFromSnapshot(files: SnapshotFiles): TownFacts[] {
-  const landAreas = z.array(municipalityRowSchema).parse(csvParse(files.municipalitiesCsv));
+/** A town whose file the site cannot use, and why. */
+export type TownLeftOut = { name: string; reason: string };
+
+/** The towns whose files the site can use, sorted by name, and those it leaves out. */
+export type TownsRead = { towns: TownFacts[]; leftOut: TownLeftOut[] };
+
+/** The name in a town's file, for messages about a file that may not have one. */
+const namedTownSchema = z.object({ town: z.object({ name: z.string() }) });
+
+/** What to call a town's file in a message. */
+function nameOfTown(json: unknown): string {
+  const parsed = namedTownSchema.safeParse(json);
+
+  return parsed.success ? parsed.data.town.name : 'A town without a name';
+}
+
+/** An error's message, with a Zod error's problems listed in words. */
+function messageOf(error: unknown): string {
+  if (error instanceof z.ZodError) {
+    return z.prettifyError(error);
+  }
+
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Every town's facts. A town whose file has an error is left out, with the reason, so that it does not stop
+ * the other towns from being shown. `checkTown` can refuse a town too, by throwing. Throws if no town at all
+ * can be used, because then the fault is probably not in the towns.
+ */
+export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFacts) => void = () => {}): TownsRead {
+  const municipalities = z.array(municipalityRowSchema).parse(csvParse(files.municipalitiesCsv));
   const sourcePaths = z.array(sourcePathRowSchema).parse(csvParse(files.sourcePathsCsv));
   const context: CollectedContext = {
-    landAreaByCode: new Map(landAreas.map((row) => [row.muni_code, row.land_area_sq_mi])),
+    landAreaByCode: new Map(municipalities.map((row) => [row.muni_code, row.land_area_sq_mi])),
+    locationByCode: new Map(
+      municipalities.flatMap(({ muni_code: code, latitude, longitude }) =>
+        latitude === undefined || longitude === undefined ? [] : [[code, { latitude, longitude }]],
+      ),
+    ),
     sourceByPath: new Map(sourcePaths.map((row) => [row.staged_path, row.source_id])),
   };
 
-  return files.towns
-    .map((json) => townFactsFromCollected(json, context))
-    .sort((first, second) => first.place.localeCompare(second.place));
+  const towns: TownFacts[] = [];
+  const leftOut: TownLeftOut[] = [];
+  for (const json of files.towns) {
+    try {
+      const town = townFactsFromCollected(json, context);
+      if (towns.some((other) => other.key === town.key)) {
+        throw new Error(`Another town already has the key "${town.key}", which links to a town use.`);
+      }
+
+      checkTown(town);
+      towns.push(town);
+    } catch (error) {
+      leftOut.push({ name: nameOfTown(json), reason: messageOf(error) });
+    }
+  }
+
+  if (towns.length === 0) {
+    throw new Error(
+      `None of the towns can be used.\n${leftOut.map(({ name, reason }) => `${name}: ${reason}`).join('\n')}`,
+    );
+  }
+
+  return { towns: towns.sort((first, second) => first.place.localeCompare(second.place)), leftOut };
 }
 
 /**

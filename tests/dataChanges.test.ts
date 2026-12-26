@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { describeChanges, hasChanges } from '../scripts/data-changes.ts';
-import type { SiteData } from '../scripts/pulled-data.ts';
+import type { SiteDataBuild } from '../scripts/pulled-data.ts';
 import municipalities from '../src/data/municipalities.json';
 import { parseSources } from '../src/data/sources.ts';
 import sourcesJson from '../src/data/sources.json';
@@ -11,15 +11,16 @@ import { parseTowns } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
 
 const towns = parseTowns(townsJson);
-const before: SiteData = { towns, municipalities, sources: [...parseSources(sourcesJson).values()] };
+const data = { towns, municipalities, sources: [...parseSources(sourcesJson).values()] };
+const before: SiteDataBuild = { data, leftOut: [] };
 
 /** The data with Metuchen's population changed. */
-function withPopulation(population: number): SiteData {
+function withPopulation(population: number): SiteDataBuild {
   const changed = towns.map((town) =>
     town.key === 'metuchen' ? { ...town, population: { ...town.population, value: population } } : town,
   );
 
-  return { ...before, towns: changed };
+  return { data: { ...data, towns: changed }, leftOut: [] };
 }
 
 describe('describeChanges', () => {
@@ -38,7 +39,9 @@ describe('describeChanges', () => {
   });
 
   it('shows no change when a list is only in another order', () => {
-    expect(describeChanges(before, { ...before, towns: towns.toReversed() })).toContain('(0)</summary>');
+    expect(describeChanges(before, { data: { ...data, towns: towns.toReversed() }, leftOut: [] })).toContain(
+      '(0)</summary>',
+    );
   });
 
   it('fits in a pull request even when nearly everything changes, and says how much it left out', () => {
@@ -46,11 +49,15 @@ describe('describeChanges', () => {
       ...municipality,
       name: `${municipality.name}, ${'a long name '.repeat(20)}`,
     }));
-    const description = describeChanges(before, { ...before, municipalities: renamed });
+    const description = describeChanges(before, {
+      data: { ...data, municipalities: renamed },
+      leftOut: renamed.map(({ name }) => ({ name, reason: 'a long reason '.repeat(100) })),
+    });
 
     // GitHub's limit for a description.
     expect(description.length).toBeLessThan(65_536);
     expect(description).toMatch(/…and \d+ more, which do not fit here\./);
+    expect(description).toMatch(/…and \d+ more towns\./);
   });
 });
 

@@ -105,13 +105,27 @@ export function residentPaidDistricts(facts: TownFacts): ResidentPaidDistrict[] 
 }
 
 /**
+ * What the town pays for schools in a year, in dollars: its district's whole budget, or the town's share
+ * of it for a district that several towns share. A town whose school budget is not collected counts its
+ * school property tax instead, so its cost is a minimum.
+ */
+export function schoolCost(facts: TownFacts): number {
+  return facts.schools ? facts.schools.total * (facts.schools.townShare?.value ?? 1) : facts.levy.schools;
+}
+
+/** Whether a budget is missing, so that the town's totals count only property tax for it and are minimums. */
+export function isMissingBudget(facts: TownFacts): boolean {
+  return facts.budget === null || facts.schools === null;
+}
+
+/**
  * What the schools, the town, the county and the special districts together cost the town in a year, in
- * dollars: the school district's budget, the town's budget, the town's share of county property tax, and
+ * dollars: the school district's budget (see `schoolCost`), the town's budget, the town's share of county property tax, and
  * all its special districts' levies. A town whose budget is not collected counts its own property tax,
  * with its library's, instead, so its total is a minimum.
  */
 export function combinedLocalBudget(facts: TownFacts): number {
   const townAmount = facts.budget ? facts.budget.total : facts.levy.town + facts.levy.library;
 
-  return facts.schools.total + townAmount + facts.levy.county + specialDistrictsLevy(facts);
+  return schoolCost(facts) + townAmount + facts.levy.county + specialDistrictsLevy(facts);
 }

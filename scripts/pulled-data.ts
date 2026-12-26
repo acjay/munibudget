@@ -16,6 +16,7 @@ import {
   sourcesFromRecords,
   townsFromSnapshot,
   type SnapshotFiles,
+  type TownLeftOut,
 } from '../src/data/snapshot.ts';
 import type { Municipality } from '../src/data/municipalityDirectory.ts';
 import type { Source, SourceId } from '../src/data/sources.ts';
@@ -34,6 +35,9 @@ export type SiteData = {
   /** The sources that the figures cite. */
   sources: Source[];
 };
+
+/** The site's data, and the towns left out of it because their files have errors. */
+export type SiteDataBuild = { data: SiteData; leftOut: TownLeftOut[] };
 
 /** Where the data repository keeps the files the site uses. */
 const DATA_PATHS = {
@@ -70,27 +74,42 @@ function readSourceRecords(folder: string, ids: SourceId[]): unknown[] {
 }
 
 /**
- * Builds the site's data from a folder that holds the data repository. Throws if the data does not have what
- * the site needs, or if a figure cites a source that is not described.
+ * Builds the site's data from a folder that holds the data repository. It leaves out a town whose file has an
+ * error, or cites a source that is not described. Throws if no town can be used, or if the data that all
+ * towns need is missing.
  */
-export function buildSiteData(folder: string): SiteData {
+export function buildSiteData(folder: string): SiteDataBuild {
   const files = readSnapshotFiles(folder);
-  const towns = townsFromSnapshot(files);
-  const sourceIds = sourceIdsIn([towns, MUNICIPALITY_LIST]);
+  const unrecorded = readJson('data/unrecorded-sources.json');
+
+  /** The sources that some data cites. Throws if one is not described. */
+  function sourcesOf(cited: unknown): Source[] {
+    const ids = sourceIdsIn(cited);
+
+    return sourcesFromRecords(ids, {
+      records: readSourceRecords(folder, ids),
+      unrecorded,
+      sourcePathsCsv: files.sourcePathsCsv,
+    });
+  }
+
+  const { towns, leftOut } = townsFromSnapshot(files, sourcesOf);
 
   return {
-    towns,
-    municipalities: directoryFromSnapshot(files.municipalitiesCsv, readJson('data/municipality-name-corrections.json')),
-    sources: sourcesFromRecords(sourceIds, {
-      records: readSourceRecords(folder, sourceIds),
-      unrecorded: readJson('data/unrecorded-sources.json'),
-      sourcePathsCsv: files.sourcePathsCsv,
-    }),
+    data: {
+      towns,
+      municipalities: directoryFromSnapshot(
+        files.municipalitiesCsv,
+        readJson('data/municipality-name-corrections.json'),
+      ),
+      sources: sourcesOf([towns, MUNICIPALITY_LIST]),
+    },
+    leftOut,
   };
 }
 
 /** The site's data as a pinned commit gives it. Throws as `fetchData` and `buildSiteData` do. */
-export function siteDataAt(pin: DataPin): SiteData {
+export function siteDataAt(pin: DataPin): SiteDataBuild {
   const folder = mkdtempSync(join(tmpdir(), 'munibudget-data-'));
   try {
     fetchData(pin, folder);

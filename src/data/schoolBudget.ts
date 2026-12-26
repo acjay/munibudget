@@ -18,7 +18,12 @@
 import { z } from 'zod';
 
 import type { SourceId } from './sources.ts';
-import type { BudgetCategoryTotal, SchoolBudget, SchoolSpendingCategory } from './townFacts.ts';
+import {
+  LAST_GRADE_OF_HIGH_SCHOOL,
+  type BudgetCategoryTotal,
+  type SchoolBudget,
+  type SchoolSpendingCategory,
+} from './townFacts.ts';
 
 /** How far apart two dollar figures may be and still agree, allowing for rounding in the sources. */
 const DOLLAR_TOLERANCE = 1;
@@ -88,12 +93,22 @@ const schoolLineSchema = z.object({
   amount_2025_26: z.number().nullable(),
 });
 
+/** The grades a district teaches, written as "PK-12", read as the last of them. */
+const lastGradeSchema = z
+  .string()
+  .transform((grades) => Number(grades.split('-').at(-1)))
+  .pipe(z.number().int().min(1).max(LAST_GRADE_OF_HIGH_SCHOOL));
+
 const perPupilSchema = z.record(z.string(), z.object({ value: z.number() }));
 
 export const schoolDistrictSchema = z.object({
   year: z.string(),
   source: z.string(),
   district: z.string(),
+  grades: lastGradeSchema,
+
+  // Only for a district that several towns share: this town's fraction of the district's levy.
+  town_share: z.object({ value: z.number().positive().max(1), source: z.string() }).optional(),
   revenues_general_fund: z.object({
     local_levy_total: z.number(),
     state_aid: z.number(),
@@ -233,6 +248,10 @@ export function schoolBudgetFrom(district: SchoolDistrict, townName: string, sou
 
   return {
     district: district.district,
+    lastGrade: district.grades,
+    townShare: district.town_share
+      ? { value: district.town_share.value, sources: [sourceOfPath(district.town_share.source)] }
+      : null,
     schoolYear: district.year.split(' ')[0].replace('-', '–'),
     // The entry names the file first, then describes it in parentheses.
     sources: [sourceOfPath(district.source.split(' (')[0])],

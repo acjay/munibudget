@@ -128,11 +128,16 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
         </li>
         <li>
           Condominium units are taxed as homes, but the Census counts the residents of a building with five or more
-          units as living in an apartment building. In {facts.place}, <MetricValue id="condominiumsInLargeComplexes" />{' '}
-          condominium units are in complexes of five or more units, holding{' '}
-          {formatPercent(condominiums.shareOfHomesValueInLargeComplexes)} of homes’ taxable value. Some of their
-          residents may be counted as living in apartments, which would make apartment residents look as if they pay
-          less than they do.
+          units as living in an apartment building.{' '}
+          {condominiums && (
+            <>
+              In {facts.place}, <MetricValue id="condominiumsInLargeComplexes" /> condominium units are in complexes of
+              five or more units, holding {formatPercent(condominiums.shareOfHomesValueInLargeComplexes)} of homes’
+              taxable value.{' '}
+            </>
+          )}
+          Some condominium residents may be counted as living in apartments, which would make apartment residents look
+          as if they pay less than they do.
         </li>
         <li>
           The residents are Census estimates, with margins of error: {formatResidents(residents.inApartments.estimate)}{' '}
@@ -144,7 +149,12 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
       </ul>
       <SourceLine
         year={`${facts.levy.year} levy, ${facts.taxBaseShares.year} tax list, Census ${residents.years}`}
-        sources={[...facts.levy.sources, ...facts.taxBaseShares.sources, ...residents.sources, ...condominiums.sources]}
+        sources={[
+          ...facts.levy.sources,
+          ...facts.taxBaseShares.sources,
+          ...residents.sources,
+          ...(condominiums?.sources ?? []),
+        ]}
       />
     </section>
   );

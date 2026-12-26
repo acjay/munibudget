@@ -196,12 +196,24 @@ export type SchoolSpendingCategory =
   | 'grantPrograms'
   | 'other';
 
+/** The last grade of high school. A district that ends earlier sends its older students to another one. */
+export const LAST_GRADE_OF_HIGH_SCHOOL = 12;
+
 /**
  * A school district's budget for one school year: all its funds (operating, grants and debt), with
  * money moved between them counted once.
  */
 export type SchoolBudget = {
   district: string;
+
+  /** The last grade the district teaches: 12, or 8 for one that sends older students to another district. */
+  lastGrade: number;
+
+  /**
+   * The town's share of the district's levy, as a fraction, for a district that several towns share; null
+   * for a district of the town's own. The amounts below are the whole district's either way.
+   */
+  townShare: { value: number; sources: SourceId[] } | null;
 
   /** The school year, e.g. "2025–26". */
   schoolYear: string;
@@ -218,6 +230,9 @@ export type SchoolBudget = {
   /** The state's budgeted cost per pupil for the school year, which leaves out some costs; null if not found. */
   costPerPupil: { value: number; sources: SourceId[] } | null;
 };
+
+/** A point on the map, in degrees. */
+export type Location = { latitude: number; longitude: number };
 
 /** Everything collected so far about one town. */
 export type TownFacts = {
@@ -240,19 +255,25 @@ export type TownFacts = {
 
   population: { value: number; marginOfError: number; years: string; sources: SourceId[] };
 
+  /** A point inside the town, to find the towns near it; null if the data repository does not have it. */
+  location: Location | null;
+
   /** The town's land area in square miles, without its water. */
   landArea: SourcedFigure;
 
   /** The adopted budget for the collected year, or the nearest year with one; null if none was readable. */
   budget: MunicipalBudget | null;
 
-  /** The town's school district's budget, for the school year that starts in the collected year. */
-  schools: SchoolBudget;
+  /**
+   * The town's school district's budget, for the school year that starts in the collected year; null if it
+   * is not collected, or the town has no district of its own.
+   */
+  schools: SchoolBudget | null;
 
   levy: LevySplit;
   taxBaseShares: TaxBaseShares;
   residents: Residents;
-  condominiums: Condominiums;
+  condominiums: Condominiums | null;
   typicalHome: TypicalHome;
 
   /** The equalized value divided by the population: the town's tax base per resident. */
@@ -332,6 +353,7 @@ export const townFactsSchema = z.object({
     years: z.string(),
     sources: sourceIdsSchema,
   }),
+  location: z.object({ latitude: z.number(), longitude: z.number() }).nullable(),
   landArea: sourcedFigureSchema.extend({ value: z.number().positive() }),
   budget: z
     .object({
@@ -342,16 +364,20 @@ export const townFactsSchema = z.object({
       appropriations: z.array(categoryTotalSchema(appropriationCategorySchema)),
     })
     .nullable(),
-  schools: z.object({
-    district: z.string(),
-    schoolYear: z.string(),
-    sources: sourceIdsSchema,
-    total: z.number().positive(),
-    revenues: z.object({ propertyTax: z.number(), stateAid: z.number(), reserves: z.number(), other: z.number() }),
-    spending: z.array(categoryTotalSchema(schoolSpendingCategorySchema)),
-    enrolled: z.number().positive().nullable(),
-    costPerPupil: z.object({ value: z.number().positive(), sources: sourceIdsSchema }).nullable(),
-  }),
+  schools: z
+    .object({
+      district: z.string(),
+      lastGrade: z.number().int(),
+      townShare: z.object({ value: z.number().positive().max(1), sources: sourceIdsSchema }).nullable(),
+      schoolYear: z.string(),
+      sources: sourceIdsSchema,
+      total: z.number().positive(),
+      revenues: z.object({ propertyTax: z.number(), stateAid: z.number(), reserves: z.number(), other: z.number() }),
+      spending: z.array(categoryTotalSchema(schoolSpendingCategorySchema)),
+      enrolled: z.number().positive().nullable(),
+      costPerPupil: z.object({ value: z.number().positive(), sources: sourceIdsSchema }).nullable(),
+    })
+    .nullable(),
   levy: z.object({
     year: z.number().int(),
     sources: sourceIdsSchema,
@@ -383,12 +409,14 @@ export const townFactsSchema = z.object({
     inOtherHousing: censusEstimateSchema,
     inGroupQuarters: censusEstimateSchema,
   }),
-  condominiums: z.object({
-    year: z.number().int(),
-    sources: sourceIdsSchema,
-    unitsInLargeComplexes: z.number(),
-    shareOfHomesValueInLargeComplexes: z.number(),
-  }),
+  condominiums: z
+    .object({
+      year: z.number().int(),
+      sources: sourceIdsSchema,
+      unitsInLargeComplexes: z.number(),
+      shareOfHomesValueInLargeComplexes: z.number(),
+    })
+    .nullable(),
   typicalHome: z.object({
     year: z.number().int(),
     averageBill: sourcedFigureSchema,

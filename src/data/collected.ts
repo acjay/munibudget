@@ -7,6 +7,9 @@
  * the file does not match, and an `Error` when the town lacks a figure the site cannot do without, such
  * as the levy for the year of its average tax bill.
  *
+ * A town's budget, debt, school district and condominiums can be missing, because they come from documents
+ * that could not be collected for every town. The rest comes from statewide tables, so it is required.
+ *
  * ## Sources
  *
  * Each figure cites the source records of the documents it came from (see `src/data/sources.ts`). Where
@@ -20,6 +23,8 @@ import type {
   AppropriationCategory,
   BudgetCategoryTotal,
   CensusEstimate,
+  Condominiums,
+  Location,
   MunicipalBudget,
   RevenueCategory,
   SourcedFigure,
@@ -125,7 +130,10 @@ const municipalitySchema = z.object({
     .optional(),
 
   // Each statement's name ends with its year, e.g. "metuchen_2024".
-  debt_detail: z.object({ annual_debt_statements: z.record(z.string(), z.object({ source_file: z.string() })) }),
+  debt_detail: z
+    .object({ annual_debt_statements: z.record(z.string(), z.object({ source_file: z.string() })) })
+    .nullable()
+    .optional(),
   levy_split: z.object({
     year: z.number().int(),
     figures: levyFiguresSchema,
@@ -134,7 +142,7 @@ const municipalitySchema = z.object({
   }),
   budget_revenues: budgetSideSchema,
   budget_appropriations: budgetSideSchema,
-  school_district: schoolDistrictSchema,
+  school_district: schoolDistrictSchema.nullable().optional(),
   census_acs: z.object({
     year: z.string(),
     tables: z.object({ B26001: z.object({ rows: z.array(censusSchema).min(1) }) }),
@@ -148,12 +156,15 @@ const municipalitySchema = z.object({
       }),
     }),
   }),
-  condominiums: z.object({
-    year: z.number().int(),
-    units_in_master_lots_with_5plus_condo_units: z.number(),
-    value_in_master_lots_with_5plus_condo_units: z.number(),
-    class2_net_value_all: z.number().positive(),
-  }),
+  condominiums: z
+    .object({
+      year: z.number().int(),
+      units_in_master_lots_with_5plus_condo_units: z.number(),
+      value_in_master_lots_with_5plus_condo_units: z.number(),
+      class2_net_value_all: z.number().positive(),
+    })
+    .nullable()
+    .optional(),
   missing_from_this_draft: z.array(z.union([z.string(), z.object({ item: z.string() })])),
 });
 
@@ -161,6 +172,9 @@ const municipalitySchema = z.object({
 export type CollectedContext = {
   /** Each municipality's land area in square miles, by its state code. */
   landAreaByCode: Map<string, number>;
+
+  /** A point inside each municipality, by its state code, for those that the data repository has one for. */
+  locationByCode: Map<string, Location>;
 
   /** The source of each file path that the towns' files cite. */
   sourceByPath: Map<string, SourceId>;
@@ -351,10 +365,26 @@ function landAreaOf(municipality: Municipality, context: CollectedContext): Town
 
 /** The source of a town's annual debt statement for a year. Throws if the file does not name the statement. */
 function debtStatementSource(municipality: Municipality, year: number, context: CollectedContext): SourceId {
-  const statements = Object.entries(municipality.debt_detail.annual_debt_statements);
+  const statements = Object.entries(municipality.debt_detail?.annual_debt_statements ?? {});
   const statement = statements.find(([name]) => name.endsWith(`_${year}`));
 
   return sourceOfPath(statement?.[1].source_file, context, municipality.town.name);
+}
+
+/** A town's condominium units in large complexes, or null if they are not collected. */
+function condominiumsOf(municipality: Municipality): Condominiums | null {
+  const condominiums = municipality.condominiums;
+  if (!condominiums) {
+    return null;
+  }
+
+  return {
+    year: condominiums.year,
+    sources: [taxList(condominiums.year)],
+    unitsInLargeComplexes: condominiums.units_in_master_lots_with_5plus_condo_units,
+    shareOfHomesValueInLargeComplexes:
+      condominiums.value_in_master_lots_with_5plus_condo_units / condominiums.class2_net_value_all,
+  };
 }
 
 /** One town's entry, in the site's names and units. */
@@ -366,7 +396,6 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
   const shares = municipality.property_base.share_of_taxable_value_pct;
   const home = municipality.taxes_for_a_typical_home;
   const housing = municipality.census_acs.site_grouping.B25033_population_by_tenure.all_tenures;
-  const condominiums = municipality.condominiums;
   const debt = municipality.debt;
 
   /** A figure whose year is the typical-home section's, from one of the Division of Taxation's yearly reports. */
@@ -391,11 +420,14 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       years: population.year,
       sources: [censusTable('b01003', population.year)],
     },
+    location: context.locationByCode.get(municipality.town.dlgs_code) ?? null,
     landArea: landAreaOf(municipality, context),
     budget: budgetOf(municipality, context),
-    schools: schoolBudgetFrom(municipality.school_district, municipality.town.name, (path) =>
-      sourceOfPath(path, context, municipality.town.name),
-    ),
+    schools: municipality.school_district
+      ? schoolBudgetFrom(municipality.school_district, municipality.town.name, (path) =>
+          sourceOfPath(path, context, municipality.town.name),
+        )
+      : null,
     levy: {
       year: levy.year,
       sources: [abstractOfRatables(levy.year, municipality.town.county)],
@@ -434,13 +466,7 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       inOtherHousing: toEstimate(housing.mobile_home_boat_rv_other),
       inGroupQuarters: toEstimate(municipality.census_acs.tables.B26001.rows[0]),
     },
-    condominiums: {
-      year: condominiums.year,
-      sources: [taxList(condominiums.year)],
-      unitsInLargeComplexes: condominiums.units_in_master_lots_with_5plus_condo_units,
-      shareOfHomesValueInLargeComplexes:
-        condominiums.value_in_master_lots_with_5plus_condo_units / condominiums.class2_net_value_all,
-    },
+    condominiums: condominiumsOf(municipality),
     typicalHome: {
       year: home.year,
       averageBill: ofHomeYear(home.average_residential_tax_bill, 'average-residential-tax'),
