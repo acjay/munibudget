@@ -82,6 +82,14 @@ describe('the site’s town data', () => {
     expect(townWithKey('woodbridge').budget).toBeNull();
   });
 
+  it('tells the kinds of special districts from their names', () => {
+    const kindsOf = (key: string): string[] => townWithKey(key).levy.districts.map((district) => district.kind);
+
+    expect(kindsOf('metuchen')).toEqual(['improvement']);
+    expect(kindsOf('edison')).toEqual(['garbage']);
+    expect(new Set(kindsOf('woodbridge'))).toEqual(new Set(['fire']));
+  });
+
   it('refuses a collected file with a missing field, and names the field', () => {
     expect(() => townFactsFromCollected({ prepared: '2026-12-24', municipalities: [{}] }, landAreas)).toThrow(/town/);
   });
@@ -162,13 +170,30 @@ describe('the main flow, of all local spending', () => {
     expect(residential).toBeCloseTo((propertyTax * (shares.homes + shares.apartments)) / allShares / population);
   });
 
-  it('shows only sources and the three bodies', () => {
+  it('shows only sources and the bodies with money', () => {
     expect(new Set(graph.nodes.map((node) => node.column))).toEqual(new Set(['source', 'body']));
     expect(graph.nodes.filter((node) => node.column === 'body').map((node) => node.name)).toEqual([
       'Schools',
       'Town',
       'County',
     ]);
+  });
+
+  it('counts fire and garbage districts, and leaves out improvement districts, which businesses pay for', () => {
+    for (const town of towns) {
+      const flow = buildLocalFlow(town);
+      const counted = town.levy.districts.filter((district) => district.kind !== 'improvement');
+      const levy = counted.reduce((total, district) => total + district.levy, 0);
+
+      expect(bodyPerResident(flow, 'districts'), town.place).toBeCloseTo(levy / town.population.value);
+      expect(
+        flow.nodes.some((node) => node.name === 'Districts'),
+        town.place,
+      ).toBe(counted.length > 0);
+    }
+
+    expect(bodyPerResident(buildLocalFlow(townWithKey('woodbridge')), 'districts')).toBeGreaterThan(0);
+    expect(bodyPerResident(graph, 'districts')).toBe(0);
   });
 
   it('shows a town without a budget by its property tax alone', () => {

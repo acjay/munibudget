@@ -43,6 +43,7 @@ import {
   groupByStateCost,
   LEFT_OUT_OF_STATE_COST,
   residentialTaxFigures,
+  specialDistrictsLevy,
 } from '../budget/townFigures.ts';
 import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '../data/townFacts.ts';
 
@@ -183,7 +184,7 @@ export function formattedValue(metric: Metric, town: TownFacts): string | null {
 // Each town's main diagram, worked out once.
 const localFlows = new WeakMap<TownFacts, FlowGraph>();
 
-/** A town's main diagram: the schools', the town's and the county's money per resident. */
+/** A town's main diagram: all the bodies' money per resident. */
 function localFlowOf(town: TownFacts): FlowGraph {
   const cached = localFlows.get(town);
   if (cached) {
@@ -197,7 +198,7 @@ function localFlowOf(town: TownFacts): FlowGraph {
 }
 
 /**
- * The year and sources of a figure that combines a town's three budgets. A figure from the main diagram
+ * The year and sources of a figure that combines a town's local budgets. A figure from the main diagram
  * is also split by kind of property and divided by residents; `isPerResident` is false for one that is
  * neither, and leaves those sources out.
  */
@@ -348,10 +349,10 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
   },
   {
     id: 'combinedBudgetTotal',
-    name: 'Schools, town and county combined',
+    name: 'Local government, all combined',
     definition:
-      'What local government costs the town in a year: the school district’s whole budget, the town’s own budget with its library, and the town’s share of county property tax.',
-    method: `${TOTAL_METHOD} Special districts, such as fire districts, are not counted. The budgets cover different years, because schools budget by school year.`,
+      'What local government costs the town in a year: the school district’s whole budget, the town’s own budget with its library, the town’s share of county property tax, and the levies of any special districts, such as fire districts.',
+    method: `${TOTAL_METHOD} The budgets cover different years, because schools budget by school year.`,
     format: 'moneyCompact',
     read: (town) => ({ value: combinedLocalBudget(town), ...localFlowProvenance(town, false) }),
   },
@@ -417,11 +418,11 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'specialDistrictsTotal',
     name: 'Special district levies',
     definition:
-      'Levies that parts of the town pay for special districts, such as a fire district or a business improvement district, on top of the town-wide levy.',
+      'What special districts levy in the town: taxes for one service, such as fire protection, trash collection or a business area’s upkeep, charged only in the district and on top of the general tax bill.',
     method: TOTAL_METHOD,
     format: 'moneyCompact',
     read: (town) => ({
-      value: town.levy.districts.reduce((total, district) => total + district.levy, 0),
+      value: specialDistrictsLevy(town),
       year: String(town.levy.year),
       sources: [town.levy.source],
     }),
@@ -452,9 +453,9 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'spendingPerResident',
     name: 'Spending per resident',
     definition:
-      'What the schools, the town and the county spend on the town in a year, divided by its residents: the school district’s whole budget, the town’s budget with its library, and the town’s share of county property tax.',
+      'What local government spends on the town in a year, divided by its residents: the school district’s whole budget, the town’s budget with its library, the town’s share of county property tax, and the levies of any fire or garbage districts. Business improvement districts are left out, because businesses appear to pay for them.',
     method:
-      'School budgets run on a school year, and town and county budgets on a calendar year, so the three come from different years.',
+      'School budgets run on a school year, and town and county budgets on a calendar year, so they come from different years.',
     format: 'money',
     read: (town) => fromLocalFlow(town, localFlowOf(town).totalPerResident),
   },
@@ -462,7 +463,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'propertyTaxPerResident',
     name: 'Property tax per resident',
     definition:
-      'The property tax that pays for the schools’, the town’s and the county’s spending, divided by the town’s residents.',
+      'The property tax that pays for the spending of the schools, the town, the county and any fire or garbage districts, divided by the town’s residents.',
     format: 'money',
     read: (town) => fromLocalFlow(town, propertyTaxPerResident(localFlowOf(town))),
   },
@@ -470,9 +471,9 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'residentialShareOfSpending',
     name: 'Share paid by property tax on homes and apartments',
     definition:
-      'The part of the schools’, the town’s and the county’s spending that property tax on houses, condominiums and apartment buildings pays.',
+      'The part of the spending of the schools, the town, the county and any fire or garbage districts that property tax on houses, condominiums and apartment buildings pays.',
     method:
-      'Property tax is split between kinds of property by their shares of taxable value, since one tax rate applies to all of them.',
+      'Property tax is split between kinds of property by their shares of taxable value, since one tax rate applies to all of them. For special districts it is an estimate: fire taxes are split the same way, and garbage taxes are counted as paid by homes.',
     format: 'percent',
     read: (town) => {
       const graph = localFlowOf(town);
@@ -739,7 +740,8 @@ function flowSourceMetric(source: FlowSource): NumberMetric {
     id: `flowSource:${source}`,
     name: `${SOURCE_LABELS[source].name}, per resident`,
     definition: SOURCE_LABELS[source].description,
-    method: 'Across the schools, the town and the county, divided by the town’s residents.',
+    method:
+      'Across the schools, the town, the county and any fire or garbage districts, divided by the town’s residents.',
     format: 'money',
     read: (town) => fromLocalFlow(town, sourcePerResident(localFlowOf(town), source)),
   };
@@ -751,6 +753,8 @@ const BODY_DEFINITIONS: Record<SpendingBody, string> = {
   town: 'The town’s own budget for the year, with its library, divided by its residents.',
   county:
     'The town’s share of the county’s property tax, divided by its residents. The county’s other revenue is not counted.',
+  districts:
+    'What the town’s fire and garbage districts levy, divided by all of its residents. Each is a tax for one service, charged only in the district. Business improvement districts are left out, because businesses appear to pay for them.',
 };
 
 /** The year and sources of one body's figure in a town's main diagram. */
@@ -768,6 +772,14 @@ function bodyProvenance(town: TownFacts, body: SpendingBody): Pick<MetricReading
           };
     case 'county':
       return { year: String(town.levy.year), sources: [town.levy.source, town.population.source] };
+    case 'districts':
+      return {
+        year: String(town.levy.year),
+        sources: [town.levy.source, town.population.source],
+        caveat: town.levy.districts.some((district) => district.kind === 'improvement')
+          ? 'Its business improvement district is not counted.'
+          : undefined,
+      };
   }
 }
 
@@ -776,7 +788,7 @@ function bodyMetric(body: SpendingBody): NumberMetric {
   return {
     kind: 'number',
     id: `body:${body}`,
-    name: `${BODY_NAMES[body]}, per resident`,
+    name: body === 'districts' ? 'Special districts, per resident' : `${BODY_NAMES[body]}, per resident`,
     definition: BODY_DEFINITIONS[body],
     format: 'money',
     read: (town) => ({ value: bodyPerResident(localFlowOf(town), body), ...bodyProvenance(town, body) }),

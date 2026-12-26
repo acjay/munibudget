@@ -22,6 +22,7 @@ import type {
   CensusEstimate,
   MunicipalBudget,
   RevenueCategory,
+  SpecialDistrictKind,
   TownFacts,
 } from './townFacts.ts';
 import { schoolBudgetFrom, schoolDistrictSchema } from './schoolBudget.ts';
@@ -287,6 +288,23 @@ function toEstimate(row: { estimate: number; margin_of_error: number }): CensusE
   return { estimate: row.estimate, marginOfError: row.margin_of_error };
 }
 
+/** The words in a special district's name, in lower case, that tell its kind. */
+const DISTRICT_KIND_WORDS: [string, SpecialDistrictKind][] = [
+  ['fire', 'fire'],
+  ['garbage', 'garbage'],
+  ['improv', 'improvement'],
+];
+
+/** The kind of a special district, from its name. Throws for a name that tells none of the kinds. */
+function districtKindOf(name: string): SpecialDistrictKind {
+  const match = DISTRICT_KIND_WORDS.find(([word]) => name.toLowerCase().includes(word));
+  if (!match) {
+    throw new Error(`The kind of the special district "${name}" is not one the site knows.`);
+  }
+
+  return match[1];
+}
+
 /** A town's land area, matched by its state code. Throws if the land area file does not have the town. */
 function landAreaOf(municipality: Municipality, landAreas: LandAreaFile): TownFacts['landArea'] {
   const entry = landAreas.towns.find((candidate) => candidate.dlgs_code === municipality.town.dlgs_code);
@@ -344,7 +362,11 @@ function toTownFacts(municipality: Municipality, prepared: string, landAreas: La
       total: figures.total_levy.value,
       netTaxableValue: figures.net_taxable_value.value,
       ratePer100: figures.general_tax_rate_per_100.value,
-      districts: levy.special_and_fire_districts ?? [],
+      districts: (levy.special_and_fire_districts ?? []).map((district) => ({
+        name: district.name,
+        kind: districtKindOf(district.name),
+        levy: district.levy,
+      })),
     },
     taxBaseShares: {
       year: shares.year,

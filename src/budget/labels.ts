@@ -15,6 +15,17 @@ export type LevyBody = 'schools' | 'town' | 'county' | 'library';
 
 export const LEVY_BODY_ORDER: LevyBody[] = ['schools', 'town', 'county', 'library'];
 
+/** Every body the page gives a color: those on the general tax bill, and the special districts. */
+export type LocalBody = LevyBody | 'districts';
+
+/** The bodies in the order of the stylesheet's colors, `--series-1` and on. */
+const BODY_COLOR_ORDER: LocalBody[] = [...LEVY_BODY_ORDER, 'districts'];
+
+/** The CSS color of a body, the same everywhere on the page. */
+export function colorOfBody(body: LocalBody): string {
+  return `var(--series-${BODY_COLOR_ORDER.indexOf(body) + 1})`;
+}
+
 export const LEVY_BODY_LABELS: Record<LevyBody, CategoryLabel> = {
   schools: { name: 'Schools', description: 'The school district’s levy.' },
   town: { name: 'Town', description: 'The town’s own levy: police, public works, parks and the rest of its budget.' },
@@ -131,8 +142,15 @@ export function formatMoneyWithCents(amount: number): string {
   return MONEY_WITH_CENTS.format(amount);
 }
 
-/** A fraction as a whole percentage, e.g. 0.574 as 57%. */
+/** The smallest fraction that rounds to 1%. */
+const SMALLEST_WHOLE_PERCENT = 0.005;
+
+/** A fraction as a whole percentage, e.g. 0.574 as 57%. One too small to round to 1% is "<1%", not 0%. */
 export function formatPercent(fraction: number): string {
+  if (fraction > 0 && fraction < SMALLEST_WHOLE_PERCENT) {
+    return '<1%';
+  }
+
   return PERCENT.format(fraction);
 }
 

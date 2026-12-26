@@ -68,6 +68,15 @@ export type MunicipalBudget = {
   appropriations: BudgetCategoryTotal<AppropriationCategory>[];
 };
 
+/**
+ * The kinds of special district: a fire district, a garbage district (trash collection), or an
+ * improvement district (a business area that pays for its own upkeep and promotion).
+ */
+export type SpecialDistrictKind = 'fire' | 'garbage' | 'improvement';
+
+/** A special district's levy: a tax for one service, charged only in the district. */
+export type SpecialDistrict = { name: string; kind: SpecialDistrictKind; levy: number };
+
 /** What each body levied on the town's property in one tax year, in dollars. */
 export type LevySplit = {
   year: number;
@@ -94,8 +103,8 @@ export type LevySplit = {
   /** The tax rate, in dollars per $100 of assessed value. */
   ratePer100: number;
 
-  /** Levies on part of the town, such as fire districts and business improvement districts. */
-  districts: { name: string; levy: number }[];
+  /** The special districts' levies, which are charged on top of `total`. */
+  districts: SpecialDistrict[];
 };
 
 /** The shares of a town's taxable value held by each class of property, as fractions of 1. */
@@ -350,7 +359,9 @@ export const townFactsSchema = z.object({
     total: z.number().positive(),
     netTaxableValue: z.number().positive(),
     ratePer100: z.number(),
-    districts: z.array(z.object({ name: z.string(), levy: z.number() })),
+    districts: z.array(
+      z.object({ name: z.string(), kind: z.enum(['fire', 'garbage', 'improvement']), levy: z.number() }),
+    ),
   }),
   taxBaseShares: z.object({
     year: z.number().int(),

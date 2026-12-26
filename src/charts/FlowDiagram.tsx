@@ -31,7 +31,7 @@ import {
   type FlowLink,
   type FlowNode,
 } from '../budget/flows.ts';
-import { formatMoney, formatPercent, LEVY_BODY_ORDER, type LevyBody } from '../budget/labels.ts';
+import { formatMoney, formatPercent, colorOfBody, type LocalBody } from '../budget/labels.ts';
 import { DataTable } from './DataTable.tsx';
 import { wrapWords } from './wrapWords.ts';
 import { useTooltip } from './tooltip.tsx';
@@ -129,8 +129,8 @@ function linkKey(link: FlowLink): string {
 }
 
 /** The fill of a node or band: its body's color, or the neutral color for sources. */
-function colorOf(body: LevyBody | null): string {
-  return body ? `var(--series-${LEVY_BODY_ORDER.indexOf(body) + 1})` : 'var(--flow-source)';
+function colorOf(body: LocalBody | null): string {
+  return body ? colorOfBody(body) : 'var(--flow-source)';
 }
 
 export function FlowDiagram({

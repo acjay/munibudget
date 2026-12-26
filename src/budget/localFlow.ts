@@ -1,13 +1,15 @@
 /**
  * The flow of all the money local government spends on a town's residents, per resident, for the
- * page's main diagram: from where it comes from to the school district, the town and the county.
+ * page's main diagram: from where it comes from to the school district, the town, the county and any
+ * special districts.
  *
  * The diagram has two columns, kept simple so it reads at a glance:
  *
  * 1. Sources: property tax on homes and apartments, property tax on businesses and other property,
  *    then state aid, surplus and reserves, fees, grants, payments in lieu of taxes and other revenue.
- *    A source can feed several bodies; property tax feeds all three.
- * 2. The bodies: the school district, the town (with its library) and the county.
+ *    A source can feed several bodies; property tax feeds all of them.
+ * 2. The bodies: the school district, the town (with its library), the county, and the town's
+ *    special districts that residents pay for, together, if it has any.
  *
  * What each body spends its money on is shown below the diagram, in a card for each body, rather
  * than in the diagram.
@@ -20,19 +22,35 @@
  *   shows only its property tax.
  * - The county: only the town's share of county property tax. The county's other revenue is not
  *   collected yet.
+ * - The special districts: the levies of fire and garbage districts. Leaving them out would make a town
+ *   whose fire service has its own tax look cheaper than one that pays for it through its budget.
  *
- * The three cover different years (a school year, and the town's and county's calendar years), which
+ * ## Who pays the special districts' levies
+ *
+ * The sources do not say which kinds of property pay each district's levy, so it is estimated by the
+ * district's kind:
+ *
+ * - Fire: every kind of property, by its share of the town's taxable value. Fire districts cover
+ *   nearly all of Woodbridge's and Piscataway's taxable value.
+ * - Garbage: homes. Edison's garbage district taxes 62% of the town's taxable value, which is close to
+ *   homes' share of it (63%).
+ *
+ * Improvement districts are not in this diagram: they cover business areas and appear to be paid for by
+ * businesses, not residents (see `residentPaidDistricts`).
+ *
+ * The bodies cover different years (a school year, and the town's and county's calendar years), which
  * the page says beside the diagram.
  */
 
-import type { TownFacts } from '../data/townFacts.ts';
+import type { TaxBaseShares, TownFacts } from '../data/townFacts.ts';
 import { propertyTaxByPayer, sourceId, type FlowGraph, type FlowLink, type FlowNode, type TaxPayer } from './flows.ts';
-import { REVENUE_LABELS, type CategoryLabel, type LevyBody } from './labels.ts';
+import { REVENUE_LABELS, type CategoryLabel, type LocalBody } from './labels.ts';
+import { residentPaidDistricts, type ResidentPaidDistrict } from './townFigures.ts';
 
 /** The bodies the main diagram shows, top to bottom. The library is part of the town's budget. */
-export type SpendingBody = Exclude<LevyBody, 'library'>;
+export type SpendingBody = Exclude<LocalBody, 'library'>;
 
-export const SPENDING_BODIES: SpendingBody[] = ['schools', 'town', 'county'];
+export const SPENDING_BODIES: SpendingBody[] = ['schools', 'town', 'county', 'districts'];
 
 /** The sources the main diagram shows: property tax in two groups, then the other revenues. */
 export type FlowSource =
@@ -92,7 +110,25 @@ export const SOURCE_LABELS: Record<Source, CategoryLabel> = {
   },
 };
 
-export const BODY_NAMES: Record<SpendingBody, string> = { schools: 'Schools', town: 'Town', county: 'County' };
+export const BODY_NAMES: Record<SpendingBody, string> = {
+  schools: 'Schools',
+  town: 'Town',
+  county: 'County',
+  districts: 'Districts',
+};
+
+/** The shares of a levy that only homes pay. */
+const PAID_BY_HOMES = { homes: 1, apartments: 0, businesses: 0, vacantLand: 0, farms: 0 };
+
+/** The estimated share of a special district's levy that each kind of property pays (see the module's comment). */
+function districtPayerShares(kind: ResidentPaidDistrict['kind'], townShares: TaxBaseShares): TaxBaseShares {
+  switch (kind) {
+    case 'fire':
+      return townShares;
+    case 'garbage':
+      return { ...townShares, ...PAID_BY_HOMES };
+  }
+}
 
 /** The id of a body's node. */
 export const bodyId = (body: SpendingBody): string => `body:${body}`;
@@ -121,9 +157,9 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
     sourcesByBody.set(body, sources);
   }
 
-  /** Adds a body's property tax, split between the two property tax sources. */
-  function addPropertyTax(body: SpendingBody, levy: number): void {
-    for (const [payer, amount] of propertyTaxByPayer(levy, facts.taxBaseShares)) {
+  /** Adds a body's property tax, split between the two property tax sources by who pays it. */
+  function addPropertyTax(body: SpendingBody, levy: number, payerShares = facts.taxBaseShares): void {
+    for (const [payer, amount] of propertyTaxByPayer(levy, payerShares)) {
       addIncome(body, SOURCE_OF_PAYER[payer], amount);
     }
   }
@@ -146,6 +182,11 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
   }
 
   addPropertyTax('county', facts.levy.county);
+
+  const districts = residentPaidDistricts(facts);
+  for (const district of districts) {
+    addPropertyTax('districts', district.levy, districtPayerShares(district.kind, facts.taxBaseShares));
+  }
 
   // The sources: property tax first, then the others, largest first.
   const sourceTotals = new Map<Source, number>();
@@ -184,9 +225,14 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
       ? `The town’s adopted budget for ${budget.year}, including the library.`
       : `The town’s ${facts.levy.year} property tax, with its library’s. Its other revenue is not collected yet.`,
     county: `${facts.place}’s share of ${facts.county} County’s property tax in ${facts.levy.year}. The county’s other revenue is not counted.`,
+    districts: `Special districts’ levies in ${facts.levy.year}: ${districts.map((district) => district.name).join(', ')}.`,
   };
 
   for (const body of SPENDING_BODIES) {
+    if (body === 'districts' && districts.length === 0) {
+      continue;
+    }
+
     nodes.push({ id: bodyId(body), column: 'body', body, name: BODY_NAMES[body], description: bodyDescriptions[body] });
 
     const sources = sourcesByBody.get(body) ?? new Map<Source, number>();
@@ -217,7 +263,7 @@ export function propertyTaxPerResident(graph: FlowGraph): number {
     .reduce((sum, link) => sum + link.perResident, 0);
 }
 
-/** The money from one source per resident, across all three bodies. */
+/** The money from one source per resident, across all bodies. */
 export function sourcePerResident(graph: FlowGraph, source: FlowSource): number {
   return graph.links
     .filter((link) => link.sourceId === sourceId(source))

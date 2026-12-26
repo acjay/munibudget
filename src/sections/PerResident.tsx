@@ -1,14 +1,14 @@
 /**
  * The page's main section: everything local government spends on the town's residents, per resident.
  *
- * It leads with one figure (the schools', the town's and the county's spending, divided by the town's
- * population) and a simple diagram of where that money comes from and which of the three spends it.
+ * It leads with one figure (what the schools, the town, the county and any special districts that
+ * residents pay for spend, divided by the town's population) and a simple diagram of where that money comes from and which body spends it.
  * Below the diagram, a card for each body gives its own figure, and opens to show what it spends on.
  *
  * ## Design
  *
  * The first view is kept short on purpose: two kinds of property tax and the other sources on the
- * left, three bodies on the right. Detail is one click away, in the cards. The schools' card leads
+ * left, the bodies on the right. Detail is one click away, in the cards. The schools' card leads
  * with figures per student rather than per resident, because towns differ in how many of their
  * residents are in school: a town with fewer students spends less per resident on schools, even when
  * it spends the same on each student. It leads with what the district actually budgets per student,
@@ -25,7 +25,7 @@ import {
   APPROPRIATION_LABELS,
   formatMoney,
   formatPercent,
-  LEVY_BODY_ORDER,
+  colorOfBody,
   SCHOOL_SPENDING_LABELS,
 } from '../budget/labels.ts';
 import {
@@ -37,7 +37,7 @@ import {
   type SpendingBody,
 } from '../budget/localFlow.ts';
 import { buildBudgetFlow, sourceId } from '../budget/flows.ts';
-import { groupByStateCost } from '../budget/townFigures.ts';
+import { groupByStateCost, residentPaidDistricts, type ResidentPaidDistrict } from '../budget/townFigures.ts';
 import { BarList } from '../charts/BarList.tsx';
 import { FlowDiagram } from '../charts/FlowDiagram.tsx';
 import type { ChartPart } from '../charts/types.ts';
@@ -94,10 +94,11 @@ function nodeOfMetric(metric: MetricId | null): string | null {
   return null;
 }
 
-/** The color of a body, matching its bands in the diagram. */
-function colorOfBody(body: SpendingBody): string {
-  return `var(--series-${LEVY_BODY_ORDER.indexOf(body) + 1})`;
-}
+/** What each kind of special district in this section pays for. */
+const DISTRICT_DESCRIPTIONS: Record<ResidentPaidDistrict['kind'], string> = {
+  fire: 'Fire protection, run by its own board and paid for by property in the district.',
+  garbage: 'Trash collection, paid for by the property it serves.',
+};
 
 type BodyCardProps = {
   body: SpendingBody;
@@ -155,7 +156,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
   const [openBody, setOpenBody] = useState<SpendingBody | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // On a phone the cards are stacked, so the panel opens below all three: bring it into view.
+  // On a phone the cards are stacked, so the panel opens below them all: bring it into view.
   useEffect(() => {
     panelRef.current?.scrollIntoView({ block: 'nearest' });
   }, [openBody]);
@@ -171,6 +172,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
   const schoolsPerResident = bodyPerResident(graph, 'schools');
   const townPerResident = bodyPerResident(graph, 'town');
   const countyPerResident = bodyPerResident(graph, 'county');
+  const districts = residentPaidDistricts(facts);
+  const hasImprovementDistrict = facts.levy.districts.some((district) => district.kind === 'improvement');
   const students = schools.enrolled;
   const townGraph = budget ? buildBudgetFlow(budget, facts.taxBaseShares, population) : null;
 
@@ -225,9 +228,10 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
         <MetricValue id="spendingPerResident" /> for each resident
       </h2>
       <p className="lede">
-        That is the schools’, the town’s and the county’s spending on {facts.place}, divided by its{' '}
-        <MetricValue id="population" /> residents. Property tax pays <MetricValue id="propertyTaxPerResident" /> of it,
-        and property tax on homes and apartments alone pays{' '}
+        That is what the schools, the town
+        {districts.length > 0 ? ', the county and special districts' : ' and the county'} spend on {facts.place},
+        divided by its <MetricValue id="population" /> residents. Property tax pays{' '}
+        <MetricValue id="propertyTaxPerResident" /> of it, and property tax on homes and apartments alone pays{' '}
         <strong>
           <MetricValue id="residentialShareOfSpending" />
         </strong>
@@ -245,7 +249,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
       </div>
       <FlowDiagram
         graph={graph}
-        label={`Where the money ${facts.place}’s schools, town and county spend comes from, per resident`}
+        label={`Where the money ${facts.place}’s local government spends comes from, per resident`}
         shouldHighlightResidential={shouldHighlightResidential}
         minWidth={DIAGRAM_MIN_WIDTH}
         leftLabelRoom={DIAGRAM_LEFT_LABEL_ROOM}
@@ -318,6 +322,18 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           panelId={panelId}
           onToggle={() => toggleBody('county')}
         />
+
+        {districts.length > 0 && (
+          <BodyCard
+            body="districts"
+            name="Special districts"
+            shareOfTotal={bodyPerResident(graph, 'districts') / total}
+            summary="Taxes for one service, charged only in the district. The figure is averaged over the whole town."
+            isOpen={openBody === 'districts'}
+            panelId={panelId}
+            onToggle={() => toggleBody('districts')}
+          />
+        )}
       </div>
 
       {openBody && (
@@ -413,20 +429,53 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
               </p>
             </>
           )}
+          {openBody === 'districts' && (
+            <>
+              <p>Each district’s levy in {facts.levy.year}, divided by all of the town’s residents:</p>
+              <BarList
+                label={`${facts.place}’s special district levies per resident, ${facts.levy.year}`}
+                rows={districts.map((district) => ({
+                  key: district.name,
+                  name: district.name,
+                  description: DISTRICT_DESCRIPTIONS[district.kind],
+                  amount: district.levy / population,
+                }))}
+                scaleMax={Math.max(...districts.map((district) => district.levy / population))}
+                formatAmount={formatMoney}
+              />
+              <p className="note">
+                Only property in a district pays its tax, so the cost to each resident there differs from this town-wide
+                average.
+              </p>
+            </>
+          )}
         </div>
       )}
 
       <ul className="note-list">
         <li>
-          The three budgets cover different years: the schools’ {schools.schoolYear} school year, and the{' '}
+          The budgets cover different years: the schools’ {schools.schoolYear} school year, and the{' '}
           {budget ? `town’s ${budget.year}` : 'town’s'} and the county’s {facts.levy.year} calendar years. That is why
           property tax here differs a little from the {formatMoney(facts.levy.total / population)} per resident levied
-          in {facts.levy.year}, shown below.
+          in {facts.levy.year}, shown below
+          {districts.length > 0 ? ', which also leaves out the special districts.' : '.'}
         </li>
         <li>
           Property tax is split by each kind of property’s share of taxable value in {facts.taxBaseShares.year}. The
           school district’s budget counts all its funds, with money moved between them counted once.
         </li>
+        {districts.length > 0 && (
+          <li>
+            The sources do not say which kinds of property pay the special districts, so that split is an estimate: fire
+            taxes by each kind’s share of taxable value, and garbage taxes by homes.
+          </li>
+        )}
+        {hasImprovementDistrict && (
+          <li>
+            The town’s business improvement district is not counted here, because its tax appears to be paid by
+            businesses rather than residents. It is in the total at the top of the page.
+          </li>
+        )}
       </ul>
 
       <SourceLine

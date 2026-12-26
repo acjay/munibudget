@@ -4,9 +4,10 @@
  * order:
  *
  * 1. The opening: the town's type, county, population, land area and density, then the combined budget of
- *    its schools, its town government and its share of the county, and each of the three.
- * 2. What all three spend for each resident: a flow from where the money comes from to the schools,
- *    the town and the county, with a card for each that opens to show what it spends on.
+ *    its schools, its town government and its share of the county and any special districts, and
+ *    each of them.
+ * 2. What they all spend for each resident: a flow from where the money comes from to the schools,
+ *    the town, the county and any special districts that residents pay for, with a card for each that opens to show what it spends on.
  * 3. Residential property taxes: the shares paid on homes and on apartment buildings, next to where
  *    residents live.
  * 4. Where the property tax goes: the schools, the town, the county and the library.
@@ -26,7 +27,8 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactEle
 import { z } from 'zod';
 
 import { formatMoneyCompact } from './budget/labels.ts';
-import { parseTowns, type TownFacts } from './data/townFacts.ts';
+import { specialDistrictsLevy } from './budget/townFigures.ts';
+import { parseTowns, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
 import townsJson from './data/towns.json';
 import { MAX_COMPARED_TOWNS, MetricContext, type MetricState } from './metrics/metricContext.ts';
 import { MetricDrawer } from './metrics/MetricDrawer.tsx';
@@ -80,6 +82,20 @@ function townFromAddress(): TownFacts {
   const key = new URLSearchParams(window.location.search).get(TOWN_PARAMETER) ?? DEFAULT_TOWN_KEY;
 
   return TOWNS.find((town) => town.key === key) ?? TOWNS.find((town) => town.key === DEFAULT_TOWN_KEY) ?? TOWNS[0];
+}
+
+/** What each kind of special district's tax is for, as the opening says it. */
+const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, string> = {
+  fire: 'fire district taxes',
+  garbage: 'a garbage district tax',
+  improvement: 'a business improvement district tax',
+};
+
+/** A town's special district taxes by kind, e.g. "fire district taxes". */
+function districtPhrase(facts: TownFacts): string {
+  const kinds = [...new Set(facts.levy.districts.map((district) => district.kind))];
+
+  return kinds.map((kind) => DISTRICT_TAX_PHRASES[kind]).join(' and ');
 }
 
 function App(): ReactElement {
@@ -144,6 +160,8 @@ function App(): ReactElement {
     [facts, comparedKeys, selectedMetric, openMetric, closeMetric],
   );
 
+  const hasDistricts = specialDistrictsLevy(facts) > 0;
+
   return (
     <MetricContext.Provider value={metricState}>
       <main className="viz-root">
@@ -174,7 +192,10 @@ function App(): ReactElement {
             <MetricValue id="landArea" />, with <MetricValue id="populationDensity" /> residents per square mile.
           </p>
           <p className="lede opening">
-            Together, its schools, town government and share of the county cost {facts.budget ? '' : 'at least '}
+            {hasDistricts
+              ? 'Together, its schools, town government, special districts and share of the county cost '
+              : 'Together, its schools, town government and share of the county cost '}
+            {facts.budget ? '' : 'at least '}
             <strong>
               <MetricValue id="combinedBudgetTotal" />
             </strong>{' '}
@@ -199,6 +220,12 @@ function App(): ReactElement {
               <strong>County:</strong> <MetricValue id="countyLevyTotal" />, {facts.place}’s share of {facts.county}{' '}
               County’s property tax in {facts.levy.year}
             </li>
+            {hasDistricts && (
+              <li>
+                <strong>Special districts:</strong> <MetricValue id="specialDistrictsTotal" />, {districtPhrase(facts)}{' '}
+                in {facts.levy.year}
+              </li>
+            )}
           </ul>
           <p className="lede opening">Here is what all of that looks like from the perspective of a single resident.</p>
         </header>
