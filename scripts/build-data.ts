@@ -1,0 +1,36 @@
+/**
+ * Builds the site's data files, `towns.json`, `municipalities.json` and `sources.json` in `src/data/`, from
+ * the data repository at the pinned commit (see `scripts/data-pin.ts`). None of them is in git.
+ *
+ * Run it with `npm run data`. The build, the development server, the type check and the tests all run it
+ * first. It keeps the downloaded data in `data/pulled/`, and downloads it again only when the pin changes.
+ *
+ * Fails, so that the build does too, if the data cannot be downloaded or does not have what the site needs.
+ * There is no stand-in data to fall back on, because the site must never show a figure that is not real.
+ */
+
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { fetchData, readPin } from './data-pin.ts';
+import { buildSiteData } from './pulled-data.ts';
+
+const PULLED_FOLDER = 'data/pulled';
+
+/** Written once a download is complete: the commit that the folder holds. */
+const COMMIT_FILE = join(PULLED_FOLDER, '.commit');
+
+const pin = readPin();
+const isPulled = existsSync(COMMIT_FILE) && readFileSync(COMMIT_FILE, 'utf8').trim() === pin.commit;
+if (!isPulled) {
+  rmSync(PULLED_FOLDER, { recursive: true, force: true });
+  fetchData(pin, PULLED_FOLDER);
+  writeFileSync(COMMIT_FILE, `${pin.commit}\n`);
+}
+
+const data = buildSiteData(PULLED_FOLDER);
+for (const [name, contents] of Object.entries(data)) {
+  writeFileSync(`src/data/${name}.json`, `${JSON.stringify(contents, null, 2)}\n`);
+}
+
+console.log(`Built the site's data: ${data.towns.length} towns, from ${pin.repository}@${pin.commit.slice(0, 7)}.`);

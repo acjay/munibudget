@@ -1,6 +1,6 @@
 /**
  * A town's facts: the figures the site shows for one town, each with the year it describes and the
- * source it came from. `scripts/build-town-data.ts` makes them from the files the data-collection
+ * source it came from. `scripts/build-data.ts` makes them from the files the data-collection
  * work produces (see `src/data/collected.ts`), and writes them to `src/data/towns.json`, which the page
  * reads with `parseTowns`.
  *
@@ -10,18 +10,17 @@
 
 import { z } from 'zod';
 
+import { sourceIdsSchema, type SourceId } from './sources.ts';
+
 /** A figure from a source: its value, the year it describes, and where it came from. */
 export type SourcedFigure = {
   value: number;
   year: number;
-  source: string;
+  sources: SourceId[];
 };
 
 /** A figure that is given for several years, oldest first. */
-export type FigureByYear = {
-  year: number;
-  value: number;
-}[];
+export type FigureByYear = SourcedFigure[];
 
 /** A Census estimate, with its margin of error at 90% confidence. */
 export type CensusEstimate = {
@@ -62,7 +61,7 @@ export type BudgetCategoryTotal<Category extends string> = {
 /** A town's own adopted budget: its total, and its revenues and spending by category. */
 export type MunicipalBudget = {
   year: number;
-  source: string;
+  sources: SourceId[];
   total: number;
   revenues: BudgetCategoryTotal<RevenueCategory>[];
   appropriations: BudgetCategoryTotal<AppropriationCategory>[];
@@ -80,7 +79,7 @@ export type SpecialDistrict = { name: string; kind: SpecialDistrictKind; levy: n
 /** What each body levied on the town's property in one tax year, in dollars. */
 export type LevySplit = {
   year: number;
-  source: string;
+  sources: SourceId[];
 
   /** The school district's levy, local and regional together. */
   schools: number;
@@ -110,7 +109,7 @@ export type LevySplit = {
 /** The shares of a town's taxable value held by each class of property, as fractions of 1. */
 export type TaxBaseShares = {
   year: number;
-  source: string;
+  sources: SourceId[];
 
   /** Houses with one to four families, including condominium units (class 2). */
   homes: number;
@@ -131,7 +130,7 @@ export type TaxBaseShares = {
 /** Where residents live, from the Census: in homes, in apartment buildings, or elsewhere. */
 export type Residents = {
   years: string;
-  source: string;
+  sources: SourceId[];
 
   /** People in buildings with one to four units, which are taxed as homes (class 2). */
   inHomes: CensusEstimate;
@@ -149,7 +148,7 @@ export type Residents = {
 /** The condominium units taxed as homes, and how many of them are in large complexes. */
 export type Condominiums = {
   year: number;
-  source: string;
+  sources: SourceId[];
 
   /** The number of condominium units in complexes of five or more units: an upper bound for those in large buildings. */
   unitsInLargeComplexes: number;
@@ -175,7 +174,7 @@ export type TypicalHome = {
 /** The town's net debt, and that debt as a fraction of its equalized value. */
 export type Debt = {
   year: number;
-  source: string;
+  sources: SourceId[];
   netDebt: number;
 
   /** Net debt over the average equalized value of the last three years, as a fraction. */
@@ -206,7 +205,7 @@ export type SchoolBudget = {
 
   /** The school year, e.g. "2025–26". */
   schoolYear: string;
-  source: string;
+  sources: SourceId[];
   total: number;
 
   /** Where the money comes from. `other` is the rest of the total: grants, fees and debt service aid. */
@@ -217,7 +216,7 @@ export type SchoolBudget = {
   enrolled: number | null;
 
   /** The state's budgeted cost per pupil for the school year, which leaves out some costs; null if not found. */
-  costPerPupil: { value: number; source: string } | null;
+  costPerPupil: { value: number; sources: SourceId[] } | null;
 };
 
 /** Everything collected so far about one town. */
@@ -239,7 +238,7 @@ export type TownFacts = {
   /** The date the collected file was prepared, as written in it (YYYY-MM-DD). */
   prepared: string;
 
-  population: { value: number; marginOfError: number; years: string; source: string };
+  population: { value: number; marginOfError: number; years: string; sources: SourceId[] };
 
   /** The town's land area in square miles, without its water. */
   landArea: SourcedFigure;
@@ -265,8 +264,8 @@ export type TownFacts = {
   notCollected: string[];
 };
 
-const sourcedFigureSchema = z.object({ value: z.number(), year: z.number().int(), source: z.string() });
-const figureByYearSchema = z.array(z.object({ year: z.number().int(), value: z.number() }));
+const sourcedFigureSchema = z.object({ value: z.number(), year: z.number().int(), sources: sourceIdsSchema });
+const figureByYearSchema = z.array(sourcedFigureSchema);
 const censusEstimateSchema = z.object({ estimate: z.number(), marginOfError: z.number() });
 
 const revenueCategorySchema = z.enum([
@@ -331,13 +330,13 @@ export const townFactsSchema = z.object({
     value: z.number().positive(),
     marginOfError: z.number(),
     years: z.string(),
-    source: z.string(),
+    sources: sourceIdsSchema,
   }),
   landArea: sourcedFigureSchema.extend({ value: z.number().positive() }),
   budget: z
     .object({
       year: z.number().int(),
-      source: z.string(),
+      sources: sourceIdsSchema,
       total: z.number().positive(),
       revenues: z.array(categoryTotalSchema(revenueCategorySchema)),
       appropriations: z.array(categoryTotalSchema(appropriationCategorySchema)),
@@ -346,16 +345,16 @@ export const townFactsSchema = z.object({
   schools: z.object({
     district: z.string(),
     schoolYear: z.string(),
-    source: z.string(),
+    sources: sourceIdsSchema,
     total: z.number().positive(),
     revenues: z.object({ propertyTax: z.number(), stateAid: z.number(), reserves: z.number(), other: z.number() }),
     spending: z.array(categoryTotalSchema(schoolSpendingCategorySchema)),
     enrolled: z.number().positive().nullable(),
-    costPerPupil: z.object({ value: z.number().positive(), source: z.string() }).nullable(),
+    costPerPupil: z.object({ value: z.number().positive(), sources: sourceIdsSchema }).nullable(),
   }),
   levy: z.object({
     year: z.number().int(),
-    source: z.string(),
+    sources: sourceIdsSchema,
     schools: z.number(),
     county: z.number(),
     town: z.number(),
@@ -369,7 +368,7 @@ export const townFactsSchema = z.object({
   }),
   taxBaseShares: z.object({
     year: z.number().int(),
-    source: z.string(),
+    sources: sourceIdsSchema,
     homes: z.number(),
     apartments: z.number(),
     businesses: z.number(),
@@ -378,7 +377,7 @@ export const townFactsSchema = z.object({
   }),
   residents: z.object({
     years: z.string(),
-    source: z.string(),
+    sources: sourceIdsSchema,
     inHomes: censusEstimateSchema,
     inApartments: censusEstimateSchema,
     inOtherHousing: censusEstimateSchema,
@@ -386,7 +385,7 @@ export const townFactsSchema = z.object({
   }),
   condominiums: z.object({
     year: z.number().int(),
-    source: z.string(),
+    sources: sourceIdsSchema,
     unitsInLargeComplexes: z.number(),
     shareOfHomesValueInLargeComplexes: z.number(),
   }),
@@ -400,7 +399,12 @@ export const townFactsSchema = z.object({
   }),
   equalizedValuePerResident: figureByYearSchema,
   debt: z
-    .object({ year: z.number().int(), source: z.string(), netDebt: z.number(), shareOfEqualizedValue: z.number() })
+    .object({
+      year: z.number().int(),
+      sources: sourceIdsSchema,
+      netDebt: z.number(),
+      shareOfEqualizedValue: z.number(),
+    })
     .nullable(),
   notCollected: z.array(z.string()),
 }) satisfies z.ZodType<TownFacts>;

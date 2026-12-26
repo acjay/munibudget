@@ -1,23 +1,13 @@
-/** Tests for the town data: reading the collected file, and the figures worked out from it. */
-
-import { readFileSync } from 'node:fs';
+/** Tests for the town data: the figures in it, and those worked out from them. */
 
 import { describe, expect, it } from 'vitest';
 
 import { BUDGET_ID, buildBudgetFlow, residentialShareOf } from '../src/budget/flows.ts';
 import { bodyPerResident, buildLocalFlow, propertyTaxPerResident } from '../src/budget/localFlow.ts';
-import {
-  distinctSources,
-  groupByStateCost,
-  residentialShareOfTaxBase,
-  residentialTaxFigures,
-} from '../src/budget/townFigures.ts';
-import { townFactsFromCollected } from '../src/data/collected.ts';
+import { groupByStateCost, residentialShareOfTaxBase, residentialTaxFigures } from '../src/budget/townFigures.ts';
 import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
 
-const collected: unknown = JSON.parse(readFileSync('data/collected/tier1-2025.json', 'utf8'));
-const landAreas: unknown = JSON.parse(readFileSync('data/collected/land-area-2024.json', 'utf8'));
 const towns = parseTowns(townsJson);
 
 /** How far apart two dollar figures may be and still agree, allowing for rounding in the sources. */
@@ -36,14 +26,6 @@ function townWithKey(key: string): TownFacts {
 const metuchen = townWithKey('metuchen');
 
 describe('the site’s town data', () => {
-  it('matches what the build script makes from the collected file', () => {
-    const rebuilt = townFactsFromCollected(collected, landAreas).sort((first, second) =>
-      first.place.localeCompare(second.place),
-    );
-
-    expect(towns).toEqual(rebuilt);
-  });
-
   it('has the six Tier 1 towns, each with a name split into place and kind', () => {
     expect(towns.map((town) => `${town.place} ${town.kind}`)).toEqual([
       'Edison township',
@@ -262,20 +244,5 @@ describe('the budget flow', () => {
 
   it('refuses a town with no residents', () => {
     expect(() => buildBudgetFlow(budget, metuchen.taxBaseShares, 0)).toThrow(/population/);
-  });
-});
-
-describe('distinct sources', () => {
-  it('lists each source once, leaving out ones that point back to an earlier source', () => {
-    const figure = { value: 1, year: 2024 };
-
-    expect(
-      distinctSources([
-        { ...figure, source: 'Bill report' },
-        { ...figure, source: 'same file' },
-        { ...figure, source: 'Bill report' },
-        { ...figure, source: 'Rate report' },
-      ]),
-    ).toEqual(['Bill report', 'Rate report']);
   });
 });

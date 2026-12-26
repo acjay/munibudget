@@ -2,7 +2,8 @@
  * The directory of every New Jersey municipality, which the town chooser lists: each one's state
  * code, name and county, whether or not the site has its finances yet.
  *
- * - `directoryFromCollected` builds it from the collected file, for `scripts/build-town-data.ts`.
+ * `scripts/build-data.ts` builds it, with `directoryFromSnapshot` (see `src/data/snapshot.ts`).
+ *
  * - `parseDirectory` checks the built file when the page loads.
  * - `searchDirectory` finds the municipalities that match a search and a county, grouped by county.
  */
@@ -27,18 +28,6 @@ export type CountyGroup = { county: string; municipalities: Municipality[] };
 const directorySchema = z.array(
   z.object({ stateCode: z.string(), name: z.string(), county: z.string() }) satisfies z.ZodType<Municipality>,
 );
-
-const collectedDirectorySchema = z.object({
-  municipalities: z.array(z.object({ dlgs_code: z.string(), name: z.string(), county: z.string() })),
-});
-
-/** The directory from the collected file, sorted by county, then by name. Throws a Zod error if the file does not fit. */
-export function directoryFromCollected(json: unknown): Municipality[] {
-  return collectedDirectorySchema
-    .parse(json)
-    .municipalities.map(({ dlgs_code: stateCode, name, county }) => ({ stateCode, name, county }))
-    .sort((first, second) => first.county.localeCompare(second.county) || first.name.localeCompare(second.name));
-}
 
 /** Checks the built directory file. Throws a Zod error naming each field that is missing or of the wrong type. */
 export function parseDirectory(json: unknown): Municipality[] {

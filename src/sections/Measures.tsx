@@ -44,7 +44,7 @@ export function Measures({ facts }: MeasuresProps): ReactElement {
       </p>
       <SourceLine
         year={`${perResident[0].year} to ${latest.year}`}
-        sources={['NJ Division of Taxation, equalized valuations', facts.population.source]}
+        sources={[...perResident.flatMap((figure) => figure.sources), ...facts.population.sources]}
       />
 
       <h3 className="subsection">Debt</h3>
@@ -70,7 +70,7 @@ export function Measures({ facts }: MeasuresProps): ReactElement {
             <span>0%</span>
             <span>Limit: {formatPercentPrecise(MUNICIPAL_DEBT_LIMIT)}</span>
           </div>
-          <SourceLine year={debt.year} sources={[debt.source]} />
+          <SourceLine year={debt.year} sources={debt.sources} />
         </>
       ) : (
         <NotCollected what={`${facts.place}’s net debt`} />

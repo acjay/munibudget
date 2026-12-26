@@ -12,7 +12,13 @@
     "test": "vitest run --passWithNoTests",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "data": "node scripts/build-town-data.ts && prettier --write src/data/towns.json"
+    "data": "node scripts/build-data.ts",
+    "data:changes": "node scripts/print-data-changes.ts",
+    "data:update": "node scripts/update-pin.ts && npm run data",
+    "predev": "npm run data",
+    "prebuild": "npm run data",
+    "precheck": "npm run data",
+    "pretest": "npm run data"
   },
   "dependencies": {
     "d3-sankey": "^0.12.3",
@@ -21,11 +27,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/d3-dsv": "^3.0.7",
     "@types/d3-sankey": "^0.12.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "d3-dsv": "^3.0.2",
     "oxlint": "^1.98.0",
     "prettier": "^3.10.3",
     "typescript": "~7.1.2",

@@ -60,11 +60,6 @@ type PerResidentProps = {
   facts: TownFacts;
 };
 
-/** Each source once, in the order first named. */
-function distinctSources(sources: string[]): string[] {
-  return [...new Set(sources)];
-}
-
 /** The metric a node of the main diagram stands for, from its id, e.g. `source:stateAid` → `flowSource:stateAid`. */
 function metricOfNode(nodeId: string): MetricId | null {
   const source = FLOW_SOURCES.find((candidate) => sourceId(candidate) === nodeId);
@@ -480,14 +475,14 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
 
       <SourceLine
         year={`${schools.schoolYear} school year, ${budget ? budget.year : facts.levy.year} town, ${facts.levy.year} county`}
-        sources={distinctSources([
-          schools.source,
-          ...(schools.costPerPupil ? [schools.costPerPupil.source] : []),
-          budget ? budget.source : facts.levy.source,
-          facts.levy.source,
-          facts.taxBaseShares.source,
-          `${facts.population.source}, ${facts.population.years}`,
-        ])}
+        sources={[
+          ...schools.sources,
+          ...(schools.costPerPupil ? schools.costPerPupil.sources : []),
+          ...(budget ?? facts.levy).sources,
+          ...facts.levy.sources,
+          ...facts.taxBaseShares.sources,
+          ...facts.population.sources,
+        ]}
       />
     </section>
   );

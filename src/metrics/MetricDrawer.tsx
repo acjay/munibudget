@@ -20,6 +20,8 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 
 import type { TownFacts } from '../data/townFacts.ts';
+import { sourceWithId } from '../data/siteSources.ts';
+import { SourceLink } from '../sections/SourceLink.tsx';
 import { useMetrics } from './metricContext.ts';
 import {
   formatMetric,
@@ -191,7 +193,14 @@ function AboutPanel({ metric }: { metric: Metric }): ReactElement {
           <p className="note">
             {focal.place}’s value is from {reading.year}.{reading.caveat ? ` ${reading.caveat}` : ''}
           </p>
-          <p className="note">Sources: {reading.sources.join('; ')}.</p>
+          <h3 className="metric-sources-heading">Sources</h3>
+          <ul className="metric-sources">
+            {[...new Set(reading.sources)].map((id) => (
+              <li key={id}>
+                <SourceLink id={id} />, <span className="metric-source-publisher">{sourceWithId(id).publisher}</span>
+              </li>
+            ))}
+          </ul>
         </>
       ) : (
         <p className="note">{focal.place}’s value is not collected yet.</p>

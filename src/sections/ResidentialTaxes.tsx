@@ -144,7 +144,7 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
       </ul>
       <SourceLine
         year={`${facts.levy.year} levy, ${facts.taxBaseShares.year} tax list, Census ${residents.years}`}
-        sources={[facts.levy.source, facts.taxBaseShares.source, residents.source, condominiums.source]}
+        sources={[...facts.levy.sources, ...facts.taxBaseShares.sources, ...residents.sources, ...condominiums.sources]}
       />
     </section>
   );
