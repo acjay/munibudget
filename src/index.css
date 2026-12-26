@@ -459,6 +459,10 @@ section {
   font-size: 0.85rem;
 }
 
+.metric-sources li + li {
+  margin-top: 0.4rem;
+}
+
 .metric-source-publisher {
   color: var(--text-secondary);
 }

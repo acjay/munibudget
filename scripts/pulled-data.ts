@@ -78,10 +78,10 @@ export function buildSiteData(folder: string): SiteData {
   return {
     towns,
     municipalities: directoryFromSnapshot(files.municipalitiesCsv, readJson('data/municipality-name-corrections.json')),
-    sources: sourcesFromRecords(
-      sourceIds,
-      readSourceRecords(folder, sourceIds),
-      readJson('data/unrecorded-sources.json'),
-    ),
+    sources: sourcesFromRecords(sourceIds, {
+      records: readSourceRecords(folder, sourceIds),
+      unrecorded: readJson('data/unrecorded-sources.json'),
+      sourcePathsCsv: files.sourcePathsCsv,
+    }),
   };
 }
