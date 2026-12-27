@@ -18,13 +18,14 @@
  *
  * - The schools: the district's whole budget for the school year (operating, grants and debt), from
  *   `SchoolBudget`. A town in a district that several towns share counts its share of each source, by its
- *   share of the district's levy. A town whose school budget is not collected shows only its school
+ *   share of the district's levy. A town whose older students go to a regional district counts both
+ *   districts. A town whose school budget is not collected shows only its school
  *   property tax.
- * - The town: its adopted budget, which includes the library. A town whose budget was not readable
+ * - The town: its budget, which includes the library. A town whose budget was not readable
  *   shows only its property tax.
- * - The county: only the town's share of county property tax. The county's other revenue is not
- *   collected yet.
- * - The special districts: the levies of fire and garbage districts. Leaving them out would make a town
+ * - The county: only the town's share of county property tax, without the part that state aid pays in a few
+ *   towns. The county's other revenue is not collected yet.
+ * - The special districts: the levies of the districts that residents pay for. Leaving them out would make a town
  *   whose fire service has its own tax look cheaper than one that pays for it through its budget.
  *
  * ## Who pays the special districts' levies
@@ -34,6 +35,7 @@
  *
  * - Fire: every kind of property, by its share of the town's taxable value. Fire districts cover
  *   nearly all of Woodbridge's and Piscataway's taxable value.
+ * - Water, and any district whose name does not say what it is for: the same as fire.
  * - Garbage: homes. Edison's garbage district taxes 62% of the town's taxable value, which is close to
  *   homes' share of it (63%).
  *
@@ -44,10 +46,10 @@
  * the page says beside the diagram.
  */
 
-import type { TaxBaseShares, TownFacts } from '../data/townFacts.ts';
+import type { SchoolBudget, TaxBaseShares, TownFacts } from '../data/townFacts.ts';
 import { propertyTaxByPayer, sourceId, type FlowGraph, type FlowLink, type FlowNode, type TaxPayer } from './flows.ts';
 import { formatPercent, REVENUE_LABELS, type CategoryLabel, type LocalBody } from './labels.ts';
-import { residentPaidDistricts, type ResidentPaidDistrict } from './townFigures.ts';
+import { residentPaidDistricts, schoolDistrictsOf, townShareOf, type ResidentPaidDistrict } from './townFigures.ts';
 
 /** The bodies the main diagram shows, top to bottom. The library is part of the town's budget. */
 export type SpendingBody = Exclude<LocalBody, 'library'>;
@@ -126,24 +128,33 @@ const PAID_BY_HOMES = { homes: 1, apartments: 0, businesses: 0, vacantLand: 0, f
 function districtPayerShares(kind: ResidentPaidDistrict['kind'], townShares: TaxBaseShares): TaxBaseShares {
   switch (kind) {
     case 'fire':
+    case 'water':
+    case 'other':
       return townShares;
     case 'garbage':
       return { ...townShares, ...PAID_BY_HOMES };
   }
 }
 
-/** What the schools' node counts, in a sentence. */
+/** What the schools' node counts of one district's budget, in a sentence. */
+function districtDescription(place: string, { district, schoolYear, townShare }: SchoolBudget): string {
+  const budget = `${district}’s budget for the ${schoolYear} school year`;
+
+  return townShare
+    ? `${place}’s ${formatPercent(townShare.value)} share of ${budget}, which it shares with other towns.`
+    : `${budget}.`;
+}
+
+/** What the schools' node counts, in a sentence for each district. */
 function schoolsDescription(facts: TownFacts): string {
   const schools = facts.schools;
   if (!schools) {
     return `The town’s ${facts.levy.year} school property tax. The school budget is not collected yet.`;
   }
 
-  const budget = `${schools.district}’s budget for the ${schools.schoolYear} school year`;
-
-  return schools.townShare
-    ? `${facts.place}’s ${formatPercent(schools.townShare.value)} share of ${budget}, which it shares with other towns.`
-    : `${budget}.`;
+  return schoolDistrictsOf(facts)
+    .map((district) => districtDescription(facts.place, district))
+    .join(' ');
 }
 
 /** The id of a body's node. */
@@ -181,11 +192,13 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
   }
 
   if (schools) {
-    const share = schools.townShare?.value ?? 1;
-    addPropertyTax('schools', schools.revenues.propertyTax * share);
-    addIncome('schools', 'stateAid', schools.revenues.stateAid * share);
-    addIncome('schools', 'surplus', schools.revenues.reserves * share);
-    addIncome('schools', 'otherRevenue', schools.revenues.other * share);
+    for (const district of schoolDistrictsOf(facts)) {
+      const share = townShareOf(district);
+      addPropertyTax('schools', district.revenues.propertyTax * share);
+      addIncome('schools', 'stateAid', district.revenues.stateAid * share);
+      addIncome('schools', 'surplus', district.revenues.reserves * share);
+      addIncome('schools', 'otherRevenue', district.revenues.other * share);
+    }
   } else {
     addPropertyTax('schools', facts.levy.schools);
   }
@@ -243,7 +256,7 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
   const bodyDescriptions: Record<SpendingBody, string> = {
     schools: schoolsDescription(facts),
     town: budget
-      ? `The town’s adopted budget for ${budget.year}, including the library.`
+      ? `The town’s ${budget.introducedNote ? 'introduced' : 'adopted'} budget for ${budget.year}, including the library.`
       : `The town’s ${facts.levy.year} property tax, with its library’s. Its other revenue is not collected yet.`,
     county: `${facts.place}’s share of ${facts.county} County’s property tax in ${facts.levy.year}. The county’s other revenue is not counted.`,
     districts: `Special districts’ levies in ${facts.levy.year}: ${districts.map((district) => district.name).join(', ')}.`,

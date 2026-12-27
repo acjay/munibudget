@@ -23,12 +23,12 @@
  * so a link opens the same view.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { z } from 'zod';
 
 import { formatMoneyCompact, formatPercent } from './budget/labels.ts';
-import { isMissingBudget, specialDistrictsLevy } from './budget/townFigures.ts';
-import { parseTowns, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
+import { isMissingBudget, schoolDistrictsOf, specialDistrictsLevy } from './budget/townFigures.ts';
+import { parseTowns, type SchoolBudget, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
 import { nearestTowns } from './data/nearestTowns.ts';
 import townsJson from './data/towns.json';
 import {
@@ -110,10 +110,64 @@ function swapped(comparedKeys: string[], newFocalKey: string, oldFocalKey: strin
   return comparedKeys.map((key) => (key === newFocalKey ? oldFocalKey : key));
 }
 
+/** What marks each element on the page that shows the metric in the drawer: a number, a bar or a diagram's label. */
+const SELECTED_METRIC_SELECTOR = '.viz-root [aria-pressed="true"]:is(.metric-value, .flow-node, .bar-row)';
+
+/** The elements that show the metric in the drawer, from the top of the page down. The same metric can be in several places. */
+function selectedMetricElements(): (HTMLElement | SVGElement)[] {
+  return [...document.querySelectorAll<HTMLElement | SVGElement>(SELECTED_METRIC_SELECTOR)];
+}
+
+/** The page's sections, which are the same and in the same order for every town. */
+function pageSections(): Element[] {
+  return [...document.querySelectorAll('.viz-root section')];
+}
+
+/**
+ * Where the number that opened the drawer is in the window, to put it back there on another town's page. Distances
+ * are from the top of the window, in pixels.
+ */
+type MetricPosition = {
+  /** The number's place among the elements that show the same metric, and its distance. */
+  index: number;
+  top: number;
+
+  /** The place of the section that has the number, for a town whose page lacks it; -1 above the sections. */
+  sectionIndex: number;
+  sectionTop: number;
+};
+
+/**
+ * The position of the element that opened the drawer, or of the first one that shows the same metric. If this page
+ * has none, it is the last known position, with its section where that is now; null if there is none.
+ */
+function positionOfMetric(trigger: Element | null, last: MetricPosition | null): MetricPosition | null {
+  const elements = selectedMetricElements();
+  const sections = pageSections();
+  if (elements.length === 0) {
+    return last && { ...last, sectionTop: sections[last.sectionIndex]?.getBoundingClientRect().top ?? 0 };
+  }
+
+  const index = Math.max(
+    elements.findIndex((element) => element === trigger),
+    0,
+  );
+  const sectionIndex = sections.findIndex((section) => section.contains(elements[index]));
+
+  return {
+    index,
+    top: elements[index].getBoundingClientRect().top,
+    sectionIndex,
+    sectionTop: sections[sectionIndex]?.getBoundingClientRect().top ?? 0,
+  };
+}
+
 /** What each kind of special district's tax is for, as the opening says it. */
 const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, { one: string; several: string }> = {
   fire: { one: 'a fire district tax', several: 'fire district taxes' },
   garbage: { one: 'a garbage district tax', several: 'garbage district taxes' },
+  water: { one: 'a water district tax', several: 'water district taxes' },
+  other: { one: 'a special district tax', several: 'special district taxes' },
   improvement: { one: 'a business improvement district tax', several: 'business improvement district taxes' },
 };
 
@@ -121,16 +175,23 @@ const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, { one: string; several: 
 function districtPhrase(facts: TownFacts): string {
   const kinds = [...new Set(facts.levy.districts.map((district) => district.kind))];
 
-  return kinds
-    .map((kind) => {
-      const count = facts.levy.districts.filter((district) => district.kind === kind).length;
+  const phrases = kinds.map((kind) => {
+    const count = facts.levy.districts.filter((district) => district.kind === kind).length;
 
-      return count === 1 ? DISTRICT_TAX_PHRASES[kind].one : DISTRICT_TAX_PHRASES[kind].several;
-    })
-    .join(' and ');
+    return count === 1 ? DISTRICT_TAX_PHRASES[kind].one : DISTRICT_TAX_PHRASES[kind].several;
+  });
+
+  return NAME_LIST_FORMAT.format(phrases);
 }
 
-/** What the opening says a town's schools cost: the district's budget, the town's share of it, or its school tax. */
+/** What the opening counts of a school district's budget, e.g. "Metuchen’s share (30%) of the budget of …". */
+function countedBudgetPhrase(place: string, { district, townShare }: SchoolBudget): string {
+  return townShare
+    ? `${place}’s share (${formatPercent(townShare.value)}) of the budget of ${district}, which it shares with other towns`
+    : `the budget of ${district}`;
+}
+
+/** What the opening says a town's schools cost: its districts' budgets, the town's share of them, or its school tax. */
 function SchoolsOpening({ facts }: { facts: TownFacts }): ReactElement {
   const schools = facts.schools;
   if (!schools) {
@@ -145,10 +206,12 @@ function SchoolsOpening({ facts }: { facts: TownFacts }): ReactElement {
   return (
     <>
       <MetricValue id="schoolBudgetTotal" />,{' '}
-      {schools.townShare
-        ? `${facts.place}’s share (${formatPercent(schools.townShare.value)}) of the budget of ${schools.district}, which it shares with other towns, for `
+      {schools.townShare || facts.regionalSchools
+        ? `${NAME_LIST_FORMAT.format(schoolDistrictsOf(facts).map((district) => countedBudgetPhrase(facts.place, district)))}, for `
         : 'the school district’s budget for '}
       {schools.schoolYear}
+      {schools.lastGrade === null &&
+        '. The district runs no schools, and pays other districts to teach the town’s students'}
     </>
   );
 }
@@ -168,6 +231,11 @@ function App(): ReactElement {
 
   // The number that opened the drawer, so that closing it can return keyboard focus there.
   const metricTriggerRef = useRef<HTMLElement | SVGElement | null>(null);
+
+  // Where the number in the drawer was at the last switch to another town, and whether the page is yet to be scrolled
+  // to put it back there.
+  const metricPositionRef = useRef<MetricPosition | null>(null);
+  const shouldKeepPositionRef = useRef(false);
 
   // Keep the address in step with the chosen towns, so the page can be linked to and reloaded.
   useEffect(() => {
@@ -211,6 +279,35 @@ function App(): ReactElement {
     });
   }
 
+  // The new town's sections can be longer or shorter, so scroll the number that opened the drawer back to where
+  // it was in the window. A microtask runs after the diagram has measured itself, which can change its height, and
+  // still before the browser draws the page.
+  useLayoutEffect(() => {
+    const position = metricPositionRef.current;
+    if (!position || !shouldKeepPositionRef.current) {
+      return;
+    }
+
+    shouldKeepPositionRef.current = false;
+
+    queueMicrotask(() => {
+      const elements = selectedMetricElements();
+      if (elements.length === 0) {
+        const section = pageSections()[position.sectionIndex];
+        const distance = section ? section.getBoundingClientRect().top - position.sectionTop : 0;
+        window.scrollBy({ top: distance, behavior: 'instant' });
+
+        return;
+      }
+
+      // The new page can have the number in fewer places. The element becomes the trigger, so that the next switch,
+      // and closing the drawer, start from it.
+      const element = elements[Math.min(position.index, elements.length - 1)];
+      metricTriggerRef.current = element;
+      window.scrollBy({ top: element.getBoundingClientRect().top - position.top, behavior: 'instant' });
+    });
+  }, [facts]);
+
   const openMetric = useCallback((id: MetricId, trigger: HTMLElement | SVGElement | null): void => {
     metricTriggerRef.current = trigger;
     setSelectedMetric(id);
@@ -235,6 +332,8 @@ function App(): ReactElement {
   // rows that they were reading.
   const visitCompared = useCallback(
     (town: TownFacts): void => {
+      metricPositionRef.current = positionOfMetric(metricTriggerRef.current, metricPositionRef.current);
+      shouldKeepPositionRef.current = true;
       window.history.pushState(null, '', addressOfCompared(town));
       setComparedKeys(swapped(comparedKeys, town.key, facts.key));
       setFacts(town);
@@ -317,6 +416,7 @@ function App(): ReactElement {
               {facts.budget ? (
                 <>
                   <MetricValue id="townBudgetTotal" />, the town’s budget for {facts.budget.year}
+                  {facts.budget.introducedNote && ', as introduced rather than as adopted'}
                 </>
               ) : (
                 `${formatMoneyCompact(facts.levy.town + facts.levy.library)} in property tax for ${facts.levy.year}; the town’s whole budget is not collected yet`
@@ -325,6 +425,7 @@ function App(): ReactElement {
             <li>
               <strong>County:</strong> <MetricValue id="countyLevyTotal" />, {facts.place}’s share of {facts.county}{' '}
               County’s property tax in {facts.levy.year}
+              {facts.levy.countyStateAid > 0 && ', after state aid that pays part of it'}
             </li>
             {hasDistricts && (
               <li>
@@ -346,11 +447,19 @@ function App(): ReactElement {
 
           <section>
             <h2>What would it cost me?</h2>
-            <p className="lede">
-              Enter what something would cost the town each year, such as staffing the park restrooms, to see what it
-              comes to on the average home’s bill.
-            </p>
-            <CostCalculator averageHomeShare={facts.typicalHome.shareOfLevy} year={facts.typicalHome.year} />
+            {facts.typicalHome.shareOfLevy === null ? (
+              <p className="note">
+                {facts.typicalHome.note} So this page cannot work out what a new cost would come to on one.
+              </p>
+            ) : (
+              <>
+                <p className="lede">
+                  Enter what something would cost the town each year, such as staffing the park restrooms, to see what
+                  it comes to on the average home’s bill.
+                </p>
+                <CostCalculator averageHomeShare={facts.typicalHome.shareOfLevy} year={facts.typicalHome.year} />
+              </>
+            )}
           </section>
 
           <Sources facts={facts} />

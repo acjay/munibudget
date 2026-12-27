@@ -22,7 +22,9 @@ describe('the municipality directory', () => {
   it('has every town the site has data for, in the same county', () => {
     for (const town of parseTowns(townsJson)) {
       const entry = directory.find(({ stateCode }) => stateCode === town.stateCode);
-      expect(entry?.name.startsWith(town.place)).toBe(true);
+
+      // The site adds the county to the name of a town that shares it with another, e.g. "Washington Township (Gloucester)".
+      expect(entry?.name.startsWith(town.place.replace(` (${town.county})`, '')), town.place).toBe(true);
       expect(entry?.county).toBe(town.county);
     }
   });

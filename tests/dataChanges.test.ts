@@ -12,7 +12,7 @@ import townsJson from '../src/data/towns.json';
 
 const towns = parseTowns(townsJson);
 const data = { towns, municipalities, sources: [...parseSources(sourcesJson).values()] };
-const before: SiteDataBuild = { data, leftOut: [] };
+const before: SiteDataBuild = { data, leftOut: [], unknown: [] };
 
 /** The data with Metuchen's population changed. */
 function withPopulation(population: number): SiteDataBuild {
@@ -20,7 +20,7 @@ function withPopulation(population: number): SiteDataBuild {
     town.key === 'metuchen' ? { ...town, population: { ...town.population, value: population } } : town,
   );
 
-  return { data: { ...data, towns: changed }, leftOut: [] };
+  return { data: { ...data, towns: changed }, leftOut: [], unknown: [] };
 }
 
 describe('describeChanges', () => {
@@ -39,7 +39,7 @@ describe('describeChanges', () => {
   });
 
   it('shows no change when a list is only in another order', () => {
-    expect(describeChanges(before, { data: { ...data, towns: towns.toReversed() }, leftOut: [] })).toContain(
+    expect(describeChanges(before, { ...before, data: { ...data, towns: towns.toReversed() } })).toContain(
       '(0)</summary>',
     );
   });
@@ -51,13 +51,38 @@ describe('describeChanges', () => {
     }));
     const description = describeChanges(before, {
       data: { ...data, municipalities: renamed },
-      leftOut: renamed.map(({ name }) => ({ name, reason: 'a long reason '.repeat(100) })),
+      leftOut: renamed.map(({ name }) => ({ name, stateCode: null, reason: 'a long reason '.repeat(100) })),
+      unknown: renamed.map(({ name }) => ({ name, item: { kind: 'special district', name } })),
     });
 
     // GitHub's limit for a description.
     expect(description.length).toBeLessThan(65_536);
     expect(description).toMatch(/…and \d+ more, which do not fit here\./);
     expect(description).toMatch(/…and \d+ more towns\./);
+    expect(description).toMatch(/…and \d+ more of them\./);
+  });
+
+  it('warns of what the site counts as other, and gives GitHub no "#1" to turn into a link', () => {
+    const named = towns.map((town) =>
+      town.key === 'metuchen'
+        ? {
+            ...town,
+            levy: { ...town.levy, districts: [{ name: 'Lake District #1', kind: 'other' as const, levy: 1000 }] },
+          }
+        : town,
+    );
+    const after: SiteDataBuild = {
+      data: { ...data, towns: named },
+      leftOut: [{ name: 'Edison Township, Middlesex County', stateCode: '1205', reason: 'Bad "District #2"' }],
+      unknown: [{ name: 'Metuchen Borough', item: { kind: 'special district', name: 'Lake District #1' } }],
+    };
+    const description = describeChanges(before, after);
+
+    expect(hasChanges(before, after)).toBe(true);
+    expect(description).toContain('- **Metuchen Borough:** the special district `Lake District #1`');
+
+    // Outside code formatting, no "#" is followed by a digit.
+    expect(description.replaceAll(/`[^`\n]*`/g, '')).not.toMatch(/#\d/);
   });
 });
 

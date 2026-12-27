@@ -74,8 +74,14 @@ const COMPACT_LEFT_LABEL_ROOM = 124;
 const COMPACT_RIGHT_LABEL_ROOM = 84;
 
 /** The most characters on one line of a wrapped label in the compact layout, for the left and right columns. */
-const COMPACT_LEFT_LINE_CHARACTERS = 16;
+const COMPACT_LEFT_LINE_CHARACTERS = 17;
 const COMPACT_RIGHT_LINE_CHARACTERS = 12;
+
+/**
+ * The most characters in an amount that has its share on the same line of a wrapped label, as in "$9,999". A longer
+ * one, as in a shore town with few residents, has its share on the line below.
+ */
+const COMPACT_AMOUNT_CHARACTERS = 6;
 
 /** The height of one line of a wrapped label, in pixels. */
 const COMPACT_LINE_HEIGHT = 14;
@@ -84,7 +90,7 @@ const COMPACT_LINE_HEIGHT = 14;
  * The vertical space between nodes in the compact layout, in pixels: enough for two neighbouring labels
  * of up to three lines each, centered on small nodes, not to overlap.
  */
-const COMPACT_NODE_PADDING = 32;
+const COMPACT_NODE_PADDING = 42;
 
 /** The height the compact layout allows for each node in its fullest column, in pixels. */
 const COMPACT_ROW_HEIGHT = 64;
@@ -93,6 +99,9 @@ type NodeDatum = FlowNode;
 type LinkDatum = FlowLink & { source: string; target: string; value: number };
 type LaidOutNode = SankeyNode<NodeDatum, LinkDatum>;
 type LaidOutLink = SankeyLink<NodeDatum, LinkDatum>;
+
+/** The space between an amount and its share on the same line of a wrapped label, in pixels. */
+const SHARE_GAP = 5;
 
 /** What the pointer or keyboard focus is on: a node, a link, or nothing. */
 type Highlight = { kind: 'node'; id: string } | { kind: 'link'; key: string } | null;
@@ -191,13 +200,15 @@ export function FlowDiagram({
     fullestColumn * (isCompact ? COMPACT_ROW_HEIGHT : ROW_HEIGHT) + 2 * verticalMargin,
   );
 
-  // Fit the diagram to its container's width, down to the narrowest it can be drawn.
+  // Fit the diagram to its container's width, down to the narrowest it can be drawn. The first measurement is made
+  // at once, so that the browser never draws the diagram at a height it is about to change.
   useLayoutEffect(() => {
     const container = containerRef.current;
     if (!container) {
       return;
     }
 
+    setContainerWidth(container.clientWidth);
     const observer = new ResizeObserver(([entry]) => setContainerWidth(entry.contentRect.width));
     observer.observe(container);
 
@@ -417,9 +428,10 @@ type CompactLabelProps = {
   share: string | null;
 };
 
-/** A node's label in the compact layout: its name on one or more lines, then its amount on a line of its own. */
+/** A node's label in the compact layout: its name on one or more lines, then its amount on a line of its own, with its share. */
 function CompactLabel({ x, centerY, anchor, nameLines, amount, share }: CompactLabelProps): ReactElement {
-  const lineCount = nameLines.length + 1;
+  const isShareOnOwnLine = share !== null && amount.length > COMPACT_AMOUNT_CHARACTERS;
+  const lineCount = nameLines.length + (isShareOnOwnLine ? 2 : 1);
   const firstLineY = centerY - ((lineCount - 1) * COMPACT_LINE_HEIGHT) / 2;
 
   return (
@@ -433,7 +445,10 @@ function CompactLabel({ x, centerY, anchor, nameLines, amount, share }: CompactL
         {amount}
       </tspan>
       {share && (
-        <tspan className="flow-label-share" dx={5}>
+        <tspan
+          className="flow-label-share"
+          {...(isShareOnOwnLine ? { x, dy: COMPACT_LINE_HEIGHT } : { dx: SHARE_GAP })}
+        >
           {share}
         </tspan>
       )}

@@ -24,6 +24,7 @@ import { useEffect, useId, useRef, useState, type CSSProperties, type ReactEleme
 import {
   APPROPRIATION_LABELS,
   formatMoney,
+  formatMoneyCompact,
   formatPercent,
   colorOfBody,
   SCHOOL_SPENDING_LABELS,
@@ -41,6 +42,8 @@ import {
   groupByStateCost,
   isMissingBudget,
   residentPaidDistricts,
+  schoolDistrictsOf,
+  townShareOf,
   type ResidentPaidDistrict,
 } from '../budget/townFigures.ts';
 import { BarList } from '../charts/BarList.tsx';
@@ -49,6 +52,7 @@ import type { ChartPart } from '../charts/types.ts';
 import {
   LAST_GRADE_OF_HIGH_SCHOOL,
   type AppropriationCategory,
+  type SchoolBudget,
   type SchoolSpendingCategory,
   type TownFacts,
 } from '../data/townFacts.ts';
@@ -63,7 +67,7 @@ import { SourceLine } from './notes.tsx';
  * label on the right ("Schools $4,043 62%"), each with its share of the total, and the bands between.
  */
 const DIAGRAM_MIN_WIDTH = 520;
-const DIAGRAM_LEFT_LABEL_ROOM = 270;
+const DIAGRAM_LEFT_LABEL_ROOM = 285;
 const DIAGRAM_RIGHT_LABEL_ROOM = 150;
 
 type PerResidentProps = {
@@ -99,11 +103,54 @@ function nodeOfMetric(metric: MetricId | null): string | null {
   return null;
 }
 
+/** The body whose detail, below the cards, is the only place on the page that has a metric; null for other metrics. */
+function bodyWithDetail(metric: MetricId | null): SpendingBody | null {
+  if (metric?.startsWith('townCategory:')) {
+    return 'town';
+  }
+
+  const isInSchools =
+    metric?.startsWith('schoolCategory:') || metric === 'schoolCountedPerStudent' || metric === 'schoolOtherPerStudent';
+
+  return isInSchools ? 'schools' : null;
+}
+
 /** What each kind of special district in this section pays for. */
 const DISTRICT_DESCRIPTIONS: Record<ResidentPaidDistrict['kind'], string> = {
   fire: 'Fire protection, run by its own board and paid for by property in the district.',
   garbage: 'Trash collection, paid for by the property it serves.',
+  water: 'Water service, paid for by the property it serves.',
+  other: 'A tax for one service in part of the town. The state’s records do not say which service.',
 };
+
+type DistrictSpendingProps = {
+  district: SchoolBudget;
+  place: string;
+  population: number;
+};
+
+/**
+ * What one of a town's school districts spends on, by category, per resident of the town. It is for the
+ * districts that the metrics about students do not cover: a regional district, whose students are not counted
+ * town by town, and a district that runs no schools, which has no students of its own.
+ */
+function DistrictSpending({ district, place, population }: DistrictSpendingProps): ReactElement {
+  const perResident = (amount: number): number => (amount * townShareOf(district)) / population;
+  const rows = district.spending.map((line) => ({
+    key: line.category,
+    amount: perResident(line.amount),
+    ...SCHOOL_SPENDING_LABELS[line.category],
+  }));
+
+  return (
+    <BarList
+      label={`${district.district}’s spending per resident of ${place}, ${district.schoolYear}`}
+      rows={rows}
+      scaleMax={Math.max(...rows.map((row) => row.amount))}
+      formatAmount={formatMoney}
+    />
+  );
+}
 
 type BodyCardProps = {
   body: SpendingBody;
@@ -158,15 +205,24 @@ function BodyCard({ body, name, shareOfTotal, summary, isOpen, panelId, onToggle
 export function PerResident({ facts }: PerResidentProps): ReactElement {
   const residentialToggleId = useId();
   const panelId = useId();
-  const [openBody, setOpenBody] = useState<SpendingBody | null>(null);
+  const { selected, openMetric } = useMetrics();
+
+  // After a switch to another town, the detail that has the number in the drawer opens again.
+  const [openBody, setOpenBody] = useState<SpendingBody | null>(() => bodyWithDetail(selected));
+  const lastOpenBodyRef = useRef(openBody);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // On a phone the cards are stacked, so the panel opens below them all: bring it into view.
+  // On a phone the cards are stacked, so the panel opens below them all: bring it into view. One that is open from
+  // the start stays where it is, because the page then keeps the number in the drawer in place.
   useEffect(() => {
+    if (lastOpenBodyRef.current === openBody) {
+      return;
+    }
+
+    lastOpenBodyRef.current = openBody;
     panelRef.current?.scrollIntoView({ block: 'nearest' });
   }, [openBody]);
   const [shouldHighlightResidential, setShouldHighlightResidential] = useState(true);
-  const { selected, openMetric } = useMetrics();
   const graph = buildLocalFlow(facts);
   const population = facts.population.value;
   const schools = facts.schools;
@@ -178,12 +234,15 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
   const townPerResident = bodyPerResident(graph, 'town');
   const countyPerResident = bodyPerResident(graph, 'county');
   const districts = residentPaidDistricts(facts);
+  const sharedDistricts = schoolDistrictsOf(facts).filter((district) => district.townShare !== null);
   const improvementDistrictCount = facts.levy.districts.filter((district) => district.kind === 'improvement').length;
   const students = schools?.enrolled ?? null;
   const schoolSpending = schools?.spending ?? [];
+  const regional = facts.regionalSchools;
+  const runsNoSchools = schools !== null && schools.lastGrade === null;
 
   // The part of the school district's costs that the town pays: all of them, unless other towns share it.
-  const schoolShare = schools?.townShare?.value ?? 1;
+  const schoolShare = schools ? townShareOf(schools) : 1;
   const townGraph = budget ? buildBudgetFlow(budget, facts.taxBaseShares, population) : null;
 
   // The schools' spending per student, in two groups that share one scale so their bars compare.
@@ -279,11 +338,15 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           summary={
             !schools ? (
               'Property tax only: the school budget is not collected yet.'
+            ) : runsNoSchools ? (
+              `Its own district runs no schools, and pays other districts to teach its students.${regional ? ` Older students go to ${regional.district}, which is counted too.` : ''}`
             ) : students !== null ? (
               <>
                 <MetricValue id="studentCount" /> students
                 {schools.townShare ? (
                   ' in the whole district, which several towns share. '
+                ) : regional ? (
+                  ` in grades ${schools.grades}. `
                 ) : (
                   <>
                     , <MetricValue id="studentShareOfResidents" /> of residents.{' '}
@@ -300,6 +363,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                 ) : (
                   '.'
                 )}
+                {regional && ` Older students go to ${regional.district}, which is counted too.`}
               </>
             ) : (
               `${schools.district}, ${schools.schoolYear}.`
@@ -317,8 +381,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           summary={
             budget && townGraph ? (
               <>
-                Its {budget.year} budget, with the library. Property tax on homes and apartments pays{' '}
-                <MetricValue id="townResidentialShare" /> of it.
+                Its {budget.year} budget{budget.introducedNote && ' as introduced'}, with the library. Property tax on
+                homes and apartments pays <MetricValue id="townResidentialShare" /> of it.
               </>
             ) : (
               'Property tax only: the town’s budget line by line is not collected yet.'
@@ -333,7 +397,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           body="county"
           name="County"
           shareOfTotal={countyPerResident / total}
-          summary={`${facts.place}’s share of ${facts.county} County’s property tax.`}
+          summary={`${facts.place}’s share of ${facts.county} County’s property tax${facts.levy.countyStateAid > 0 ? ', after state aid that pays part of it' : ''}.`}
           isOpen={openBody === 'county'}
           panelId={panelId}
           onToggle={() => toggleBody('county')}
@@ -366,6 +430,15 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                   The school budget is not collected yet, so what it is spent on cannot be shown. The figure above is
                   the town’s school property tax alone; other revenue, such as state aid, is missing.
                 </p>
+              ) : runsNoSchools ? (
+                <>
+                  <p>
+                    {schools.district} runs no schools. It pays other districts tuition to teach {facts.place}’s
+                    students, so there is no cost per student of its own to show. Per resident, it budgets this for the{' '}
+                    {schools.schoolYear} school year:
+                  </p>
+                  <DistrictSpending district={schools} place={facts.place} population={population} />
+                </>
               ) : students !== null ? (
                 <>
                   <p>
@@ -373,7 +446,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
                     {schools.schoolYear} school year, in all. The state’s cost per pupil, used to compare districts,
                     counts only some of it.
                   </p>
-                  {schools.lastGrade < LAST_GRADE_OF_HIGH_SCHOOL && (
+                  {!regional && (schools.lastGrade ?? 0) < LAST_GRADE_OF_HIGH_SCHOOL && (
                     <p className="note">
                       The district’s schools end at grade {schools.lastGrade}, and older students go to another
                       district’s high school. The tuition paid for them is counted here, but they are not among the
@@ -422,6 +495,23 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
               ) : (
                 <p className="note">The district’s enrollment is not collected yet.</p>
               )}
+              {regional && (
+                <>
+                  <h3 className="subsection">Older students: {regional.district}</h3>
+                  <p>
+                    {facts.place}’s older students go to this district, which teaches grades {regional.grades} and is
+                    shared with other towns.
+                    {regional.enrolled !== null &&
+                      ` It budgets ${formatMoney(regional.total / regional.enrolled)} for each of its ${Math.round(regional.enrolled).toLocaleString('en-US')} students.`}{' '}
+                    {regional.townShare?.value === 0
+                      ? `${facts.place} paid none of its property tax levy this year, so none of its budget is counted here.`
+                      : `${facts.place} pays ${formatPercent(townShareOf(regional))} of its property tax levy, and the same share of its budget is counted here. Per resident, that is:`}
+                  </p>
+                  {townShareOf(regional) > 0 && (
+                    <DistrictSpending district={regional} place={facts.place} population={population} />
+                  )}
+                </>
+              )}
             </>
           )}
           {openBody === 'town' && (
@@ -429,6 +519,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
               {budget ? (
                 <>
                   <p>Per resident, the town budgets this for {budget.year}:</p>
+                  {budget.introducedNote && <p className="note">{budget.introducedNote}</p>}
                   <BarList
                     label={`${facts.place}’s town spending per resident, ${budget.year}`}
                     rows={budget.appropriations
@@ -457,6 +548,8 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
               <p className="note">
                 What the county spends this on (roads, parks, courts, social services and more) is not collected yet.
                 The county also has other revenue, which is not counted here.
+                {facts.levy.countyStateAid > 0 &&
+                  ` State aid pays another ${formatMoneyCompact(facts.levy.countyStateAid)} of ${facts.place}’s share of the county’s tax, so the town’s property owners do not.`}
               </p>
             </>
           )}
@@ -496,16 +589,16 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           Property tax is split by each kind of property’s share of taxable value in {facts.taxBaseShares.year}. The
           school district’s budget counts all its funds, with money moved between them counted once.
         </li>
-        {schools?.townShare && (
-          <li>
-            {facts.place} shares {schools.district} with other towns, and pays {formatPercent(schools.townShare.value)}{' '}
+        {sharedDistricts.map((district) => (
+          <li key={district.district}>
+            {facts.place} shares {district.district} with other towns, and pays {formatPercent(townShareOf(district))}{' '}
             of its property tax levy. The same share of the district’s budget is counted here.
           </li>
-        )}
+        ))}
         {districts.length > 0 && (
           <li>
-            The sources do not say which kinds of property pay the special districts, so that split is an estimate: fire
-            taxes by each kind’s share of taxable value, and garbage taxes by homes.
+            The sources do not say which kinds of property pay the special districts, so that split is an estimate:
+            garbage taxes by homes, and the others by each kind’s share of taxable value.
           </li>
         )}
         {improvementDistrictCount > 0 && (
@@ -520,9 +613,11 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
       <SourceLine
         year={`${schools ? `${schools.schoolYear} school year` : `${facts.levy.year} schools`}, ${budget ? budget.year : facts.levy.year} town, ${facts.levy.year} county`}
         sources={[
-          ...(schools?.sources ?? []),
-          ...(schools?.townShare?.sources ?? []),
-          ...(schools?.costPerPupil?.sources ?? []),
+          ...schoolDistrictsOf(facts).flatMap((district) => [
+            ...district.sources,
+            ...(district.townShare?.sources ?? []),
+            ...(district.costPerPupil?.sources ?? []),
+          ]),
           ...(budget ?? facts.levy).sources,
           ...facts.levy.sources,
           ...facts.taxBaseShares.sources,

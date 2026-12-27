@@ -10,20 +10,23 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
+import { csvParse } from 'd3-dsv';
+
 import {
   directoryFromSnapshot,
   sourceIdsIn,
-  sourcesFromRecords,
+  sourceReader,
   townsFromSnapshot,
   type SnapshotFiles,
   type TownLeftOut,
+  type UnknownInTown,
 } from '../src/data/snapshot.ts';
 import type { Municipality } from '../src/data/municipalityDirectory.ts';
-import type { Source, SourceId } from '../src/data/sources.ts';
+import type { Source } from '../src/data/sources.ts';
 import type { TownFacts } from '../src/data/townFacts.ts';
 import { MUNICIPALITY_LIST } from '../src/metrics/metrics.ts';
 import { fetchData, type DataPin } from './data-pin.ts';
-import { TOWNS_FOLDER } from './town-files.ts';
+import { SOURCE_PATHS_FILE, SOURCE_RECORDS_FILE, TOWNS_FOLDER } from './stored-files.ts';
 
 /** The contents of the site's data files, each named as in `src/data/`. */
 export type SiteData = {
@@ -37,20 +40,33 @@ export type SiteData = {
   sources: Source[];
 };
 
-/** The site's data, and the towns left out of it because their files have errors. */
-export type SiteDataBuild = { data: SiteData; leftOut: TownLeftOut[] };
+/**
+ * The site's data, the towns left out of it because their files have errors, and what the other towns' files
+ * hold that the site counts as "other" because its code does not know it.
+ */
+export type SiteDataBuild = { data: SiteData; leftOut: TownLeftOut[]; unknown: UnknownInTown[] };
 
 /** Where the data repository keeps the files the site uses. */
 const DATA_PATHS = {
   towns: TOWNS_FOLDER,
   municipalities: 'data/tidy/municipalities.csv',
-  sourcePaths: 'sources/staging-paths.csv',
+
+  // Where commits from before the sources were in R2 have the list of source paths. Their records are one file
+  // each, in the same folder.
+  sourcePathsCsv: 'sources/staging-paths.csv',
   sources: 'sources',
 };
 
 /** A JSON file's contents, parsed. */
 function readJson(path: string): unknown {
   return JSON.parse(readFileSync(path, 'utf8'));
+}
+
+/** Reads the list that gives the source of each path that the towns' files cite. */
+function readSourcePaths(folder: string): unknown {
+  const path = join(folder, SOURCE_PATHS_FILE);
+
+  return existsSync(path) ? readJson(path) : csvParse(readFileSync(join(folder, DATA_PATHS.sourcePathsCsv), 'utf8'));
 }
 
 /** Reads the files the towns' figures come from, from the data repository's folder. */
@@ -62,16 +78,20 @@ function readSnapshotFiles(folder: string): SnapshotFiles {
       .filter((name) => name.endsWith('.json'))
       .map((name) => readJson(join(townsFolder, name))),
     municipalitiesCsv: readFileSync(join(folder, DATA_PATHS.municipalities), 'utf8'),
-    sourcePathsCsv: readFileSync(join(folder, DATA_PATHS.sourcePaths), 'utf8'),
+    sourcePaths: readSourcePaths(folder),
   };
 }
 
-/** Reads the records of the given sources from a folder, leaving out those that have none there. */
-function readSourceRecords(folder: string, ids: SourceId[]): unknown[] {
-  return ids
-    .map((id) => join(folder, DATA_PATHS.sources, `${id}.json`))
-    .filter((path) => existsSync(path))
-    .map(readJson);
+/** Reads every source's record. */
+function readSourceRecords(folder: string): unknown {
+  const path = join(folder, SOURCE_RECORDS_FILE);
+  if (existsSync(path)) {
+    return readJson(path);
+  }
+
+  return readdirSync(join(folder, DATA_PATHS.sources), { recursive: true, encoding: 'utf8' })
+    .filter((name) => name.endsWith('.json'))
+    .map((name) => readJson(join(folder, DATA_PATHS.sources, name)));
 }
 
 /**
@@ -81,18 +101,14 @@ function readSourceRecords(folder: string, ids: SourceId[]): unknown[] {
  */
 export function buildSiteData(folder: string): SiteDataBuild {
   const files = readSnapshotFiles(folder);
+  const describeSources = sourceReader({ records: readSourceRecords(folder), sourcePaths: files.sourcePaths });
 
   /** The sources that some data cites. Throws if one is not described. */
   function sourcesOf(cited: unknown): Source[] {
-    const ids = sourceIdsIn(cited);
-
-    return sourcesFromRecords(ids, {
-      records: readSourceRecords(folder, ids),
-      sourcePathsCsv: files.sourcePathsCsv,
-    });
+    return describeSources(sourceIdsIn(cited));
   }
 
-  const { towns, leftOut } = townsFromSnapshot(files, sourcesOf);
+  const { towns, leftOut, unknown } = townsFromSnapshot(files, sourcesOf);
 
   return {
     data: {
@@ -101,6 +117,7 @@ export function buildSiteData(folder: string): SiteDataBuild {
       sources: sourcesOf([towns, MUNICIPALITY_LIST]),
     },
     leftOut,
+    unknown,
   };
 }
 

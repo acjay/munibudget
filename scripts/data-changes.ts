@@ -10,18 +10,18 @@
 
 import type { TownFacts } from '../src/data/townFacts.ts';
 import { allMetricIds, formattedValue, metricFor } from '../src/metrics/metrics.ts';
-import type { TownLeftOut } from '../src/data/snapshot.ts';
+import type { TownLeftOut, UnknownInTown } from '../src/data/snapshot.ts';
 import type { SiteData, SiteDataBuild } from './pulled-data.ts';
 
 /** One value that differs. `before` is null for a new value, and `after` for one that is gone. */
 type Change = { where: string; what: string; before: string | null; after: string | null };
 
 /**
- * The longest that each of the two tables, and the list of the towns left out, may be, in characters. GitHub
+ * The longest that each of the two tables, and each of the two lists of warnings, may be, in characters. GitHub
  * refuses a description of more than 65,536.
  */
-const LONGEST_TABLE = 24_000;
-const LONGEST_LEFT_OUT_LIST = 12_000;
+const LONGEST_TABLE = 22_000;
+const LONGEST_WARNING_LIST = 8_000;
 
 /** The most of the reason that a town is left out to show, in characters. */
 const LONGEST_REASON = 600;
@@ -98,8 +98,20 @@ function changedFigures(before: TownFacts[], after: TownFacts[]): Change[] {
   });
 }
 
+/** Text in code formatting, on one line, so that GitHub does not turn "#1" in a name into a link. */
+function code(text: string): string {
+  return `\`${text.replaceAll('`', "'").replaceAll(/\s+/g, ' ').trim()}\``;
+}
+
+/** Text that GitHub would turn into a link to an issue or a pull request, e.g. "FIRE DISTRICT #1". */
+const ISSUE_LINK = /#\d/;
+
 /** Text that is safe in a cell of a Markdown table. */
 function cell(text: string | null): string {
+  if (text !== null && ISSUE_LINK.test(text)) {
+    return code(text).replaceAll('|', '\\|');
+  }
+
   return text === null ? '*none*' : text.replaceAll('|', '\\|').replaceAll('<', '&lt;').replaceAll('\n', ' ');
 }
 
@@ -131,8 +143,42 @@ function table(changes: Change[]): string {
 export function hasChanges(before: SiteDataBuild, after: SiteDataBuild): boolean {
   return (
     allChangedValues(before.data, after.data).length > 0 ||
-    changedValues('Left out', before.leftOut, after.leftOut).length > 0
+    changedValues('Left out', before.leftOut, after.leftOut).length > 0 ||
+    changedValues('Unknown', before.unknown, after.unknown).length > 0
   );
+}
+
+/** The items of a warning's list that fit, with a last one that says how many do not. */
+function fittingItems(items: string[], what: string): string {
+  const fitting: string[] = [];
+  let length = 0;
+  for (const item of items) {
+    length += item.length + 1;
+    if (length > LONGEST_WARNING_LIST) {
+      fitting.push(`- …and ${items.length - fitting.length} more ${what}.`);
+      break;
+    }
+
+    fitting.push(item);
+  }
+
+  return fitting.join('\n');
+}
+
+/** A warning that names each thing the site counts as "other" because its code does not know it; empty if there are none. */
+function unknownWarning(unknown: UnknownInTown[]): string[] {
+  if (unknown.length === 0) {
+    return [];
+  }
+
+  return [
+    '### ⚠️ Counted as “other”',
+    'The site’s code does not know these yet. The towns are shown, and the amounts are in their totals, but the code should give each its own category:',
+    fittingItems(
+      unknown.map(({ name, item }) => `- **${cell(name)}:** the ${item.kind} ${code(item.name)}`),
+      'of them',
+    ),
+  ];
 }
 
 /** A warning that names each town left out, and why; empty if there are none. */
@@ -141,25 +187,17 @@ function leftOutWarning(leftOut: TownLeftOut[], shownBefore: TownFacts[]): strin
     return [];
   }
 
-  const items: string[] = [];
-  let length = 0;
-  for (const { name, reason } of leftOut) {
-    const isShownNow = shownBefore.some((town) => name.toLowerCase() === `${town.place} ${town.kind}`.toLowerCase());
+  const items = leftOut.map(({ name, stateCode, reason }) => {
+    const isShownNow = shownBefore.some((town) => town.stateCode === stateCode);
     const consequence = isShownNow ? ' **It is on the site now, and merging this would remove it.**' : '';
-    const item = `- **${cell(name)}:** ${cell(reason.slice(0, LONGEST_REASON))}${consequence}`;
-    length += item.length + 1;
-    if (length > LONGEST_LEFT_OUT_LIST) {
-      items.push(`- …and ${leftOut.length - items.length} more towns.`);
-      break;
-    }
 
-    items.push(item);
-  }
+    return `- **${cell(name)}:** ${code(reason.slice(0, LONGEST_REASON))}${consequence}`;
+  });
 
   return [
     '### ⚠️ Towns left out',
     'Their files have errors, or something that the site’s code does not know yet, so the site cannot show them:',
-    items.join('\n'),
+    fittingItems(items, 'towns'),
   ];
 }
 
@@ -177,6 +215,7 @@ export function describeChanges(before: SiteDataBuild, after: SiteDataBuild): st
 
   return [
     ...leftOutWarning(after.leftOut, before.data.towns),
+    ...unknownWarning(after.unknown),
     '### Figures that change on the page',
     table(changedFigures(before.data.towns, after.data.towns)),
     `<details><summary>Every value that changes in the site’s data (${values.length})</summary>`,

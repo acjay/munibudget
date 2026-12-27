@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { directoryFromSnapshot, sourceIdsIn, sourcesFromRecords } from '../src/data/snapshot.ts';
+import { directoryFromSnapshot, sourceIdsIn, sourceReader } from '../src/data/snapshot.ts';
 import { parseSources } from '../src/data/sources.ts';
 import sourcesJson from '../src/data/sources.json';
 import { parseTowns } from '../src/data/townFacts.ts';
@@ -17,7 +17,7 @@ describe('the site’s sources', () => {
   });
 });
 
-describe('sourcesFromRecords', () => {
+describe('sourceReader', () => {
   const id = 'publisher/series/2025/statewide';
   const sha256 = 'a'.repeat(64);
   const record = {
@@ -27,34 +27,38 @@ describe('sourcesFromRecords', () => {
     originalUrl: 'https://example.com/table.pdf',
     versions: [{ sha256, mediaType: 'application/pdf' }],
   };
-  const sourcePathsCsv = `staged_path,sha256,source_id\nfolder/Table.PDF,${sha256},${id}\n`;
+  const path = { staged_path: 'folder/Table.PDF', sha256, source_id: id };
 
   it('gives no address for a document that is no longer online, but keeps its stored copy', () => {
     const records = [{ ...record, originalUnavailable: '2026-12-26' }];
-    const [source] = sourcesFromRecords([id], { records, sourcePathsCsv });
+    const [source] = sourceReader({ records, sourcePaths: [path] })([id]);
 
     expect(source.originalUrl).toBeNull();
     expect(source.copy).toEqual({ sha256, extension: 'pdf', mediaType: 'application/pdf' });
   });
 
   it('refuses a source with no record', () => {
-    expect(() => sourcesFromRecords([id], { records: [], sourcePathsCsv })).toThrow(/no source record/);
+    expect(() => sourceReader({ records: [], sourcePaths: [path] })([id])).toThrow(/no source record/);
+  });
+
+  it('ignores an error in a record that nothing cites', () => {
+    const records = [record, { id: 'publisher/other/2025/statewide' }];
+
+    expect(sourceReader({ records, sourcePaths: [path] })([id])).toHaveLength(1);
   });
 
   it('refuses a source whose figures could have come from either of two files', () => {
-    const twoFiles = `${sourcePathsCsv}folder/Table2.pdf,${'b'.repeat(64)},${id}\n`;
+    const sourcePaths = [path, { ...path, staged_path: 'folder/Table2.pdf', sha256: 'b'.repeat(64) }];
 
-    expect(() => sourcesFromRecords([id], { records: [record], sourcePathsCsv: twoFiles })).toThrow(
-      /which stored file/,
-    );
+    expect(() => sourceReader({ records: [record], sourcePaths })([id])).toThrow(/which stored file/);
   });
 
   it('gives no stored copy of the lists of every property', () => {
     const listId = 'nj-taxation/mod-iv/2025/statewide';
-    const [source] = sourcesFromRecords([listId], {
+    const [source] = sourceReader({
       records: [{ ...record, id: listId }],
-      sourcePathsCsv: sourcePathsCsv.replace(id, listId),
-    });
+      sourcePaths: [{ ...path, source_id: listId }],
+    })([listId]);
 
     expect(source.copy).toBeNull();
   });

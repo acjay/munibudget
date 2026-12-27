@@ -15,7 +15,7 @@ import { writeFileSync } from 'node:fs';
 import { describeChanges, hasChanges } from './data-changes.ts';
 import { compareUrl, latestCommit, readPin, writePin } from './data-pin.ts';
 import { siteDataAt, type SiteDataBuild } from './pulled-data.ts';
-import { DownloadError } from './town-files.ts';
+import { DownloadError } from './stored-files.ts';
 
 /** The most of an error to show, in characters. */
 const LONGEST_ERROR = 4000;

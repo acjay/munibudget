@@ -13,10 +13,16 @@ import { nearestTowns } from '../src/data/nearestTowns.ts';
 import { townsFromSnapshot, type TownsRead } from '../src/data/snapshot.ts';
 import { parseTowns, type TownFacts } from '../src/data/townFacts.ts';
 import townsJson from '../src/data/towns.json';
-import { allMetricIds, formatReading, metricFor, readMetric } from '../src/metrics/metrics.ts';
+import { absenceOf, allMetricIds, formatReading, metricFor, readMetric } from '../src/metrics/metrics.ts';
 
 const PULLED = 'data/pulled';
 const METUCHEN_FILE = `${PULLED}/data/munibudget/Metuchen-latest-finances-munibudget.json`;
+
+/** The made-up town's state code, which is Edison's, because the table of municipalities must have it. */
+const MADE_UP_CODE = '1205';
+
+/** The most residents of a town that the Census may publish no median income for. */
+const SMALL_TOWN_POPULATION = 1000;
 
 /** A share of a district's levy that a made-up town pays. */
 const TOWN_SHARE = 0.4;
@@ -25,12 +31,16 @@ const metuchenJson = JSON.parse(readFileSync(METUCHEN_FILE, 'utf8'));
 
 /** Reads Metuchen's file and a made-up town's, which is Metuchen's under another name with some sections changed. */
 function readWith(changes: Record<string, unknown>): TownsRead {
-  const madeUp = { ...metuchenJson, town: { ...metuchenJson.town, name: 'Madeup Borough' }, ...changes };
+  const madeUp = {
+    ...metuchenJson,
+    town: { ...metuchenJson.town, name: 'Madeup Borough', dlgs_code: MADE_UP_CODE },
+    ...changes,
+  };
 
   return townsFromSnapshot({
     towns: [metuchenJson, madeUp],
     municipalitiesCsv: readFileSync(`${PULLED}/data/tidy/municipalities.csv`, 'utf8'),
-    sourcePathsCsv: readFileSync(`${PULLED}/sources/staging-paths.csv`, 'utf8'),
+    sourcePaths: JSON.parse(readFileSync(`${PULLED}/sources/source-paths.json`, 'utf8')),
   });
 }
 
@@ -105,18 +115,129 @@ describe('a town whose schools end at grade 8', () => {
   });
 });
 
+describe('a town whose district runs no schools', () => {
+  const { cost_per_pupil_tges: _cost, ...district } = metuchenJson.school_district;
+  const enrollment = { 'On Roll Subtotal': { '2025-26_estimate': 0 } };
+  const noSchools = { ...district, grades: null, enrollment, no_schools_note: 'The district runs no schools.' };
+  const town = madeUpTown({ school_district: noSchools });
+
+  it('counts the district’s budget, and has no figures about students', () => {
+    expect(schoolCost(town)).toBeCloseTo(town.schools!.total);
+    expect(town.schools!.lastGrade).toBeNull();
+    expect(readMetric('schoolSpendingPerStudent', town)).toBeNull();
+    expect(absenceOf('schoolSpendingPerStudent', town)).toBe('no schools of its own');
+    expectReadableMetrics(town);
+  });
+
+  it('is left out if nothing says why it has no grades', () => {
+    const { leftOut } = readWith({ school_district: { ...noSchools, no_schools_note: undefined } });
+
+    expect(leftOut[0].reason).toMatch(/no grades/);
+  });
+});
+
+describe('a town with a regional district for its older students', () => {
+  const own = metuchenJson.school_district;
+  const source = own.source.split(' (')[0];
+
+  /** The made-up town, paying some share of the regional district's levy. */
+  function townPaying(share: number): TownFacts {
+    return madeUpTown({
+      school_district: { ...own, grades: 'PK-8' },
+      regional_school_district: {
+        ...own,
+        district: 'Madeup Regional',
+        grades: '9-12',
+        town_share: { value: share, source },
+      },
+    });
+  }
+
+  it('counts its own district, and its share of the regional one', () => {
+    const town = townPaying(TOWN_SHARE);
+    const cost = town.schools!.total * (1 + TOWN_SHARE);
+
+    expect(schoolCost(town)).toBeCloseTo(cost);
+    expect(bodyPerResident(buildLocalFlow(town), 'schools')).toBeCloseTo(cost / town.population.value);
+    expect(readMetric('schoolSpendingPerStudent', town)?.caveat).toMatch(/PK–8.*Madeup Regional/);
+    expect(readMetric('schoolBudgetTotal', town)?.caveat).toContain('40% of Madeup Regional');
+    expectReadableMetrics(town);
+  });
+
+  it('can pay none of the regional levy', () => {
+    const town = townPaying(0);
+
+    expect(schoolCost(town)).toBeCloseTo(town.schools!.total);
+    expectReadableMetrics(town);
+  });
+});
+
+describe('a town where no home is taxed on its own', () => {
+  const typicalHome = metuchenJson.taxes_for_a_typical_home;
+  const missing = {
+    average_residential_tax_bill: { value: null },
+    average_assessment: { value: null },
+    average_sales_price: { value: null },
+  };
+
+  it('has a note in place of the average bill', () => {
+    const town = madeUpTown({ taxes_for_a_typical_home: { ...typicalHome, ...missing, note: 'No home is taxed.' } });
+
+    expect(town.typicalHome).toMatchObject({ averageBill: null, shareOfLevy: null, note: 'No home is taxed.' });
+    expect(readMetric('averageHomeBill', town)).toBeNull();
+    expect(absenceOf('averageHomeBill', town)).toBe('no homes taxed on their own');
+    expectReadableMetrics(town);
+  });
+
+  it('is left out if nothing says why it has none', () => {
+    expect(readWith({ taxes_for_a_typical_home: { ...typicalHome, ...missing } }).leftOut).toHaveLength(1);
+  });
+});
+
+describe('a town whose file has something the site does not know', () => {
+  const district = { name: 'Lake District #1', levy: 1000 };
+  const account = { description: 'Something New', account: '11-999-999', amount_2025_26: 0 };
+  const { school_district: schools, levy_split: levy } = metuchenJson;
+  const read = readWith({
+    levy_split: { ...levy, special_and_fire_districts: [district] },
+    school_district: { ...schools, spending_lines: [...schools.spending_lines, account] },
+  });
+
+  it('is shown, with the item counted as other, and reported', () => {
+    const town = read.towns.find((candidate) => candidate.key === 'madeup')!;
+    const metuchen = read.towns.find((candidate) => candidate.key === 'metuchen')!;
+
+    expect(read.leftOut).toEqual([]);
+    expect(town.levy.districts).toEqual([{ ...district, kind: 'other' }]);
+    expect(town.schools!.total).toBeCloseTo(metuchen.schools!.total);
+    expect(combinedLocalBudget(town)).toBeCloseTo(
+      schoolCost(town) + town.budget!.total + town.levy.county + district.levy,
+    );
+    expect(read.unknown.map(({ item }) => item)).toEqual([
+      { kind: 'school account', name: '11-999-999 Something New' },
+      { kind: 'special district', name: 'Lake District #1' },
+    ]);
+  });
+});
+
 describe('a town whose file has an error', () => {
   const read = readWith({ levy_split: { year: 2025 } });
 
   it('is left out, with the reason, and the other towns stay', () => {
     expect(read.towns.map((town) => town.key)).toEqual(['metuchen']);
-    expect(read.leftOut).toEqual([{ name: 'Madeup Borough', reason: expect.stringContaining('levy_split') }]);
+    expect(read.leftOut).toEqual([
+      {
+        name: 'Madeup Borough, Middlesex County',
+        stateCode: MADE_UP_CODE,
+        reason: expect.stringContaining('levy_split'),
+      },
+    ]);
   });
 
   it('is reported with the changes, and more strongly if the site shows it now', () => {
     const rest = { municipalities: [], sources: [] };
-    const before = { data: { towns: readWith({}).towns, ...rest }, leftOut: [] };
-    const without = { data: { towns: read.towns, ...rest }, leftOut: [] };
+    const before = { data: { towns: readWith({}).towns, ...rest }, leftOut: [], unknown: [] };
+    const without = { data: { towns: read.towns, ...rest }, leftOut: [], unknown: [] };
     const after = { ...without, leftOut: read.leftOut };
 
     expect(hasChanges(without, after)).toBe(true);
@@ -127,7 +248,7 @@ describe('a town whose file has an error', () => {
   });
 
   it('stops the build if no town can be used', () => {
-    const files = { towns: [{}], municipalitiesCsv: 'muni_code,name,county,land_area_sq_mi', sourcePathsCsv: '' };
+    const files = { towns: [{}], municipalitiesCsv: 'muni_code,name,county,land_area_sq_mi', sourcePaths: [] };
 
     expect(() => townsFromSnapshot(files)).toThrow(/None of the towns/);
   });
@@ -157,6 +278,21 @@ describe('towns outside Middlesex County', () => {
     expect(new Set(chathams.map((town) => town.place)).size).toBe(2);
   });
 
+  it('adds the county only to the names of towns that share theirs with another', () => {
+    const names = towns.filter((town) => town.place.startsWith('Washington')).map(({ key, place }) => [key, place]);
+
+    expect(names).toEqual([
+      ['washington-township-burlington', 'Washington Township (Burlington)'],
+      ['washington-township-gloucester', 'Washington Township (Gloucester)'],
+    ]);
+    expect(new Set(towns.map((town) => town.place)).size).toBe(towns.length);
+  });
+
+  it('keeps “City” in the names of places that have it', () => {
+    expect(towns.find((town) => town.key === 'jersey-city')).toMatchObject({ place: 'Jersey City', kind: 'city' });
+    expect(towns.find((town) => town.key === 'newark')).toMatchObject({ place: 'Newark', kind: 'city' });
+  });
+
   it('says "over" for a median income above the most that the Census Bureau reports', () => {
     const millburn = towns.find((town) => town.key === 'millburn')!;
     const metric = metricFor('medianHouseholdIncome');
@@ -166,8 +302,10 @@ describe('towns outside Middlesex County', () => {
 
   it('reads every kind of income for every town', () => {
     for (const town of towns) {
+      // The Census publishes no income for some of the smallest towns.
+      const isSmall = town.population.value < SMALL_TOWN_POPULATION;
       for (const id of ['medianHouseholdIncome', 'medianFamilyIncome', 'incomePerCapita'] as const) {
-        expect(readMetric(id, town)?.value, `${town.place}, ${id}`).toBeGreaterThan(0);
+        expect(readMetric(id, town)?.value ?? (isSmall ? 1 : 0), `${town.place}, ${id}`).toBeGreaterThan(0);
       }
     }
   });

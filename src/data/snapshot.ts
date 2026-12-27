@@ -4,7 +4,7 @@
  *
  * - `townsFromSnapshot` turns the towns' files into the figures the site shows.
  * - `directoryFromSnapshot` lists every municipality, for the town chooser.
- * - `sourcesFromRecords` lists the sources that those figures cite.
+ * - `sourceReader` gives a function that lists the sources that some figures cite.
  *
  * Each takes the files' contents, already read, and throws an error naming what is wrong if a file does
  * not have what the site needs. Only the build script and the tests use this module, not the page.
@@ -17,6 +17,7 @@ import { splitName, townFactsFromCollected, type CollectedContext } from './coll
 import type { Municipality } from './municipalityDirectory.ts';
 import { sourceCopySchema, sourceIdSchema, type Source, type SourceCopy, type SourceId } from './sources.ts';
 import type { TownFacts } from './townFacts.ts';
+import type { UnknownItem } from './unknownItems.ts';
 
 /** The files the towns' figures come from. */
 export type SnapshotFiles = {
@@ -26,8 +27,8 @@ export type SnapshotFiles = {
   /** The data repository's table of municipalities, as CSV text. */
   municipalitiesCsv: string;
 
-  /** The data repository's list that gives the source of each file path its tables cite, as CSV text. */
-  sourcePathsCsv: string;
+  /** The rows of the data repository's list that gives the source of each file path its tables cite. */
+  sourcePaths: unknown;
 };
 
 /** Degrees that hold all of New Jersey, to catch coordinates that are swapped or wrong. */
@@ -67,20 +68,34 @@ type SourceRecord = z.infer<typeof sourceRecordSchema>;
  */
 const PROPERTY_LIST_PREFIX = 'nj-taxation/mod-iv/';
 
-/** A town whose file the site cannot use, and why. */
-export type TownLeftOut = { name: string; reason: string };
+/** A town whose file the site cannot use, and why. Its state code is null if the file does not give one. */
+export type TownLeftOut = { name: string; stateCode: string | null; reason: string };
 
-/** The towns whose files the site can use, sorted by name, and those it leaves out. */
-export type TownsRead = { towns: TownFacts[]; leftOut: TownLeftOut[] };
+/** Something in a town's file that the site counts as "other", because its code does not know it. */
+export type UnknownInTown = { name: string; item: UnknownItem };
 
-/** The name in a town's file, for messages about a file that may not have one. */
-const namedTownSchema = z.object({ town: z.object({ name: z.string() }) });
+/** The towns whose files the site can use, sorted by name, those it leaves out, and what it does not know in the rest. */
+export type TownsRead = { towns: TownFacts[]; leftOut: TownLeftOut[]; unknown: UnknownInTown[] };
 
-/** What to call a town's file in a message. */
+/** What identifies a town in its file, read on its own because the rest of the file may have an error. */
+const namedTownSchema = z.object({ town: z.object({ name: z.string(), dlgs_code: z.string(), county: z.string() }) });
+
+type NamedTown = z.infer<typeof namedTownSchema>['town'];
+
+/** What identifies the town of each file that says so. */
+function namedTowns(files: unknown[]): NamedTown[] {
+  return files.flatMap((json) => {
+    const parsed = namedTownSchema.safeParse(json);
+
+    return parsed.success ? [parsed.data.town] : [];
+  });
+}
+
+/** What to call a town's file in a message: its name and county, as several towns can share a name. */
 function nameOfTown(json: unknown): string {
-  const parsed = namedTownSchema.safeParse(json);
+  const [town] = namedTowns([json]);
 
-  return parsed.success ? parsed.data.town.name : 'A town without a name';
+  return town ? `${town.name}, ${town.county} County` : 'A town without a name';
 }
 
 /** An error's message, with a Zod error's problems listed in words. */
@@ -107,14 +122,44 @@ function namesakeCodes(municipalities: z.infer<typeof municipalityRowSchema>[]):
 }
 
 /**
+ * What the site calls each town whose place's name is not enough, by its state code. A town whose county has
+ * another of the same place, such as Chatham Borough, keeps its kind. So does one that shares its place with
+ * another of the site's towns, and if that is still not enough, its county follows, as in "Washington Township
+ * (Gloucester)".
+ */
+function placeNames(
+  municipalities: z.infer<typeof municipalityRowSchema>[],
+  towns: NamedTown[],
+): CollectedContext['placeByCode'] {
+  const inCounty = namesakeCodes(municipalities);
+
+  /** Whether another of the site's towns has the same name, by some way of naming them. */
+  function isShared(town: NamedTown, nameOf: (candidate: NamedTown) => string): boolean {
+    return towns.some((other) => other.dlgs_code !== town.dlgs_code && nameOf(other) === nameOf(town));
+  }
+
+  return new Map(
+    towns.flatMap((town): [string, string][] => {
+      if (isShared(town, (candidate) => candidate.name)) {
+        return [[town.dlgs_code, `${town.name} (${town.county})`]];
+      }
+
+      const needsKind = inCounty.has(town.dlgs_code) || isShared(town, (candidate) => splitName(candidate.name).place);
+
+      return needsKind ? [[town.dlgs_code, town.name]] : [];
+    }),
+  );
+}
+
+/**
  * Every town's facts. A town whose file has an error is left out, with the reason, so that it does not stop
  * the other towns from being shown. `checkTown` can refuse a town too, by throwing. Throws if no town at all
  * can be used, because then the fault is probably not in the towns.
  */
 export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFacts) => void = () => {}): TownsRead {
   const municipalities = z.array(municipalityRowSchema).parse(csvParse(files.municipalitiesCsv));
-  const sourcePaths = z.array(sourcePathRowSchema).parse(csvParse(files.sourcePathsCsv));
-  const context: CollectedContext = {
+  const sourcePaths = z.array(sourcePathRowSchema).parse(files.sourcePaths);
+  const context: Omit<CollectedContext, 'reportUnknown'> = {
     landAreaByCode: new Map(municipalities.map((row) => [row.muni_code, row.land_area_sq_mi])),
     locationByCode: new Map(
       municipalities.flatMap(({ muni_code: code, latitude, longitude }) =>
@@ -122,22 +167,29 @@ export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFa
       ),
     ),
     sourceByPath: new Map(sourcePaths.map((row) => [row.staged_path, row.source_id])),
-    namesakeCodes: namesakeCodes(municipalities),
+    placeByCode: placeNames(municipalities, namedTowns(files.towns)),
   };
 
   const towns: TownFacts[] = [];
   const leftOut: TownLeftOut[] = [];
+  const unknown: UnknownInTown[] = [];
   for (const json of files.towns) {
+    const items: UnknownItem[] = [];
     try {
-      const town = townFactsFromCollected(json, context);
+      const town = townFactsFromCollected(json, { ...context, reportUnknown: (item) => items.push(item) });
       if (towns.some((other) => other.key === town.key)) {
         throw new Error(`Another town already has the key "${town.key}", which links to a town use.`);
       }
 
       checkTown(town);
       towns.push(town);
+      unknown.push(...items.map((item) => ({ name: nameOfTown(json), item })));
     } catch (error) {
-      leftOut.push({ name: nameOfTown(json), reason: messageOf(error) });
+      leftOut.push({
+        name: nameOfTown(json),
+        stateCode: namedTowns([json])[0]?.dlgs_code ?? null,
+        reason: messageOf(error),
+      });
     }
   }
 
@@ -147,7 +199,7 @@ export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFa
     );
   }
 
-  return { towns: towns.sort((first, second) => first.place.localeCompare(second.place)), leftOut };
+  return { towns: towns.sort((first, second) => first.place.localeCompare(second.place)), leftOut, unknown };
 }
 
 /** Every municipality in the state, sorted by county and name, from the table of municipalities. */
@@ -185,44 +237,49 @@ function copyOf(record: SourceRecord, paths: z.infer<typeof sourcePathRowSchema>
   return sourceCopySchema.parse({ sha256: file.sha256, extension, mediaType: version.mediaType });
 }
 
-/** What `sourcesFromRecords` reads. */
+/** What `sourceReader` reads. */
 export type SourceDescriptions = {
-  /** The parsed JSON of each source record. */
-  records: unknown[];
+  /** The parsed JSON of every source record. */
+  records: unknown;
 
-  /** The data repository's list of source paths, as CSV text. */
-  sourcePathsCsv: string;
+  /** The rows of the data repository's list of source paths. */
+  sourcePaths: unknown;
 };
 
+/** What identifies a record, read on its own so that an error in a record that nothing cites does no harm. */
+const identifiedRecordSchema = z.looseObject({ id: z.string() });
+
 /**
- * The sources with the given ids, sorted by id. Throws if a source has no record, or if
- * its stored copy cannot be identified.
+ * A function that gives the sources with the given ids, sorted by id. It throws if a source has no record, if its
+ * record has an error, or if its stored copy cannot be identified.
  */
-export function sourcesFromRecords(ids: SourceId[], descriptions: SourceDescriptions): Source[] {
-  const records = new Map(
+export function sourceReader({ records, sourcePaths }: SourceDescriptions): (ids: SourceId[]) => Source[] {
+  const recordById = new Map(
     z
-      .array(sourceRecordSchema)
-      .parse(descriptions.records)
+      .array(identifiedRecordSchema)
+      .parse(records)
       .map((record) => [record.id, record]),
   );
-  const paths = z.array(sourcePathRowSchema).parse(csvParse(descriptions.sourcePathsCsv));
+  const paths = z.array(sourcePathRowSchema).parse(sourcePaths);
 
-  return [...ids].sort().map((id) => {
-    const record = records.get(id);
-    if (!record) {
-      throw new Error(`There is no source record for ${id}.`);
-    }
+  return (ids) =>
+    [...ids].sort().map((id) => {
+      const found = recordById.get(id);
+      if (!found) {
+        throw new Error(`There is no source record for ${id}.`);
+      }
 
-    const { title, publisher, originalUrl, originalUnavailable } = record;
+      const record = sourceRecordSchema.parse(found);
+      const { title, publisher, originalUrl, originalUnavailable } = record;
 
-    return {
-      id,
-      title,
-      publisher,
-      originalUrl: originalUnavailable === undefined ? originalUrl : null,
-      copy: copyOf(record, paths),
-    };
-  });
+      return {
+        id,
+        title,
+        publisher,
+        originalUrl: originalUnavailable === undefined ? originalUrl : null,
+        copy: copyOf(record, paths),
+      };
+    });
 }
 
 /** Every source id that a value names, at any depth: the contents of each `sources` list in it, once each. */

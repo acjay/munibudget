@@ -32,7 +32,9 @@ describe('the demographics of the towns', () => {
         expect(estimate, `${town.place}, ${share}`).not.toBeNull();
         expect(estimate!.share).toBeGreaterThanOrEqual(0);
         expect(estimate!.share).toBeLessThanOrEqual(1);
-        expect(estimate!.marginOfError).toBeGreaterThan(0);
+
+        // Zero is for a share of all or none, in the smallest towns.
+        expect(estimate!.marginOfError).toBeGreaterThanOrEqual(0);
       }
     }
   });

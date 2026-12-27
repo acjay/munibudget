@@ -29,12 +29,14 @@ import type {
   MunicipalBudget,
   RevenueCategory,
   SourcedFigure,
+  SchoolBudget,
   SpecialDistrictKind,
   TownFacts,
 } from './townFacts.ts';
 import { readDemographics } from './demographics.ts';
 import type { SourceId } from './sources.ts';
 import { schoolBudgetFrom, schoolDistrictSchema } from './schoolBudget.ts';
+import type { ReportUnknown } from './unknownItems.ts';
 
 /** The number of percentage points in a whole, to turn percentages into fractions. */
 const PERCENT = 100;
@@ -47,6 +49,18 @@ const BUDGET_YEARS_BY_PREFERENCE = ['2025', '2026', '2024'];
 
 /** The kinds of municipality in New Jersey, as they end a town's name. */
 const MUNICIPALITY_KINDS = ['Borough', 'Township', 'City', 'Town', 'Village'];
+
+/** The cities whose place's name ends with "City", which must stay when the kind is taken off. */
+const PLACES_NAMED_CITY = new Set([
+  'Atlantic City',
+  'Corbin City',
+  'Egg Harbor City',
+  'Gloucester City',
+  'Jersey City',
+  'Ocean City',
+  'Sea Isle City',
+  'Union City',
+]);
 
 /** The Financial Chart of Accounts code of a budget's total revenues. */
 const TOTAL_REVENUES_CODE = '13-299';
@@ -61,6 +75,7 @@ const GAZETTEER_YEAR = 2024;
 const FIRST_YEAR_OF_COUNTY_ABSTRACTS = 2023;
 
 const valueSchema = z.object({ value: z.number() });
+const nullableValueSchema = z.object({ value: z.number().nullable() });
 const censusSchema = z.object({ estimate: z.number(), margin_of_error: z.number() });
 
 /** A row of a Census table. A median above the highest that the Census publishes is capped, with no margin of error. */
@@ -81,6 +96,10 @@ const budgetLineSchema = z.object({
 const budgetYearSchema = z.object({
   year: z.number().int(),
   source: z.string().optional(),
+
+  // Whether the budget is as the town adopted it, or as it was introduced, with a note that says why.
+  stage: z.enum(['adopted', 'introduced']).nullable().optional(),
+  stage_note: z.string().nullable().optional(),
   lines: z.array(budgetLineSchema).nullable().optional(),
   printed_totals: z.record(z.string(), z.number()).optional(),
 });
@@ -104,6 +123,9 @@ const levyFiguresSchema = z.object({
   municipal_open_space: valueSchema,
   municipal_library: valueSchema,
   total_levy: valueSchema,
+
+  // Only for the few towns that have it: aid that pays part of `county_general`, and is not in `total_levy`.
+  state_aid_for_county_general: valueSchema.optional(),
 });
 
 const municipalitySchema = z.object({
@@ -125,9 +147,12 @@ const municipalitySchema = z.object({
   }),
   taxes_for_a_typical_home: z.object({
     year: z.number().int(),
-    average_residential_tax_bill: valueSchema,
-    average_assessment: valueSchema.optional(),
-    average_sales_price: valueSchema.optional(),
+
+    // Null in a town where no home is taxed on its own, whose `note` says so.
+    average_residential_tax_bill: nullableValueSchema,
+    average_assessment: nullableValueSchema.optional(),
+    average_sales_price: nullableValueSchema.optional(),
+    note: z.string().optional(),
     effective_rate_pct_of_true_value: valueSchema,
   }),
   debt: z
@@ -153,6 +178,9 @@ const municipalitySchema = z.object({
   budget_revenues: budgetSideSchema,
   budget_appropriations: budgetSideSchema,
   school_district: schoolDistrictSchema.nullable().optional(),
+
+  // The district for older students, for a town whose own district teaches only the younger ones.
+  regional_school_district: schoolDistrictSchema.nullable().optional(),
   census_acs: z.object({
     year: z.string(),
     tables: z
@@ -202,8 +230,11 @@ export type CollectedContext = {
   /** The source of each file path that the towns' files cite. */
   sourceByPath: Map<string, SourceId>;
 
-  /** The state codes of towns that need their kind in their name, to tell them from another in their county. */
-  namesakeCodes: Set<string>;
+  /** What the site calls each town, by its state code, where that is not just its place's name. */
+  placeByCode: Map<string, string>;
+
+  /** Told of each thing in the file that the site's code does not know, and so counts as "other". */
+  reportUnknown: ReportUnknown;
 };
 
 type Municipality = z.infer<typeof municipalitySchema>;
@@ -241,6 +272,10 @@ const APPROPRIATION_CATEGORIES = new Set<string>([
 
 /** A town's name split into its place and its kind, e.g. "Metuchen Borough" into "Metuchen" and "borough". */
 export function splitName(name: string): { place: string; kind: string } {
+  if (PLACES_NAMED_CITY.has(name)) {
+    return { place: name, kind: 'city' };
+  }
+
   const kind = MUNICIPALITY_KINDS.find((candidate) => name.endsWith(` ${candidate}`));
   if (!kind) {
     return { place: name, kind: 'municipality' };
@@ -290,6 +325,46 @@ function categoryTotals<Category extends string>(
     .sort((first, second) => second.amount - first.amount);
 }
 
+/** What to call the part of a budget's printed total that none of its revenue lines gives. */
+const UNLISTED_REVENUE_LABEL = 'Revenue that the budget counts but does not list';
+
+/** How far a budget's revenue lines may be from its printed total and still agree, in dollars. */
+const DOLLAR_TOLERANCE = 1;
+
+/**
+ * A budget's revenues with any that its printed total counts but its lines leave out, as other revenue. Without
+ * it, the revenues would not add up to the spending. Montclair's 2025 budget leaves out five grants.
+ */
+function withUnlistedRevenue(
+  revenues: BudgetCategoryTotal<RevenueCategory>[],
+  unlisted: number,
+): BudgetCategoryTotal<RevenueCategory>[] {
+  if (unlisted <= DOLLAR_TOLERANCE) {
+    return revenues;
+  }
+
+  const listed = revenues.find((line) => line.category === 'otherRevenue');
+  const other: BudgetCategoryTotal<RevenueCategory> = {
+    category: 'otherRevenue',
+    amount: (listed?.amount ?? 0) + unlisted,
+    largestLines: [...(listed?.largestLines ?? []), { label: UNLISTED_REVENUE_LABEL, amount: unlisted }]
+      .sort((first, second) => second.amount - first.amount)
+      .slice(0, LARGEST_LINES_KEPT),
+  };
+
+  return [...revenues.filter((line) => line !== listed), other].sort((first, second) => second.amount - first.amount);
+}
+
+/** What to say of an introduced budget whose file has no note about it. */
+const DEFAULT_INTRODUCED_NOTE = 'This is the budget as introduced, not as adopted.';
+
+/** The note for a budget if either of its sides is as introduced, or null if both are as adopted. */
+function introducedNoteOf(revenues: BudgetYear, appropriations: BudgetYear): string | null {
+  const introduced = [revenues, appropriations].find((side) => side.stage === 'introduced');
+
+  return introduced ? (introduced.stage_note ?? DEFAULT_INTRODUCED_NOTE) : null;
+}
+
 /** The town's budget for the preferred year, or the nearest year with lines on both sides; null if none. */
 function budgetOf(municipality: Municipality, context: CollectedContext): MunicipalBudget | null {
   for (const year of BUDGET_YEARS_BY_PREFERENCE) {
@@ -299,15 +374,16 @@ function budgetOf(municipality: Municipality, context: CollectedContext): Munici
       continue;
     }
 
-    const revenueTotals = categoryTotals<RevenueCategory>(revenues, REVENUE_CATEGORIES, municipality.town.name);
-    const total =
-      revenues.printed_totals?.[TOTAL_REVENUES_CODE] ?? revenueTotals.reduce((sum, line) => sum + line.amount, 0);
+    const listedRevenues = categoryTotals<RevenueCategory>(revenues, REVENUE_CATEGORIES, municipality.town.name);
+    const listedTotal = listedRevenues.reduce((sum, line) => sum + line.amount, 0);
+    const total = revenues.printed_totals?.[TOTAL_REVENUES_CODE] ?? listedTotal;
 
     return {
       year: revenues.year,
+      introducedNote: introducedNoteOf(revenues, appropriations),
       sources: [sourceOfPath(revenues.source ?? municipality.budget_revenues.source, context, municipality.town.name)],
       total,
-      revenues: revenueTotals,
+      revenues: withUnlistedRevenue(listedRevenues, total - listedTotal),
       appropriations: categoryTotals<AppropriationCategory>(
         appropriations,
         APPROPRIATION_CATEGORIES,
@@ -366,9 +442,26 @@ function toEstimate(row: { estimate: number; margin_of_error: number }): CensusE
 const DISTRICT_KIND_WORDS: [string, SpecialDistrictKind][] = [
   ['fire', 'fire'],
   ['garbage', 'garbage'],
+  ['water', 'water'],
   ['improv', 'improvement'],
   ['special imp', 'improvement'],
+  ['business imp', 'improvement'],
 ];
+
+/** The state's code for a fire district, when it is all of the district's name, e.g. "F02". */
+const FIRE_DISTRICT_CODE = /^F\d+$/;
+
+/** The state's code for any other special district, when it is all of the district's name, e.g. "S01". */
+const SPECIAL_DISTRICT_CODE = /^S\d+$/;
+
+/**
+ * Improvement districts whose names do not say so, by town: the form that their names take there, e.g. "S01
+ * SPECIAL TAX = S01" in Collingswood, and "SO1 - MIDTOWN" in Elizabeth, which is spelled with a letter O.
+ */
+const IMPROVEMENT_DISTRICT_NAMES = new Map([
+  ['Collingswood Borough', /^S\d+ SPECIAL TAX/],
+  ['Elizabeth City', /^SO\d+ - /],
+]);
 
 /**
  * The towns whose special district the state's abstract of ratables names only by the town, e.g. "SUMMIT,
@@ -387,18 +480,36 @@ function isNamedForTown(districtName: string, townName: string): boolean {
   return districtName.split(',')[0].toLowerCase() === splitName(townName).place.toLowerCase();
 }
 
-/** The kind of a special district, from its name and its town's. Throws if they do not tell. */
-function districtKindOf(name: string, townName: string): SpecialDistrictKind {
-  if (TOWNS_WITH_UNNAMED_IMPROVEMENT_DISTRICT.has(townName) && isNamedForTown(name, townName)) {
+/** The kind of a special district, from its name and its town's. It is `other`, and reported, if they do not tell. */
+function districtKindOf(name: string, townName: string, reportUnknown: ReportUnknown): SpecialDistrictKind {
+  const isUnnamedImprovementDistrict =
+    TOWNS_WITH_UNNAMED_IMPROVEMENT_DISTRICT.has(townName) && isNamedForTown(name, townName);
+  if (isUnnamedImprovementDistrict || IMPROVEMENT_DISTRICT_NAMES.get(townName)?.test(name)) {
     return 'improvement';
   }
 
-  const match = DISTRICT_KIND_WORDS.find(([word]) => name.toLowerCase().includes(word));
-  if (!match) {
-    throw new Error(`The kind of the special district "${name}" is not one the site knows.`);
+  if (FIRE_DISTRICT_CODE.test(name)) {
+    return 'fire';
   }
 
-  return match[1];
+  const match = DISTRICT_KIND_WORDS.find(([word]) => name.toLowerCase().includes(word));
+  if (match) {
+    return match[1];
+  }
+
+  if (!SPECIAL_DISTRICT_CODE.test(name)) {
+    reportUnknown({ kind: 'special district', name });
+  }
+
+  return 'other';
+}
+
+/** A town's name as a key for links, e.g. "washington-township-gloucester". */
+function keyOf(place: string): string {
+  return place
+    .toLowerCase()
+    .replaceAll(/[^a-z0-9]+/g, '-')
+    .replaceAll(/^-|-$/g, '');
 }
 
 /** A town's land area, matched by its state code. Throws if the table does not have the town. */
@@ -458,7 +569,7 @@ function incomeOf(municipality: Municipality, table: 'B19013' | 'B19113' | 'B193
 /** One town's entry, in the site's names and units. */
 function toTownFacts(municipality: Municipality, context: CollectedContext): TownFacts {
   const { place: shortPlace, kind } = splitName(municipality.town.name);
-  const place = context.namesakeCodes.has(municipality.town.dlgs_code) ? municipality.town.name : shortPlace;
+  const place = context.placeByCode.get(municipality.town.dlgs_code) ?? shortPlace;
   const population = municipality.site_opening.population;
   const levy = municipality.levy_split;
   const figures = levy.figures;
@@ -471,16 +582,40 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
   const { B26001: _groupQuarters, ...surveyTables } = municipality.census_acs.tables;
 
   /** A figure whose year is the typical-home section's, from one of the Division of Taxation's yearly reports. */
-  function ofHomeYear(figure: { value: number }, series: string, divisor = 1): SourcedFigure {
+  function ofHomeYear(value: number, series: string, divisor = 1): SourcedFigure {
     return {
-      value: figure.value / divisor,
+      value: value / divisor,
       year: home.year,
       sources: [`nj-taxation/${series}/${home.year}/statewide`],
     };
   }
 
+  /** The same for a figure that can be missing. */
+  function ofHomeYearIfAny(figure: { value: number | null } | undefined, series: string): SourcedFigure | null {
+    return figure === undefined || figure.value === null ? null : ofHomeYear(figure.value, series);
+  }
+
+  /** The site's budget for one of the file's school districts, or null if the file does not have it. */
+  function schoolsFrom(district: Municipality['school_district']): SchoolBudget | null {
+    return district
+      ? schoolBudgetFrom(
+          district,
+          municipality.town.name,
+          (path) => sourceOfPath(path, context, municipality.town.name),
+          context.reportUnknown,
+        )
+      : null;
+  }
+
+  const averageBill = ofHomeYearIfAny(home.average_residential_tax_bill, 'average-residential-tax');
+  if (averageBill === null && home.note === undefined) {
+    throw new Error(`${municipality.town.name} has no average tax bill, and no note that says why.`);
+  }
+
+  const countyStateAid = figures.state_aid_for_county_general?.value ?? 0;
+
   return {
-    key: place.toLowerCase().replaceAll(' ', '-'),
+    key: keyOf(place),
     stateCode: municipality.town.dlgs_code,
     place,
     kind,
@@ -495,11 +630,8 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
     location: context.locationByCode.get(municipality.town.dlgs_code) ?? null,
     landArea: landAreaOf(municipality, context),
     budget: budgetOf(municipality, context),
-    schools: municipality.school_district
-      ? schoolBudgetFrom(municipality.school_district, municipality.town.name, (path) =>
-          sourceOfPath(path, context, municipality.town.name),
-        )
-      : null,
+    schools: schoolsFrom(municipality.school_district),
+    regionalSchools: schoolsFrom(municipality.regional_school_district),
     levy: {
       year: levy.year,
       sources: [abstractOfRatables(levy.year, municipality.town.county)],
@@ -509,7 +641,9 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
         figures.county_general.value +
         figures.county_library.value +
         figures.county_health_service.value +
-        figures.county_open_space.value,
+        figures.county_open_space.value -
+        countyStateAid,
+      countyStateAid,
       town: figures.municipal_purpose.value + figures.municipal_open_space.value,
       library: figures.municipal_library.value,
       total: figures.total_levy.value,
@@ -517,7 +651,7 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       ratePer100: figures.general_tax_rate_per_100.value,
       districts: (levy.special_and_fire_districts ?? []).map((district) => ({
         name: district.name,
-        kind: districtKindOf(district.name, municipality.town.name),
+        kind: districtKindOf(district.name, municipality.town.name, context.reportUnknown),
         levy: district.levy,
       })),
     },
@@ -560,15 +694,12 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
     condominiums: condominiumsOf(municipality),
     typicalHome: {
       year: home.year,
-      averageBill: ofHomeYear(home.average_residential_tax_bill, 'average-residential-tax'),
-      averageAssessment: home.average_assessment
-        ? ofHomeYear(home.average_assessment, 'average-residential-statistics')
-        : null,
-      averageSalePrice: home.average_sales_price
-        ? ofHomeYear(home.average_sales_price, 'average-residential-statistics')
-        : null,
-      effectiveRate: ofHomeYear(home.effective_rate_pct_of_true_value, 'general-tax-rates', PERCENT),
-      shareOfLevy: home.average_residential_tax_bill.value / levyFiguresFor(municipality, home.year).total_levy.value,
+      averageBill,
+      averageAssessment: ofHomeYearIfAny(home.average_assessment, 'average-residential-statistics'),
+      averageSalePrice: ofHomeYearIfAny(home.average_sales_price, 'average-residential-statistics'),
+      effectiveRate: ofHomeYear(home.effective_rate_pct_of_true_value.value, 'general-tax-rates', PERCENT),
+      shareOfLevy: averageBill && averageBill.value / levyFiguresFor(municipality, home.year).total_levy.value,
+      note: averageBill ? null : (home.note ?? null),
     },
     equalizedValuePerResident: municipality.property_base.equalized_value_per_resident
       .map(({ year, value }) => ({ year, value, sources: [abstractOfRatables(year, municipality.town.county)] }))
