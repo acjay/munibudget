@@ -6,7 +6,7 @@
 import type { ReactElement, ReactNode } from 'react';
 
 import { useMetrics } from './metricContext.ts';
-import { formattedValue, metricFor, type MetricId } from './metrics.ts';
+import { absenceOf, formattedValue, metricFor, type MetricId } from './metrics.ts';
 
 type MetricValueProps = {
   id: MetricId;
@@ -18,7 +18,7 @@ type MetricValueProps = {
 export function MetricValue({ id, children }: MetricValueProps): ReactElement {
   const { focal, selected, openMetric } = useMetrics();
   const metric = metricFor(id);
-  const formatted = formattedValue(metric, focal) ?? 'not collected';
+  const formatted = formattedValue(metric, focal) ?? absenceOf(id, focal);
 
   return (
     <button

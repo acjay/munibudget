@@ -6,7 +6,8 @@
  * first. It keeps the downloaded data in `data/pulled/`, and downloads it again only when the pin changes.
  *
  * Fails, so that the build does too, if the data cannot be downloaded or does not have what the site needs.
- * A town whose own file has an error is left out instead, with a warning.
+ * A town whose own file has an error is left out instead, with a warning. A school account or special district
+ * that the code does not know is counted as "other", also with a warning.
  *
  * There is no stand-in data to fall back on, because the site must never show a figure that is not real.
  */
@@ -34,7 +35,7 @@ if (!isPulled) {
   writeFileSync(COMMIT_FILE, `${pin.commit}\n`);
 }
 
-const { data, leftOut } = buildSiteData(PULLED_FOLDER);
+const { data, leftOut, unknown } = buildSiteData(PULLED_FOLDER);
 for (const [name, contents] of Object.entries(data)) {
   writeFileSync(`src/data/${name}.json`, `${JSON.stringify(contents, null, 2)}\n`);
 }
@@ -45,6 +46,10 @@ writeFileSync('src/data/boundaries.json', JSON.stringify(townMap));
 
 for (const { name, reason } of leftOut) {
   console.warn(`Left out ${name}, because its file has an error: ${reason}`);
+}
+
+for (const { name, item } of unknown) {
+  console.warn(`Counted a ${item.kind} of ${name} as "other", because the site does not know it: ${item.name}`);
 }
 
 console.log(`Built the site's data: ${data.towns.length} towns, from ${pin.repository}@${pin.commit.slice(0, 7)}.`);

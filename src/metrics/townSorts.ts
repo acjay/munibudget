@@ -10,7 +10,7 @@
 
 import { isMissingBudget } from '../budget/townFigures.ts';
 import type { TownFacts } from '../data/townFacts.ts';
-import { formatReading, metricFor, type NumberMetricId } from './metrics.ts';
+import { absenceOf, formatReading, metricFor, type NumberMetricId } from './metrics.ts';
 
 /** A figure that towns can be sorted by. */
 type TownSortOption = {
@@ -49,8 +49,8 @@ export function townSortMetric(name: string): TownSortMetric | null {
   return TOWN_SORTS.find((option) => option.metric === name)?.metric ?? null;
 }
 
-/** A town in a ranked list, with its value in words, e.g. "at least $10.9M", or null if it is not collected. */
-export type RankedTown = { town: TownFacts; value: string | null };
+/** A town in a ranked list, with its value in words, e.g. "at least $10.9M", or null and why it has none. */
+export type RankedTown = { town: TownFacts; value: string } | { town: TownFacts; value: null; absence: string };
 
 /**
  * Towns in order by a figure. Towns whose figure is not collected come last whichever the direction, and
@@ -72,7 +72,7 @@ export function rankTowns(towns: TownFacts[], metricId: TownSortMetric, directio
     })
     .map(({ town, reading }) => {
       if (!reading) {
-        return { town, value: null };
+        return { town, value: null, absence: absenceOf(metric.id, town) };
       }
 
       const isMinimum = option?.countsBudgets === true && isMissingBudget(town);

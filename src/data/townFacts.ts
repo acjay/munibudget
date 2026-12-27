@@ -86,9 +86,15 @@ export type BudgetCategoryTotal<Category extends string> = {
   largestLines: { label: string; amount: number }[];
 };
 
-/** A town's own adopted budget: its total, and its revenues and spending by category. */
+/** A town's own budget: its total, and its revenues and spending by category. */
 export type MunicipalBudget = {
   year: number;
+
+  /**
+   * A note for a budget that is as the town introduced it, because the adopted one was not available; null for
+   * an adopted budget.
+   */
+  introducedNote: string | null;
   sources: SourceId[];
   total: number;
   revenues: BudgetCategoryTotal<RevenueCategory>[];
@@ -96,10 +102,13 @@ export type MunicipalBudget = {
 };
 
 /**
- * The kinds of special district: a fire district, a garbage district (trash collection), or an
- * improvement district (a business area that pays for its own upkeep and promotion).
+ * The kinds of special district: a fire district, a garbage district (trash collection), a water district, an
+ * improvement district (a business area that pays for its own upkeep and promotion), or `other`, a district
+ * whose name does not say what its tax pays for.
  */
-export type SpecialDistrictKind = 'fire' | 'garbage' | 'improvement';
+export const SPECIAL_DISTRICT_KINDS = ['fire', 'garbage', 'water', 'improvement', 'other'] as const;
+
+export type SpecialDistrictKind = (typeof SPECIAL_DISTRICT_KINDS)[number];
 
 /** A special district's levy: a tax for one service, charged only in the district. */
 export type SpecialDistrict = { name: string; kind: SpecialDistrictKind; levy: number };
@@ -112,8 +121,11 @@ export type LevySplit = {
   /** The school district's levy, local and regional together. */
   schools: number;
 
-  /** The county's levies: general, open space, library and health together. */
+  /** The county's levies: general, open space, library and health together, without `countyStateAid`. */
   county: number;
+
+  /** State aid that pays part of the town's share of the county's levy, so its owners do not; usually zero. */
+  countyStateAid: number;
 
   /** The town's own levy, with its open space levy. */
   town: number;
@@ -188,15 +200,23 @@ export type Condominiums = {
 /** The average home's tax bill, and the town's tax rates. */
 export type TypicalHome = {
   year: number;
-  averageBill: SourcedFigure;
+
+  /** Null for a town where no home is taxed on its own; `note` then says so. */
+  averageBill: SourcedFigure | null;
   averageAssessment: SourcedFigure | null;
   averageSalePrice: SourcedFigure | null;
 
   /** The tax rate on market value, as a fraction (0.0246 for 2.46%). */
   effectiveRate: SourcedFigure;
 
-  /** The fraction of a town-wide levy that the average home pays: its bill over the total levy, both this year. */
-  shareOfLevy: number;
+  /**
+   * The fraction of a town-wide levy that the average home pays: its bill over the total levy, both this year.
+   * Null without an average bill.
+   */
+  shareOfLevy: number | null;
+
+  /** Why the town has no average bill, or null if it has one. */
+  note: string | null;
 };
 
 /** The town's net debt, and that debt as a fraction of its equalized value. */
@@ -234,12 +254,19 @@ export const LAST_GRADE_OF_HIGH_SCHOOL = 12;
 export type SchoolBudget = {
   district: string;
 
-  /** The last grade the district teaches: 12, or 8 for one that sends older students to another district. */
-  lastGrade: number;
+  /** The grades the district teaches, e.g. "PK–12"; null for a district that runs no schools. */
+  grades: string | null;
+
+  /**
+   * The last grade the district teaches: 12, or 8 for one that sends older students to another district. Null
+   * for a district that runs no schools, and pays other districts to teach all its students.
+   */
+  lastGrade: number | null;
 
   /**
    * The town's share of the district's levy, as a fraction, for a district that several towns share; null
-   * for a district of the town's own. The amounts below are the whole district's either way.
+   * for a district of the town's own. The amounts below are the whole district's either way. It is zero for a
+   * town that paid the district nothing that year.
    */
   townShare: { value: number; sources: SourceId[] } | null;
 
@@ -289,7 +316,7 @@ export type TownFacts = {
   /** The town's land area in square miles, without its water. */
   landArea: SourcedFigure;
 
-  /** The adopted budget for the collected year, or the nearest year with one; null if none was readable. */
+  /** The town's budget for the collected year, or the nearest year with one; null if none was readable. */
   budget: MunicipalBudget | null;
 
   /**
@@ -297,6 +324,12 @@ export type TownFacts = {
    * is not collected, or the town has no district of its own.
    */
   schools: SchoolBudget | null;
+
+  /**
+   * The budget of the regional district that teaches the town's older students, for a town that pays for two
+   * districts; null for any other. `schools` is then the district for its younger students.
+   */
+  regionalSchools: SchoolBudget | null;
 
   levy: LevySplit;
   taxBaseShares: TaxBaseShares;
@@ -377,6 +410,20 @@ function categoryTotalSchema<Category extends z.ZodType<string>>(category: Categ
   });
 }
 
+const schoolBudgetSchema = z.object({
+  district: z.string(),
+  grades: z.string().nullable(),
+  lastGrade: z.number().int().nullable(),
+  townShare: z.object({ value: z.number().min(0).max(1), sources: sourceIdsSchema }).nullable(),
+  schoolYear: z.string(),
+  sources: sourceIdsSchema,
+  total: z.number().positive(),
+  revenues: z.object({ propertyTax: z.number(), stateAid: z.number(), reserves: z.number(), other: z.number() }),
+  spending: z.array(categoryTotalSchema(schoolSpendingCategorySchema)),
+  enrolled: z.number().positive().nullable(),
+  costPerPupil: z.object({ value: z.number().positive(), sources: sourceIdsSchema }).nullable(),
+});
+
 export const townFactsSchema = z.object({
   key: z.string(),
   stateCode: z.string(),
@@ -395,39 +442,27 @@ export const townFactsSchema = z.object({
   budget: z
     .object({
       year: z.number().int(),
+      introducedNote: z.string().nullable(),
       sources: sourceIdsSchema,
       total: z.number().positive(),
       revenues: z.array(categoryTotalSchema(revenueCategorySchema)),
       appropriations: z.array(categoryTotalSchema(appropriationCategorySchema)),
     })
     .nullable(),
-  schools: z
-    .object({
-      district: z.string(),
-      lastGrade: z.number().int(),
-      townShare: z.object({ value: z.number().positive().max(1), sources: sourceIdsSchema }).nullable(),
-      schoolYear: z.string(),
-      sources: sourceIdsSchema,
-      total: z.number().positive(),
-      revenues: z.object({ propertyTax: z.number(), stateAid: z.number(), reserves: z.number(), other: z.number() }),
-      spending: z.array(categoryTotalSchema(schoolSpendingCategorySchema)),
-      enrolled: z.number().positive().nullable(),
-      costPerPupil: z.object({ value: z.number().positive(), sources: sourceIdsSchema }).nullable(),
-    })
-    .nullable(),
+  schools: schoolBudgetSchema.nullable(),
+  regionalSchools: schoolBudgetSchema.nullable(),
   levy: z.object({
     year: z.number().int(),
     sources: sourceIdsSchema,
     schools: z.number(),
     county: z.number(),
+    countyStateAid: z.number(),
     town: z.number(),
     library: z.number(),
     total: z.number().positive(),
     netTaxableValue: z.number().positive(),
     ratePer100: z.number(),
-    districts: z.array(
-      z.object({ name: z.string(), kind: z.enum(['fire', 'garbage', 'improvement']), levy: z.number() }),
-    ),
+    districts: z.array(z.object({ name: z.string(), kind: z.enum(SPECIAL_DISTRICT_KINDS), levy: z.number() })),
   }),
   taxBaseShares: z.object({
     year: z.number().int(),
@@ -462,11 +497,12 @@ export const townFactsSchema = z.object({
     .nullable(),
   typicalHome: z.object({
     year: z.number().int(),
-    averageBill: sourcedFigureSchema,
+    averageBill: sourcedFigureSchema.nullable(),
     averageAssessment: sourcedFigureSchema.nullable(),
     averageSalePrice: sourcedFigureSchema.nullable(),
     effectiveRate: sourcedFigureSchema,
-    shareOfLevy: z.number().positive(),
+    shareOfLevy: z.number().positive().nullable(),
+    note: z.string().nullable(),
   }),
   equalizedValuePerResident: figureByYearSchema,
   debt: z

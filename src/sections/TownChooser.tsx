@@ -433,12 +433,15 @@ export function TownChooser({
           <section aria-label={county === null ? 'All counties' : `${county} County`}>
             <h3>{county === null ? 'All counties' : `${county} County`}</h3>
             <ol className="chooser-towns is-ranked">
-              {rankTowns(available, figureSort.metric, figureSort.direction).map(({ town, value }) => {
+              {rankTowns(available, figureSort.metric, figureSort.direction).map((ranked) => {
+                const { town } = ranked;
                 const municipality = found.find((candidate) => candidate.stateCode === town.stateCode);
 
                 return (
                   municipality && (
-                    <li key={town.key}>{renderEntry(municipality, noteFor(municipality), value ?? 'not collected')}</li>
+                    <li key={town.key}>
+                      {renderEntry(municipality, noteFor(municipality), ranked.value ?? ranked.absence)}
+                    </li>
                   )
                 );
               })}

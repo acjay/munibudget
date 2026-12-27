@@ -7,7 +7,13 @@
  * Each function names the years it combines, because a town's facts can come from different years.
  */
 
-import type { SchoolSpendingCategory, SpecialDistrict, SpecialDistrictKind, TownFacts } from '../data/townFacts.ts';
+import type {
+  SchoolBudget,
+  SchoolSpendingCategory,
+  SpecialDistrict,
+  SpecialDistrictKind,
+  TownFacts,
+} from '../data/townFacts.ts';
 
 /**
  * The school spending categories the state leaves out of its cost per pupil (the Taxpayers' Guide to
@@ -96,7 +102,8 @@ export function specialDistrictsLevy(facts: TownFacts): number {
 export type ResidentPaidDistrict = SpecialDistrict & { kind: Exclude<SpecialDistrictKind, 'improvement'> };
 
 /**
- * A town's special districts that residents pay for: fire and garbage districts. Improvement districts
+ * A town's special districts that residents pay for: fire, garbage and water districts, and those whose names
+ * do not say what they are for, since nothing shows that only businesses pay them. Improvement districts
  * are left out, as they cover business areas and appear to be paid for by businesses. The figures per
  * resident count only these districts, while the town's totals count all of them.
  */
@@ -105,12 +112,27 @@ export function residentPaidDistricts(facts: TownFacts): ResidentPaidDistrict[] 
 }
 
 /**
- * What the town pays for schools in a year, in dollars: its district's whole budget, or the town's share
- * of it for a district that several towns share. A town whose school budget is not collected counts its
- * school property tax instead, so its cost is a minimum.
+ * The school districts that a town pays for, whose budgets are collected: usually one, or two for a town whose
+ * older students go to a regional district, with the one for its younger students first.
+ */
+export function schoolDistrictsOf(facts: TownFacts): SchoolBudget[] {
+  return [facts.schools, facts.regionalSchools].filter((district): district is SchoolBudget => district !== null);
+}
+
+/** The part of a school district's costs that the town pays, as a fraction: all of them, unless other towns share it. */
+export function townShareOf(district: SchoolBudget): number {
+  return district.townShare?.value ?? 1;
+}
+
+/**
+ * What the town pays for schools in a year, in dollars: the whole budget of each of its districts, or the
+ * town's share of it for a district that several towns share. A town whose school budget is not collected counts
+ * its school property tax instead, so its cost is a minimum.
  */
 export function schoolCost(facts: TownFacts): number {
-  return facts.schools ? facts.schools.total * (facts.schools.townShare?.value ?? 1) : facts.levy.schools;
+  return facts.schools
+    ? schoolDistrictsOf(facts).reduce((total, district) => total + district.total * townShareOf(district), 0)
+    : facts.levy.schools;
 }
 
 /** Whether a budget is missing, so that the town's totals count only property tax for it and are minimums. */
@@ -120,7 +142,7 @@ export function isMissingBudget(facts: TownFacts): boolean {
 
 /**
  * What the schools, the town, the county and the special districts together cost the town in a year, in
- * dollars: the school district's budget (see `schoolCost`), the town's budget, the town's share of county property tax, and
+ * dollars: the school districts' budgets (see `schoolCost`), the town's budget, the town's share of county property tax, and
  * all its special districts' levies. A town whose budget is not collected counts its own property tax,
  * with its library's, instead, so its total is a minimum.
  */

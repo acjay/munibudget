@@ -46,6 +46,7 @@ import {
   LEFT_OUT_OF_STATE_COST,
   residentialTaxFigures,
   schoolCost,
+  schoolDistrictsOf,
   specialDistrictsLevy,
 } from '../budget/townFigures.ts';
 import {
@@ -249,16 +250,36 @@ function schoolYearOf(town: TownFacts): string {
   return town.schools ? `${town.schools.schoolYear} school year` : String(town.levy.year);
 }
 
-/** The sources of what a town pays for schools: its district's budget, or the levy without one. */
+/** The sources of what a town pays for schools: its districts' budgets, or the levy without one. */
 function schoolCostSources(town: TownFacts): SourceId[] {
-  return town.schools ? [...town.schools.sources, ...(town.schools.townShare?.sources ?? [])] : [...town.levy.sources];
+  return town.schools
+    ? schoolDistrictsOf(town).flatMap((district) => [...district.sources, ...(district.townShare?.sources ?? [])])
+    : [...town.levy.sources];
 }
 
-/** A caveat for a town that counts only its share of a district it shares with other towns. */
-function sharedDistrictCaveat(town: TownFacts): string | undefined {
+/** A caveat for a town that has two school districts, or counts only its share of one it shares with other towns. */
+function districtsCaveat(town: TownFacts): string | undefined {
+  if (town.regionalSchools) {
+    return `It counts two districts: ${schoolDistrictsOf(town)
+      .map(({ district, townShare }) => (townShare ? `${formatPercent(townShare.value)} of ${district}` : district))
+      .join(', and ')}.`;
+  }
+
   const share = town.schools?.townShare;
 
   return share ? `It shares its school district, and pays ${formatPercent(share.value)} of its levy.` : undefined;
+}
+
+/** A caveat for a town where state aid pays part of its share of the county's levy. */
+function countyAidCaveat({ levy }: TownFacts): string | undefined {
+  return levy.countyStateAid > 0
+    ? `State aid pays another ${formatMoneyCompact(levy.countyStateAid)} of its share, which is not counted.`
+    : undefined;
+}
+
+/** Several caveats as one, or none if they are all missing. */
+function joinedCaveats(...caveats: (string | null | undefined)[]): string | undefined {
+  return caveats.filter((caveat) => caveat).join(' ') || undefined;
 }
 
 /** A caveat that names the budgets a town lacks, or none if it has both. */
@@ -297,7 +318,7 @@ function localFlowProvenance(
         ...(isPerResident ? [...town.taxBaseShares.sources, ...town.population.sources] : []),
       ]),
     ],
-    caveat: missingBudgetCaveat(town),
+    caveat: joinedCaveats(missingBudgetCaveat(town), town.budget?.introducedNote),
   };
 }
 
@@ -369,14 +390,27 @@ function perStudent(town: TownFacts, amountOf: (schools: SchoolBudget) => number
     value: amountOf(schools) / schools.enrolled,
     year: schoolYearOf(town),
     sources: [...schools.sources],
+    caveat: youngerStudentsCaveat(town),
   };
 }
 
-/** A caveat for costs that include tuition, for a district whose older students attend another district's schools. */
-function sentStudentsCaveat(schools: SchoolBudget | null): string | undefined {
-  return schools && schools.lastGrade < LAST_GRADE_OF_HIGH_SCHOOL
-    ? `Its schools end at grade ${schools.lastGrade}. Tuition for older students is counted, but the students are not.`
+/** A caveat for figures about a town's own district, when a regional one teaches its older students. */
+function youngerStudentsCaveat({ schools, regionalSchools }: TownFacts): string | undefined {
+  return schools && regionalSchools
+    ? `This covers only ${schools.district}, which teaches grades ${schools.grades}. Older students go to ${regionalSchools.district}.`
     : undefined;
+}
+
+/** Whether a town's district sends its older students to another district, and pays their tuition. */
+function paysTuitionForOlderStudents({ schools, regionalSchools }: TownFacts): boolean {
+  return !regionalSchools && schools !== null && (schools.lastGrade ?? 0) < LAST_GRADE_OF_HIGH_SCHOOL;
+}
+
+/** A caveat for costs that include tuition, for a district whose older students attend another district's schools. */
+function sentStudentsCaveat(town: TownFacts): string | undefined {
+  return paysTuitionForOlderStudents(town)
+    ? `Its schools end at grade ${town.schools?.lastGrade}. Tuition for older students is counted, but the students are not.`
+    : youngerStudentsCaveat(town);
 }
 
 /**
@@ -549,7 +583,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'combinedBudgetTotal',
     name: 'Local government, all combined',
     definition:
-      'What local government costs the town in a year: the school district’s whole budget, the town’s own budget with its library, the town’s share of county property tax, and the levies of any special districts, such as fire districts.',
+      'What local government costs the town in a year: the whole budget of the school district, or of both if the town has two, the town’s own budget with its library, the town’s share of county property tax, and the levies of any special districts, such as fire districts.',
     method: `${TOTAL_METHOD} The budgets cover different years, because schools budget by school year.`,
     format: 'moneyCompact',
     read: (town) => ({ value: combinedLocalBudget(town), ...localFlowProvenance(town, false) }),
@@ -558,7 +592,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'schoolBudgetTotal',
     name: 'School district budget',
     definition:
-      'The school district’s whole budget for the school year: all its funds (operating, grants and debt), with money moved between them counted once. A town in a district that several towns share counts its share.',
+      'The school district’s whole budget for the school year: all its funds (operating, grants and debt), with money moved between them counted once. A town in a district that several towns share counts its share, and a town with two districts counts both.',
     method: TOTAL_METHOD,
     format: 'moneyCompact',
     read: (town) =>
@@ -567,19 +601,24 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
             value: schoolCost(town),
             year: schoolYearOf(town),
             sources: schoolCostSources(town),
-            caveat: sharedDistrictCaveat(town),
+            caveat: districtsCaveat(town),
           }
         : null,
   },
   {
     id: 'townBudgetTotal',
     name: 'Town budget',
-    definition: 'The town’s own adopted budget for the year, including its library.',
+    definition: 'The town’s own budget for the year, as it was adopted, including its library.',
     method: TOTAL_METHOD,
     format: 'moneyCompact',
     read: (town) =>
       town.budget
-        ? { value: town.budget.total, year: String(town.budget.year), sources: [...town.budget.sources] }
+        ? {
+            value: town.budget.total,
+            year: String(town.budget.year),
+            sources: [...town.budget.sources],
+            caveat: town.budget.introducedNote ?? undefined,
+          }
         : null,
   },
   {
@@ -589,7 +628,12 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
       'The property tax the town’s owners pay to the county in a year. Each town pays a share of the county’s levy by its property value.',
     method: TOTAL_METHOD,
     format: 'moneyCompact',
-    read: (town) => ({ value: town.levy.county, year: String(town.levy.year), sources: [...town.levy.sources] }),
+    read: (town) => ({
+      value: town.levy.county,
+      year: String(town.levy.year),
+      sources: [...town.levy.sources],
+      caveat: countyAidCaveat(town),
+    }),
   },
   {
     id: 'studentCount',
@@ -602,9 +646,10 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
             value: town.schools.enrolled,
             year: schoolYearOf(town),
             sources: [...town.schools.sources],
-            caveat: town.schools.townShare
-              ? 'This counts the whole district, which it shares with other towns.'
-              : undefined,
+            caveat: joinedCaveats(
+              town.schools.townShare && 'This counts the whole district, which it shares with other towns.',
+              youngerStudentsCaveat(town),
+            ),
           }
         : null,
   },
@@ -661,7 +706,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'spendingPerResident',
     name: 'Spending per resident',
     definition:
-      'What local government spends on the town in a year, divided by its residents: the school district’s whole budget, the town’s budget with its library, the town’s share of county property tax, and the levies of any fire or garbage districts. Business improvement districts are left out, because businesses appear to pay for them.',
+      'What local government spends on the town in a year, divided by its residents: the whole budget of the school district, or of both if the town has two, the town’s budget with its library, the town’s share of county property tax, and the levies of any special districts that residents pay for, such as fire districts. Business improvement districts are left out, because businesses appear to pay for them.',
     method:
       'School budgets run on a school year, and town and county budgets on a calendar year, so they come from different years.',
     format: 'money',
@@ -671,7 +716,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'propertyTaxPerResident',
     name: 'Property tax per resident',
     definition:
-      'The property tax that pays for the spending of the schools, the town, the county and any fire or garbage districts, divided by the town’s residents.',
+      'The property tax that pays for the spending of the schools, the town, the county and any special districts that residents pay for, divided by the town’s residents.',
     format: 'money',
     read: (town) => fromLocalFlow(town, propertyTaxPerResident(localFlowOf(town))),
   },
@@ -679,9 +724,9 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'residentialShareOfSpending',
     name: 'Share paid by property tax on homes and apartments',
     definition:
-      'The part of the spending of the schools, the town, the county and any fire or garbage districts that property tax on houses, condominiums and apartment buildings pays.',
+      'The part of the spending of the schools, the town, the county and any special districts that residents pay for that property tax on houses, condominiums and apartment buildings pays.',
     method:
-      'Property tax is split between kinds of property by their shares of taxable value, since one tax rate applies to all of them. For special districts it is an estimate: fire taxes are split the same way, and garbage taxes are counted as paid by homes.',
+      'Property tax is split between kinds of property by their shares of taxable value, since one tax rate applies to all of them. For special districts it is an estimate: garbage taxes are counted as paid by homes, and the others are split the same way.',
     format: 'percent',
     read: (town) => {
       const graph = localFlowOf(town);
@@ -703,10 +748,9 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
             value: town.schools.enrolled / town.population.value,
             year: schoolYearOf(town),
             sources: [...town.schools.sources, ...town.population.sources],
-            caveat:
-              town.schools.lastGrade < LAST_GRADE_OF_HIGH_SCHOOL
-                ? `Its schools end at grade ${town.schools.lastGrade}, so older students are not counted.`
-                : undefined,
+            caveat: paysTuitionForOlderStudents(town)
+              ? `Its schools end at grade ${town.schools.lastGrade}, so older students are not counted.`
+              : youngerStudentsCaveat(town),
           }
         : null,
   },
@@ -719,7 +763,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => {
       const reading = perStudent(town, (schools) => schools.total);
 
-      return reading && { ...reading, caveat: sentStudentsCaveat(town.schools) };
+      return reading && { ...reading, caveat: sentStudentsCaveat(town) };
     },
   },
   {
@@ -734,6 +778,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
             value: town.schools.costPerPupil.value,
             year: schoolYearOf(town),
             sources: [...town.schools.costPerPupil.sources],
+            caveat: youngerStudentsCaveat(town),
           }
         : null,
   },
@@ -756,7 +801,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     read: (town) => {
       const reading = perStudent(town, (schools) => sumOf(groupByStateCost(schools.spending).leftOutByState));
 
-      return reading && { ...reading, caveat: sentStudentsCaveat(town.schools) };
+      return reading && { ...reading, caveat: sentStudentsCaveat(town) };
     },
   },
   {
@@ -891,11 +936,12 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     name: 'Average tax bill on a home',
     definition: 'The property tax bill on the town’s average home: its average assessment times its tax rate.',
     format: 'money',
-    read: (town) => ({
-      value: town.typicalHome.averageBill.value,
-      year: String(town.typicalHome.averageBill.year),
-      sources: [...town.typicalHome.averageBill.sources],
-    }),
+    read: (town) =>
+      town.typicalHome.averageBill && {
+        value: town.typicalHome.averageBill.value,
+        year: String(town.typicalHome.averageBill.year),
+        sources: [...town.typicalHome.averageBill.sources],
+      },
   },
   {
     id: 'averageSalePrice',
@@ -962,7 +1008,7 @@ function flowSourceMetric(source: FlowSource): NumberMetric {
     name: `${SOURCE_LABELS[source].name}, per resident`,
     definition: SOURCE_LABELS[source].description,
     method:
-      'Across the schools, the town, the county and any fire or garbage districts, divided by the town’s residents.',
+      'Across the schools, the town, the county and any special districts that residents pay for, divided by the town’s residents.',
     format: 'money',
     read: (town) => fromLocalFlow(town, sourcePerResident(localFlowOf(town), source)),
   };
@@ -970,12 +1016,13 @@ function flowSourceMetric(source: FlowSource): NumberMetric {
 
 /** What each body's per-resident metric says it covers. */
 const BODY_DEFINITIONS: Record<SpendingBody, string> = {
-  schools: 'The school district’s whole budget for the school year, divided by the town’s residents.',
+  schools:
+    'The school district’s whole budget for the school year, or both budgets for a town with two districts, divided by the town’s residents.',
   town: 'The town’s own budget for the year, with its library, divided by its residents.',
   county:
     'The town’s share of the county’s property tax, divided by its residents. The county’s other revenue is not counted.',
   districts:
-    'What the town’s fire and garbage districts levy, divided by all of its residents. Each is a tax for one service, charged only in the district. Business improvement districts are left out, because businesses appear to pay for them.',
+    'What the town’s special districts levy, such as fire and garbage districts, divided by all of its residents. Each is a tax for one service, charged only in the district. Business improvement districts are left out, because businesses appear to pay for them.',
 };
 
 /** The year and sources of one body's figure in a town's main diagram. */
@@ -986,19 +1033,27 @@ function bodyProvenance(town: TownFacts, body: SpendingBody): Pick<MetricReading
         year: schoolYearOf(town),
         sources: [...schoolCostSources(town), ...town.population.sources],
         caveat: town.schools
-          ? sharedDistrictCaveat(town)
+          ? districtsCaveat(town)
           : 'Its school budget is not collected, so this is its school property tax only.',
       };
     case 'town':
       return town.budget
-        ? { year: String(town.budget.year), sources: [...town.budget.sources, ...town.population.sources] }
+        ? {
+            year: String(town.budget.year),
+            sources: [...town.budget.sources, ...town.population.sources],
+            caveat: town.budget.introducedNote ?? undefined,
+          }
         : {
             year: String(town.levy.year),
             sources: [...town.levy.sources, ...town.population.sources],
             caveat: 'Its town budget is not collected, so this is its town property tax only.',
           };
     case 'county':
-      return { year: String(town.levy.year), sources: [...town.levy.sources, ...town.population.sources] };
+      return {
+        year: String(town.levy.year),
+        sources: [...town.levy.sources, ...town.population.sources],
+        caveat: countyAidCaveat(town),
+      };
     case 'districts':
       return {
         year: String(town.levy.year),
@@ -1172,7 +1227,10 @@ function demographicMetric(share: DemographicShare): NumberMetric {
           value: estimate.share,
           year: `Census ${town.demographics.years}`,
           sources: [...estimate.sources],
-          caveat: `The margin of error is ${(estimate.marginOfError * PERCENTAGE_POINTS).toFixed(1)} percentage points either way.`,
+          caveat:
+            estimate.marginOfError > 0
+              ? `The margin of error is ${(estimate.marginOfError * PERCENTAGE_POINTS).toFixed(1)} percentage points either way.`
+              : undefined,
         }
       );
     },
@@ -1239,6 +1297,34 @@ function idsOf<Family extends string, Member extends string>(
   labels: Record<Member, unknown>,
 ): `${Family}:${Member}`[] {
   return (Object.keys(labels) as Member[]).map((member): `${Family}:${Member}` => `${family}:${member}`);
+}
+
+/** The figures about students, which a district that runs no schools cannot have. */
+const STUDENT_METRICS: MetricId[] = [
+  'studentCount',
+  'studentShareOfResidents',
+  'schoolSpendingPerStudent',
+  'stateCostPerPupil',
+  'schoolCountedPerStudent',
+  'schoolOtherPerStudent',
+];
+
+/**
+ * Why a town has no value for a metric, in a few words that can follow the town's name and a colon. Usually it
+ * is not collected, but some towns have no such figure: one whose district runs no schools, or whose homes are
+ * not taxed one by one.
+ */
+export function absenceOf(id: MetricId, town: TownFacts): string {
+  const isAboutStudents = STUDENT_METRICS.includes(id) || splitId(id)[0] === 'schoolCategory';
+  if (isAboutStudents && town.schools && town.schools.lastGrade === null) {
+    return 'no schools of its own';
+  }
+
+  if ((id === 'averageHomeBill' || id === 'averageSalePrice') && town.typicalHome.note !== null) {
+    return 'no homes taxed on their own';
+  }
+
+  return 'not collected';
 }
 
 /** A town's value for a numeric metric, or null if its data is not collected. */

@@ -53,12 +53,14 @@ export function PropertyTax({ facts }: PropertyTaxProps): ReactElement {
       )}
 
       <div className="stat-row">
-        <div>
-          <p className="share-label">Average tax bill on a home, {home.year}</p>
-          <p className="share-value">
-            <MetricValue id="averageHomeBill" />
-          </p>
-        </div>
+        {home.averageBill && (
+          <div>
+            <p className="share-label">Average tax bill on a home, {home.year}</p>
+            <p className="share-value">
+              <MetricValue id="averageHomeBill" />
+            </p>
+          </div>
+        )}
         {home.averageSalePrice && (
           <div>
             <p className="share-label">Average sale price</p>
@@ -74,6 +76,7 @@ export function PropertyTax({ facts }: PropertyTaxProps): ReactElement {
           </p>
         </div>
       </div>
+      {home.note && <p className="note">{home.note}</p>}
       <p className="note">
         The tax rate on market value is the one to compare between towns. Towns assess property at different fractions
         of its market value, so their printed rates do not compare.

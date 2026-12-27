@@ -32,12 +32,16 @@ const ALL_METRIC_IDS: NumberMetricId[] = [
   'stateCostPerPupil',
   'schoolCountedPerStudent',
   'schoolOtherPerStudent',
-  ...towns.flatMap((town) =>
-    (town.schools?.spending ?? []).map((line): NumberMetricId => `schoolCategory:${line.category}`),
+  ...new Set(
+    towns.flatMap((town) =>
+      (town.schools?.spending ?? []).map((line): NumberMetricId => `schoolCategory:${line.category}`),
+    ),
   ),
   'townResidentialShare',
-  ...towns.flatMap((town) =>
-    (town.budget?.appropriations ?? []).map((line): NumberMetricId => `townCategory:${line.category}`),
+  ...new Set(
+    towns.flatMap((town) =>
+      (town.budget?.appropriations ?? []).map((line): NumberMetricId => `townCategory:${line.category}`),
+    ),
   ),
   'housingShareOfTaxBase',
   'homesShareOfHousingTax',

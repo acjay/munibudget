@@ -13,11 +13,15 @@
  * Some money moves between them, such as reserves sent to pay debt. The budget prints those transfers
  * as "Deduct" lines and prints a total net of them, which the site uses, so each dollar is counted
  * once. The grouped spending must add up to that printed total, or `schoolBudgetFrom` throws.
+ *
+ * An account that the site does not know is counted as `other`, and reported, so that a new kind of cost does
+ * not keep a town off the site.
  */
 
 import { z } from 'zod';
 
 import type { SourceId } from './sources.ts';
+import type { ReportUnknown } from './unknownItems.ts';
 import {
   LAST_GRADE_OF_HIGH_SCHOOL,
   type BudgetCategoryTotal,
@@ -70,7 +74,9 @@ const SPENDING_CATEGORY_BY_ACCOUNT_PREFIX: [string, SchoolSpendingCategory][] = 
   ['11-000-252', 'administration'],
   ['11-000-26', 'buildings'],
   ['11-000-270', 'transportation'],
-  // Food services, community programs, and payments to charter schools.
+  // Food services, community programs, payments to charter schools, and transfers out of the operating budget.
+  ['10-610', 'other'],
+  ['20-218-520-930', 'other'],
   ['11-000-310', 'other'],
   ['11-800-330', 'other'],
   ['10-000', 'other'],
@@ -95,11 +101,11 @@ const schoolLineSchema = z.object({
   amount_2025_26: z.number().nullable(),
 });
 
-/** The grades a district teaches, written as "PK-12", read as the last of them. */
-const lastGradeSchema = z
+/** The grades a district teaches, written as "PK-12", with the last of them as a number. */
+const gradesSchema = z
   .string()
-  .transform((grades) => Number(grades.split('-').at(-1)))
-  .pipe(z.number().int().min(1).max(LAST_GRADE_OF_HIGH_SCHOOL));
+  .transform((grades) => ({ label: grades.replace('-', '–'), last: Number(grades.split('-').at(-1)) }))
+  .pipe(z.object({ label: z.string(), last: z.number().int().min(1).max(LAST_GRADE_OF_HIGH_SCHOOL) }));
 
 const perPupilSchema = z.record(z.string(), z.object({ value: z.number() }));
 
@@ -107,10 +113,14 @@ export const schoolDistrictSchema = z.object({
   year: z.string(),
   source: z.string(),
   district: z.string(),
-  grades: lastGradeSchema,
 
-  // Only for a district that several towns share: this town's fraction of the district's levy.
-  town_share: z.object({ value: z.number().positive().max(1), source: z.string() }).optional(),
+  // Null for a district that runs no schools. The file then has a note that says so, and no cost per pupil.
+  grades: gradesSchema.nullable(),
+  no_schools_note: z.string().optional(),
+
+  // Only for a district that several towns share: this town's fraction of the district's levy, which is zero if
+  // the town paid nothing that year.
+  town_share: z.object({ value: z.number().min(0).max(1), source: z.string() }).optional(),
   revenues_general_fund: z.object({
     local_levy_total: z.number(),
     state_aid: z.number(),
@@ -172,10 +182,15 @@ function isOperatingItem(line: SchoolLine): boolean {
 
 /**
  * The district's spending by category, largest first: the operating budget's items grouped by account,
- * with the grant and debt funds as one category each, and transfers between funds taken out. Throws if
- * an account is one the site does not know, or if the categories do not add up to the printed total.
+ * with the grant and debt funds as one category each, and transfers between funds taken out. It counts an
+ * account that the site does not know as `other`, and reports it. Throws if the categories do not add up to the
+ * printed total.
  */
-function spendingOf(district: SchoolDistrict, townName: string): BudgetCategoryTotal<SchoolSpendingCategory>[] {
+function spendingOf(
+  district: SchoolDistrict,
+  townName: string,
+  reportUnknown: ReportUnknown,
+): BudgetCategoryTotal<SchoolSpendingCategory>[] {
   const lines = district.spending_lines;
   const linesByCategory = new Map<SchoolSpendingCategory, { label: string; amount: number }[]>();
 
@@ -195,11 +210,11 @@ function spendingOf(district: SchoolDistrict, townName: string): BudgetCategoryT
     const account = line.account ?? '';
     const category = categoryOfAccount(account);
     if (!category) {
-      throw new Error(`${townName} schools: the account ${account} ("${line.description}") is not one the site knows.`);
+      reportUnknown({ kind: 'school account', name: `${account} ${line.description.trim()}` });
     }
 
     const amount = line.amount_2025_26 ?? 0;
-    add(category, shortLabel(line.description), isDeduction ? -amount : amount);
+    add(category ?? 'other', shortLabel(line.description), isDeduction ? -amount : amount);
   }
 
   add('grantPrograms', GRANTS_TOTAL_LABEL, amountLabeled(lines, GRANTS_TOTAL_LABEL) ?? 0);
@@ -236,11 +251,22 @@ function costPerPupilOf(district: SchoolDistrict, sourceOfPath: SourceOfPath): S
 
 /**
  * The site's `SchoolBudget` for a collected school district. Takes the district's entry, the town's
- * name, for error messages, and a function that gives the source of a file the entry cites. Throws if the spending does not add up to the printed total, or if the
- * revenues the site splits out add up to more than it.
+ * name, for error messages, a function that gives the source of a file the entry cites, and one that is told of
+ * each account the site does not know. Throws if the spending does not add up to the printed total, if the
+ * revenues the site splits out add up to more than it, or if the district has no grades and no note that it
+ * runs no schools.
  */
-export function schoolBudgetFrom(district: SchoolDistrict, townName: string, sourceOfPath: SourceOfPath): SchoolBudget {
-  const spending = spendingOf(district, townName);
+export function schoolBudgetFrom(
+  district: SchoolDistrict,
+  townName: string,
+  sourceOfPath: SourceOfPath,
+  reportUnknown: ReportUnknown,
+): SchoolBudget {
+  if (district.grades === null && district.no_schools_note === undefined) {
+    throw new Error(`${townName} schools: the district has no grades, and no note that it runs no schools.`);
+  }
+
+  const spending = spendingOf(district, townName, reportUnknown);
   const total = spending.reduce((sum, line) => sum + line.amount, 0);
   const generalFund = district.revenues_general_fund;
   const known = generalFund.local_levy_total + generalFund.state_aid + generalFund.fund_balance_and_other_sources;
@@ -250,7 +276,8 @@ export function schoolBudgetFrom(district: SchoolDistrict, townName: string, sou
 
   return {
     district: district.district,
-    lastGrade: district.grades,
+    grades: district.grades?.label ?? null,
+    lastGrade: district.grades?.last ?? null,
     townShare: district.town_share
       ? { value: district.town_share.value, sources: [sourceOfPath(district.town_share.source)] }
       : null,
@@ -265,7 +292,9 @@ export function schoolBudgetFrom(district: SchoolDistrict, townName: string, sou
       other: Math.max(0, total - known),
     },
     spending,
-    enrolled: district.enrollment['On Roll Subtotal']?.['2025-26_estimate'] ?? null,
+
+    // A district that runs no schools prints zero, which costs cannot be divided by.
+    enrolled: district.enrollment['On Roll Subtotal']?.['2025-26_estimate'] || null,
     costPerPupil: costPerPupilOf(district, sourceOfPath),
   };
 }

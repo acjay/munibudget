@@ -80,7 +80,8 @@ export const SCHOOL_SPENDING_LABELS: Record<SchoolSpendingCategory, CategoryLabe
   },
   tuition: {
     name: 'Tuition for students placed elsewhere',
-    description: 'Tuition paid to other schools for students the district places there, mostly for special education.',
+    description:
+      'Tuition paid to other schools for students the district places there: mostly for special education, or, in a district without all the grades, for those it does not teach.',
   },
   studentSupport: {
     name: 'Student support',

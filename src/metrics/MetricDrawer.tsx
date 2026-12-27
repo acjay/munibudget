@@ -38,6 +38,7 @@ import { useMetrics } from './metricContext.ts';
 import {
   formatReading,
   formattedValue,
+  absenceOf,
   metricFor,
   type Metric,
   type MetricReading,
@@ -160,6 +161,11 @@ function TraitComparePanel({ metric }: { metric: TraitMetric }): ReactElement {
   );
 }
 
+/** Text with a capital letter at its start. */
+function capitalized(text: string): string {
+  return `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+}
+
 /** The Compare tab for a number: every town's value, with bars on one scale. */
 function NumberComparePanel({ metric }: { metric: NumberMetric }): ReactElement {
   const { focal, compared } = useMetrics();
@@ -186,7 +192,9 @@ function NumberComparePanel({ metric }: { metric: NumberMetric }): ReactElement 
                 />
               )}
             </span>
-            <span className="metric-compare-value">{reading ? formatReading(metric, reading) : 'Not collected'}</span>
+            <span className="metric-compare-value">
+              {reading ? formatReading(metric, reading) : capitalized(absenceOf(metric.id, town))}
+            </span>
           </li>
         ))}
       </ul>
@@ -240,7 +248,9 @@ function AboutPanel({ metric }: { metric: Metric }): ReactElement {
           </ul>
         </>
       ) : (
-        <p className="note">{focal.place}’s value is not collected yet.</p>
+        <p className="note">
+          {focal.place}: {absenceOf(metric.id, focal)}.
+        </p>
       )}
     </>
   );
@@ -328,7 +338,7 @@ export function MetricDrawer(): ReactElement | null {
             {metric.name}
           </h2>
           <p ref={valueRef} className="metric-drawer-value" tabIndex={-1}>
-            {focal.place}: <strong>{formattedValue(metric, focal) ?? 'not collected'}</strong>
+            {focal.place}: <strong>{formattedValue(metric, focal) ?? absenceOf(metric.id, focal)}</strong>
             {reading && <span className="metric-drawer-year"> · {reading.year}</span>}
           </p>
         </div>

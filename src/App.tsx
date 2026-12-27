@@ -27,8 +27,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } 
 import { z } from 'zod';
 
 import { formatMoneyCompact, formatPercent } from './budget/labels.ts';
-import { isMissingBudget, specialDistrictsLevy } from './budget/townFigures.ts';
-import { parseTowns, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
+import { isMissingBudget, schoolDistrictsOf, specialDistrictsLevy } from './budget/townFigures.ts';
+import { parseTowns, type SchoolBudget, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
 import { nearestTowns } from './data/nearestTowns.ts';
 import townsJson from './data/towns.json';
 import {
@@ -114,6 +114,8 @@ function swapped(comparedKeys: string[], newFocalKey: string, oldFocalKey: strin
 const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, { one: string; several: string }> = {
   fire: { one: 'a fire district tax', several: 'fire district taxes' },
   garbage: { one: 'a garbage district tax', several: 'garbage district taxes' },
+  water: { one: 'a water district tax', several: 'water district taxes' },
+  other: { one: 'a special district tax', several: 'special district taxes' },
   improvement: { one: 'a business improvement district tax', several: 'business improvement district taxes' },
 };
 
@@ -121,16 +123,23 @@ const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, { one: string; several: 
 function districtPhrase(facts: TownFacts): string {
   const kinds = [...new Set(facts.levy.districts.map((district) => district.kind))];
 
-  return kinds
-    .map((kind) => {
-      const count = facts.levy.districts.filter((district) => district.kind === kind).length;
+  const phrases = kinds.map((kind) => {
+    const count = facts.levy.districts.filter((district) => district.kind === kind).length;
 
-      return count === 1 ? DISTRICT_TAX_PHRASES[kind].one : DISTRICT_TAX_PHRASES[kind].several;
-    })
-    .join(' and ');
+    return count === 1 ? DISTRICT_TAX_PHRASES[kind].one : DISTRICT_TAX_PHRASES[kind].several;
+  });
+
+  return NAME_LIST_FORMAT.format(phrases);
 }
 
-/** What the opening says a town's schools cost: the district's budget, the town's share of it, or its school tax. */
+/** What the opening counts of a school district's budget, e.g. "Metuchen’s share (30%) of the budget of …". */
+function countedBudgetPhrase(place: string, { district, townShare }: SchoolBudget): string {
+  return townShare
+    ? `${place}’s share (${formatPercent(townShare.value)}) of the budget of ${district}, which it shares with other towns`
+    : `the budget of ${district}`;
+}
+
+/** What the opening says a town's schools cost: its districts' budgets, the town's share of them, or its school tax. */
 function SchoolsOpening({ facts }: { facts: TownFacts }): ReactElement {
   const schools = facts.schools;
   if (!schools) {
@@ -145,10 +154,12 @@ function SchoolsOpening({ facts }: { facts: TownFacts }): ReactElement {
   return (
     <>
       <MetricValue id="schoolBudgetTotal" />,{' '}
-      {schools.townShare
-        ? `${facts.place}’s share (${formatPercent(schools.townShare.value)}) of the budget of ${schools.district}, which it shares with other towns, for `
+      {schools.townShare || facts.regionalSchools
+        ? `${NAME_LIST_FORMAT.format(schoolDistrictsOf(facts).map((district) => countedBudgetPhrase(facts.place, district)))}, for `
         : 'the school district’s budget for '}
       {schools.schoolYear}
+      {schools.lastGrade === null &&
+        '. The district runs no schools, and pays other districts to teach the town’s students'}
     </>
   );
 }
@@ -317,6 +328,7 @@ function App(): ReactElement {
               {facts.budget ? (
                 <>
                   <MetricValue id="townBudgetTotal" />, the town’s budget for {facts.budget.year}
+                  {facts.budget.introducedNote && ', as introduced rather than as adopted'}
                 </>
               ) : (
                 `${formatMoneyCompact(facts.levy.town + facts.levy.library)} in property tax for ${facts.levy.year}; the town’s whole budget is not collected yet`
@@ -325,6 +337,7 @@ function App(): ReactElement {
             <li>
               <strong>County:</strong> <MetricValue id="countyLevyTotal" />, {facts.place}’s share of {facts.county}{' '}
               County’s property tax in {facts.levy.year}
+              {facts.levy.countyStateAid > 0 && ', after state aid that pays part of it'}
             </li>
             {hasDistricts && (
               <li>
@@ -346,11 +359,19 @@ function App(): ReactElement {
 
           <section>
             <h2>What would it cost me?</h2>
-            <p className="lede">
-              Enter what something would cost the town each year, such as staffing the park restrooms, to see what it
-              comes to on the average home’s bill.
-            </p>
-            <CostCalculator averageHomeShare={facts.typicalHome.shareOfLevy} year={facts.typicalHome.year} />
+            {facts.typicalHome.shareOfLevy === null ? (
+              <p className="note">
+                {facts.typicalHome.note} So this page cannot work out what a new cost would come to on one.
+              </p>
+            ) : (
+              <>
+                <p className="lede">
+                  Enter what something would cost the town each year, such as staffing the park restrooms, to see what
+                  it comes to on the average home’s bill.
+                </p>
+                <CostCalculator averageHomeShare={facts.typicalHome.shareOfLevy} year={facts.typicalHome.year} />
+              </>
+            )}
           </section>
 
           <Sources facts={facts} />
