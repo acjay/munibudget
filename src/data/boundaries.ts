@@ -18,9 +18,6 @@ export type TownShape = {
   /** Its outline, as an SVG path. */
   path: string;
   bounds: Bounds;
-
-  /** The point inside it that is farthest from its edges, where its name fits best, and that distance. */
-  middle: { x: number; y: number; room: number };
 };
 
 export type TownMap = {
@@ -41,7 +38,6 @@ const townMapSchema = z.object({
       stateCode: z.string(),
       path: z.string(),
       bounds: z.tuple([z.number(), z.number(), z.number(), z.number()]),
-      middle: z.object({ x: z.number(), y: z.number(), room: z.number() }),
     }),
   ),
   countyBorders: z.string(),

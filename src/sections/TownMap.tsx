@@ -3,7 +3,8 @@
  * viewing it, comparing it, or could. Its main pieces:
  *
  * - **The shapes,** with the borders between counties drawn over them.
- * - **The names,** of counties on the state's map and of towns on a county's, where they fit.
+ * - **The names** (see `MapNames.tsx`), of every county on the state's map, and of the towns that have room on a
+ *   county's. The towns that the reader chose always have a name.
  * - **The bar** under the map: what the shades mean and, once the reader taps a town, its name, with a button
  *   to view it.
  *
@@ -21,8 +22,9 @@
 import { useLayoutEffect, useMemo, useRef, useState, type PointerEvent, type ReactElement } from 'react';
 
 import { boundsOfTowns, type TownMap as TownMapData, type TownShape } from '../data/boundaries.ts';
-import { shortName, type Municipality } from '../data/municipalityDirectory.ts';
+import type { Municipality } from '../data/municipalityDirectory.ts';
 import type { TownFacts } from '../data/townFacts.ts';
+import { MapNames } from './MapNames.tsx';
 
 /** What a town is to the reader, which its shade shows. */
 type TownStatus = 'viewing' | 'compared' | 'available' | 'unavailable';
@@ -37,15 +39,6 @@ const STATUS_LABELS: Record<TownStatus, string> = {
 
 /** The room, in pixels, between the shapes that the map zooms to and its edges. */
 const MARGIN = 14;
-
-/** About how wide a letter of a name is, in pixels, to tell whether a name fits. */
-const LETTER_WIDTH = 6;
-
-/** How much wider than the largest circle inside a town its name can be, as most towns are longer than that circle. */
-const NAME_OVERHANG = 1.5;
-
-/** The height of a line of names, in pixels. */
-const NAME_HEIGHT = 13;
 
 type TownMapProps = {
   map: TownMapData;
@@ -71,22 +64,6 @@ type TownMapProps = {
   onView: (key: string) => void;
   onToggleCompared: (key: string) => void;
 };
-
-/** A name on the map, centered on a point in pixels. */
-type MapName = { key: string; text: string; x: number; y: number; isViewing: boolean };
-
-/** Leaves out each name that would overlap one before it, so the names that matter most come first. */
-function withoutOverlaps(names: MapName[]): MapName[] {
-  return names.reduce<MapName[]>((placed, name) => {
-    const isOverlapping = placed.some(
-      (other) =>
-        Math.abs(other.y - name.y) < NAME_HEIGHT &&
-        Math.abs(other.x - name.x) < ((other.text.length + name.text.length) * LETTER_WIDTH) / 2,
-    );
-
-    return isOverlapping ? placed : [...placed, name];
-  }, []);
-}
 
 export function TownMap({
   map,
@@ -153,12 +130,15 @@ export function TownMap({
     // The viewed town always stands out, as the place to look from.
     const isFaded = (isOutside || isUnmatched) && shape.stateCode !== focal.stateCode;
 
+    // In the county, one town is under the mouse. Elsewhere, all of a county's towns are.
+    const isHovered = hoveredCounty === null && hovered?.municipality.stateCode === shape.stateCode;
+
     return [
       'map-town',
       `is-${statusOf(shape.stateCode)}`,
       isFaded ? 'is-faded' : '',
       isOutside ? 'is-outside' : '',
-      countyOfShape === hoveredCounty ? 'is-in-hovered-county' : '',
+      countyOfShape === hoveredCounty || isHovered ? 'is-hovered' : '',
     ].join(' ');
   }
 
@@ -173,46 +153,10 @@ export function TownMap({
   const offsetX = size.width / 2 - ((left + right) / 2) * scale;
   const offsetY = size.height / 2 - ((top + bottom) / 2) * scale;
 
-  /** The names that fit: the counties', or those of the towns in the county, with the viewed town's always. */
-  function namesToShow(): MapName[] {
-    if (county === null) {
-      return [...new Set(directory.map((municipality) => municipality.county))].flatMap((name) => {
-        const [countyLeft, countyTop, countyRight, countyBottom] = boundsOfTowns(map, shapesOfCounty(name));
-        if ((countyRight - countyLeft) * scale < name.length * LETTER_WIDTH) {
-          return [];
-        }
-
-        const x = ((countyLeft + countyRight) / 2) * scale + offsetX;
-        const y = ((countyTop + countyBottom) / 2) * scale + offsetY;
-
-        return [{ key: name, text: name, x, y, isViewing: false }];
-      });
-    }
-
-    return shapesOfCounty(county).flatMap((shape) => {
-      const municipality = municipalityByCode.get(shape.stateCode);
-      const isViewing = shape.stateCode === focal.stateCode;
-      const text = municipality ? shortName(municipality) : '';
-      const roomForName = shape.middle.room * 2 * scale * NAME_OVERHANG;
-      if (!isViewing && text.length * LETTER_WIDTH > roomForName) {
-        return [];
-      }
-
-      return [
-        {
-          key: shape.stateCode,
-          text,
-          x: shape.middle.x * scale + offsetX,
-          y: shape.middle.y * scale + offsetY,
-          isViewing,
-        },
-      ];
-    });
-  }
-
   /** The municipality whose shape an event happened on, if it was on one. */
   function municipalityAt(event: { target: EventTarget }): Municipality | undefined {
-    const code = event.target instanceof SVGElement ? event.target.dataset.code : undefined;
+    const code =
+      event.target instanceof SVGElement ? event.target.closest<SVGElement>('[data-code]')?.dataset.code : undefined;
 
     return code === undefined ? undefined : municipalityByCode.get(code);
   }
@@ -288,15 +232,20 @@ export function TownMap({
                 ))}
                 <path className="map-county-borders" d={map.countyBorders} />
               </g>
-              <g key={county ?? 'state'} className="map-names">
-                {withoutOverlaps(
-                  namesToShow().sort((one, other) => Number(other.isViewing) - Number(one.isViewing)),
-                ).map((name) => (
-                  <text key={name.key} x={name.x} y={name.y} className={name.isViewing ? 'is-viewing' : undefined}>
-                    {name.text}
-                  </text>
-                ))}
-              </g>
+              <MapNames
+                key={county ?? 'state'}
+                map={map}
+                directory={directory}
+                towns={towns}
+                focal={focal}
+                compared={compared}
+                county={county}
+                width={size.width}
+                height={size.height}
+                scale={scale}
+                offsetX={offsetX}
+                offsetY={offsetY}
+              />
             </>
           )}
         </svg>

@@ -1045,16 +1045,10 @@ html:has(.chooser[open]) {
   opacity: 0.4;
 }
 
-/* A county that a click would open. */
-.map-town.is-in-hovered-county {
-  opacity: 0.75;
-}
-
-@media (hover: hover) {
-  .is-county .map-town:not(.is-outside):hover {
-    stroke: var(--text-primary);
-    stroke-width: 2;
-  }
+/* What a click would choose: the town under the mouse, or all of another county's towns. */
+.map-town.is-hovered {
+  fill: var(--series-4);
+  opacity: 1;
 }
 
 .map-county-borders {
@@ -1071,7 +1065,6 @@ html:has(.chooser[open]) {
   stroke-width: 3px;
   stroke-linejoin: round;
   paint-order: stroke;
-  font-size: 11px;
   text-anchor: middle;
   dominant-baseline: central;
   pointer-events: none;
@@ -1079,6 +1072,26 @@ html:has(.chooser[open]) {
 
 .map-names text.is-viewing {
   font-weight: 700;
+}
+
+/* A name beside the map, which stands for its shape. */
+.map-names text[data-code] {
+  pointer-events: auto;
+}
+
+.map-leader {
+  stroke: var(--text-secondary);
+  fill: var(--text-secondary);
+  pointer-events: none;
+}
+
+.map-leader .map-leader-halo {
+  stroke: var(--surface);
+  stroke-width: 3px;
+}
+
+.map-leader circle {
+  stroke: var(--surface);
 }
 
 /* The names wait for the zoom, which moves the shapes and not them. */
