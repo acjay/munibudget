@@ -445,6 +445,7 @@ const DISTRICT_KIND_WORDS: [string, SpecialDistrictKind][] = [
   ['water', 'water'],
   ['improv', 'improvement'],
   ['special imp', 'improvement'],
+  ['spec. imp', 'improvement'],
   ['business imp', 'improvement'],
 ];
 

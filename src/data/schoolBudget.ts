@@ -294,7 +294,10 @@ export function schoolBudgetFrom(
     spending,
 
     // A district that runs no schools prints zero, which costs cannot be divided by.
-    enrolled: district.enrollment['On Roll Subtotal']?.['2025-26_estimate'] || null,
+
+    // A district that runs no schools can still print the students that it pays other districts to teach. They are
+    // not its own, so there is no cost per student to work out from them.
+    enrolled: district.grades === null ? null : district.enrollment['On Roll Subtotal']?.['2025-26_estimate'] || null,
     costPerPupil: costPerPupilOf(district, sourceOfPath),
   };
 }

@@ -284,6 +284,7 @@ describe('towns outside Middlesex County', () => {
     expect(names).toEqual([
       ['washington-township-burlington', 'Washington Township (Burlington)'],
       ['washington-township-gloucester', 'Washington Township (Gloucester)'],
+      ['washington-township-morris', 'Washington Township (Morris)'],
     ]);
     expect(new Set(towns.map((town) => town.place)).size).toBe(towns.length);
   });
