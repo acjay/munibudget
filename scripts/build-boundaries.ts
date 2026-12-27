@@ -80,51 +80,6 @@ function boundsOf(points: Position[]): TownShape['bounds'] {
   return [Math.min(...horizontal), Math.min(...vertical), Math.max(...horizontal), Math.max(...vertical)];
 }
 
-/** How many points across, and down, are tried to find a shape's middle. */
-const MIDDLE_GRID_STEPS = 24;
-
-/** The square of the distance from a point to the segment between two others. */
-function squaredDistanceToSegment([x, y]: Position, [startX, startY]: Position, [endX, endY]: Position): number {
-  const [alongX, alongY] = [endX - startX, endY - startY];
-  const squaredLength = alongX ** 2 + alongY ** 2;
-  const nearest = squaredLength === 0 ? 0 : ((x - startX) * alongX + (y - startY) * alongY) / squaredLength;
-  const fraction = Math.min(1, Math.max(0, nearest));
-
-  return (x - startX - fraction * alongX) ** 2 + (y - startY - fraction * alongY) ** 2;
-}
-
-/**
- * The point inside a shape, of a grid laid over it, that is farthest from its edges. A town's name is drawn
- * there, because the center of the box around a town can be in another town that it surrounds.
- */
-function middleOf(rings: Position[][]): TownShape['middle'] {
-  const [left, top, right, bottom] = boundsOf(rings.flat());
-  const edges = rings.flatMap((ring) => ring.slice(1).map((end, index): [Position, Position] => [ring[index], end]));
-  let best = { x: Math.round((left + right) / 2), y: Math.round((top + bottom) / 2), room: 0 };
-  for (let column = 1; column < MIDDLE_GRID_STEPS; column += 1) {
-    for (let row = 1; row < MIDDLE_GRID_STEPS; row += 1) {
-      const x = left + ((right - left) * column) / MIDDLE_GRID_STEPS;
-      const y = top + ((bottom - top) * row) / MIDDLE_GRID_STEPS;
-
-      // A line from the point to the right crosses the edges an odd number of times if the point is inside.
-      const crossings = edges.filter(
-        ([[startX, startY], [endX, endY]]) =>
-          startY > y !== endY > y && x < startX + ((endX - startX) * (y - startY)) / (endY - startY),
-      ).length;
-      if (crossings % 2 === 0) {
-        continue;
-      }
-
-      const room = Math.sqrt(Math.min(...edges.map(([start, end]) => squaredDistanceToSegment([x, y], start, end))));
-      if (room > best.room) {
-        best = { x: Math.round(x), y: Math.round(y), room: Math.round(room) };
-      }
-    }
-  }
-
-  return best;
-}
-
 export function buildTownMap(json: unknown, municipalities: Municipality[]): TownMap {
   const boundaries = boundariesSchema.parse(json);
   const countyByCode = new Map(municipalities.map(({ stateCode, county }) => [stateCode, county]));
@@ -175,7 +130,6 @@ export function buildTownMap(json: unknown, municipalities: Municipality[]): Tow
         .map((ring) => linePath(ring, true))
         .join(''),
       bounds: boundsOf(polygons.flat(2)),
-      middle: middleOf(polygons.flat()),
     };
   });
 
