@@ -721,6 +721,7 @@ h3.subsection {
 .chooser input:focus-visible,
 .chooser select:focus-visible,
 .metric-drawer button:focus-visible,
+.metric-drawer a:focus-visible,
 .body-card-more:focus-visible {
   outline: 2px solid var(--series-1);
   outline-offset: 2px;
@@ -1530,6 +1531,10 @@ html:has(.chooser[open]) {
   font-size: 0.95rem;
 }
 
+.metric-drawer-value:focus {
+  outline: none;
+}
+
 .metric-drawer-year {
   color: var(--text-secondary);
   font-size: 0.85rem;
@@ -1606,6 +1611,16 @@ html:has(.chooser[open]) {
 /* A fact that is a word has no bar, so its value follows the town's name. */
 .metric-compare-row.is-trait {
   grid-template-columns: minmax(6.5rem, 30%) 1fr;
+}
+
+.metric-compare-link {
+  color: inherit;
+  text-decoration-color: color-mix(in srgb, var(--text-primary) 35%, transparent);
+  text-underline-offset: 0.2em;
+}
+
+.metric-compare-link:hover {
+  text-decoration-color: currentColor;
 }
 
 .metric-compare-track {

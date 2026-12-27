@@ -96,6 +96,20 @@ function townFromAddress(): TownFacts {
   return TOWNS.find((town) => town.key === key) ?? TOWNS.find((town) => town.key === DEFAULT_TOWN_KEY) ?? TOWNS[0];
 }
 
+/** The page's address for a focal town and the towns it is compared with. */
+function addressOf(focalKey: string, comparedKeys: string[]): string {
+  const url = new URL(window.location.href);
+  url.searchParams.set(TOWN_PARAMETER, focalKey);
+  url.searchParams.set(COMPARE_PARAMETER, comparedKeys.join(','));
+
+  return url.href;
+}
+
+/** The compared towns' keys after one of them swaps places with the focal town. */
+function swapped(comparedKeys: string[], newFocalKey: string, oldFocalKey: string): string[] {
+  return comparedKeys.map((key) => (key === newFocalKey ? oldFocalKey : key));
+}
+
 /** What each kind of special district's tax is for, as the opening says it. */
 const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, { one: string; several: string }> = {
   fire: { one: 'a fire district tax', several: 'fire district taxes' },
@@ -157,12 +171,22 @@ function App(): ReactElement {
 
   // Keep the address in step with the chosen towns, so the page can be linked to and reloaded.
   useEffect(() => {
-    const url = new URL(window.location.href);
-    url.searchParams.set(TOWN_PARAMETER, facts.key);
-    url.searchParams.set(COMPARE_PARAMETER, comparedKeys.join(','));
-    window.history.replaceState(null, '', url);
+    window.history.replaceState(null, '', addressOf(facts.key, comparedKeys));
     document.title = `${facts.place}: munibudget`;
   }, [facts, comparedKeys]);
+
+  // Back and Forward move between the towns that links in the drawer led to.
+  useEffect(() => {
+    function handlePopState(): void {
+      const town = townFromAddress();
+      setFacts(town);
+      setComparedKeys(comparedFromAddress(town));
+    }
+
+    window.addEventListener('popstate', handlePopState);
+
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
 
   function viewTown(key: string): void {
     const town = TOWNS.find((candidate) => candidate.key === key);
@@ -173,11 +197,7 @@ function App(): ReactElement {
     // While the comparison is the default one, it follows the focal town. Once the reader has chosen the
     // compared towns they stay, and one that becomes the focal town swaps places with the old focal town.
     const isDefaultComparison = [...comparedKeys].sort().join() === defaultCompared(facts).sort().join();
-    setComparedKeys(
-      isDefaultComparison
-        ? defaultCompared(town)
-        : comparedKeys.map((comparedKey) => (comparedKey === town.key ? facts.key : comparedKey)),
-    );
+    setComparedKeys(isDefaultComparison ? defaultCompared(town) : swapped(comparedKeys, town.key, facts.key));
     setFacts(town);
   }
 
@@ -197,9 +217,30 @@ function App(): ReactElement {
   }, []);
 
   const closeMetric = useCallback((): void => {
+    // After a switch to another town, the number that opened the drawer is gone, but the new town's page can
+    // have the same number, which is marked as pressed while the drawer shows it.
+    const trigger = metricTriggerRef.current?.isConnected
+      ? metricTriggerRef.current
+      : document.querySelector<HTMLElement>('.metric-value[aria-pressed="true"]');
     setSelectedMetric(null);
-    metricTriggerRef.current?.focus();
+    trigger?.focus();
   }, []);
+
+  const addressOfCompared = useCallback(
+    (town: TownFacts): string => addressOf(town.key, swapped(comparedKeys, town.key, facts.key)),
+    [comparedKeys, facts],
+  );
+
+  // The same towns stay in the comparison, even if it is the default one, so the reader does not lose the
+  // rows that they were reading.
+  const visitCompared = useCallback(
+    (town: TownFacts): void => {
+      window.history.pushState(null, '', addressOfCompared(town));
+      setComparedKeys(swapped(comparedKeys, town.key, facts.key));
+      setFacts(town);
+    },
+    [addressOfCompared, comparedKeys, facts],
+  );
 
   const compared = useMemo(
     () =>
@@ -216,8 +257,10 @@ function App(): ReactElement {
       selected: selectedMetric,
       openMetric,
       closeMetric,
+      addressOfCompared,
+      visitCompared,
     }),
-    [facts, compared, selectedMetric, openMetric, closeMetric],
+    [facts, compared, selectedMetric, openMetric, closeMetric, addressOfCompared, visitCompared],
   );
 
   const hasDistricts = specialDistrictsLevy(facts) > 0;
