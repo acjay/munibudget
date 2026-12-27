@@ -1045,8 +1045,13 @@ html:has(.chooser[open]) {
   opacity: 0.4;
 }
 
+/* A county that a click would open. */
+.map-town.is-in-hovered-county {
+  opacity: 0.75;
+}
+
 @media (hover: hover) {
-  .is-county .map-town:hover {
+  .is-county .map-town:not(.is-outside):hover {
     stroke: var(--text-primary);
     stroke-width: 2;
   }

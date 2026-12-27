@@ -11,8 +11,9 @@
  *
  * The map shows the whole state, where towns are too small to tap, so tapping anywhere chooses a county.
  * The map then zooms to the county. There, tapping a town that the site has data for adds it to the
- * comparison or removes it, as in the listing. Towns in the counties around it can be tapped too, and are
- * fainter. A mouse over a town shows its name.
+ * comparison or removes it, as in the listing. The counties around it are fainter, and tapping anywhere in one
+ * zooms to it. A mouse shows the name of what a tap would choose: a town in the county, or another county,
+ * whose towns all stand out together.
  *
  * The map is hidden from screen readers and the keyboard, because the listing beside it does the same.
  */
@@ -104,8 +105,8 @@ export function TownMap({
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
 
-  // The name under the mouse, at a point in pixels, and the state code of the town that was last tapped.
-  const [hovered, setHovered] = useState<{ text: string; x: number; y: number } | null>(null);
+  // The municipality under the mouse, at a point in pixels, and the state code of the town that was last tapped.
+  const [hovered, setHovered] = useState<{ municipality: Municipality; x: number; y: number } | null>(null);
   const [tappedCode, setTappedCode] = useState<string | null>(null);
 
   useLayoutEffect(() => {
@@ -140,15 +141,25 @@ export function TownMap({
     return townByCode.has(code) ? 'available' : 'unavailable';
   }
 
+  // The county that a tap would zoom to, if the mouse is over one.
+  const hoveredCounty = hovered && hovered.municipality.county !== county ? hovered.municipality.county : null;
+
   /** The class names that shade a shape. */
   function shapeClass(shape: TownShape): string {
-    const isOutside = county !== null && municipalityByCode.get(shape.stateCode)?.county !== county;
+    const countyOfShape = municipalityByCode.get(shape.stateCode)?.county;
+    const isOutside = county !== null && countyOfShape !== county;
     const isUnmatched = matchingCodes !== null && !matchingCodes.has(shape.stateCode);
 
     // The viewed town always stands out, as the place to look from.
     const isFaded = (isOutside || isUnmatched) && shape.stateCode !== focal.stateCode;
 
-    return `map-town is-${statusOf(shape.stateCode)}${isFaded ? ' is-faded' : ''}`;
+    return [
+      'map-town',
+      `is-${statusOf(shape.stateCode)}`,
+      isFaded ? 'is-faded' : '',
+      isOutside ? 'is-outside' : '',
+      countyOfShape === hoveredCounty ? 'is-in-hovered-county' : '',
+    ].join(' ');
   }
 
   // Fit the state, or the county, in the middle of the space there is.
@@ -217,7 +228,7 @@ export function TownMap({
 
     const box = event.currentTarget.getBoundingClientRect();
     setHovered({
-      text: county === null ? `${municipality.county} County` : municipality.name,
+      municipality,
       x: event.clientX - box.left,
       y: event.clientY - box.top,
     });
@@ -229,7 +240,7 @@ export function TownMap({
       return;
     }
 
-    if (county === null) {
+    if (municipality.county !== county) {
       setHovered(null);
       setTappedCode(null);
       onChooseCounty(municipality.county);
@@ -244,7 +255,9 @@ export function TownMap({
     }
   }
 
-  const tapped = tappedCode === null || county === null ? undefined : municipalityByCode.get(tappedCode);
+  // The listing can move to another county, which leaves the town that was tapped behind.
+  const lastTapped = tappedCode === null ? undefined : municipalityByCode.get(tappedCode);
+  const tapped = lastTapped?.county === county ? lastTapped : undefined;
   const tappedTown = tapped && townByCode.get(tapped.stateCode);
   const tappedNote = tapped
     ? (unavailableReason(tappedTown) ?? (statusOf(tapped.stateCode) === 'compared' ? 'Compared' : 'Not compared'))
@@ -294,7 +307,7 @@ export function TownMap({
         )}
         {hovered && (
           <div className="town-map-tooltip" aria-hidden="true" style={{ left: hovered.x, top: hovered.y }}>
-            {hovered.text}
+            {hoveredCounty === null ? hovered.municipality.name : `${hoveredCounty} County`}
           </div>
         )}
       </div>
@@ -317,7 +330,11 @@ export function TownMap({
             )}
           </>
         ) : (
-          <p>{county === null ? 'Choose a county to see its towns.' : 'Choose a town to compare it.'}</p>
+          <p>
+            {county === null
+              ? 'Choose a county to see its towns.'
+              : 'Choose a town to compare it, or another county to open it.'}
+          </p>
         )}
       </div>
       <ul className="town-map-key" aria-hidden="true">
