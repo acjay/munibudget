@@ -254,6 +254,19 @@ describe('a town whose file has an error', () => {
   });
 });
 
+describe('a town with notes on its data', () => {
+  it('shows a note on a topic the site does not know, rather than leaving the town out', () => {
+    const text = 'The library closed in 2024.';
+    const town = madeUpTown({ data_notes: [{ topic: 'library', kind: 'context', importance: 'major', text }] });
+
+    expect(town.dataNotes).toEqual([{ topic: 'other', importance: 'major', text }]);
+  });
+
+  it('reads a file from before there were notes', () => {
+    expect(madeUpTown({ data_notes: undefined }).dataNotes).toEqual([]);
+  });
+});
+
 describe('nearestTowns', () => {
   /** A town at a point, on the line of longitude through Metuchen. */
   function townAt(key: string, latitude: number | null): TownFacts {

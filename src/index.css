@@ -466,10 +466,14 @@ section {
   color: var(--text-secondary);
 }
 
-.gap-list {
+.data-notes {
   max-width: 44rem;
   margin: 0;
   padding-left: 1.25rem;
+}
+
+.data-notes li + li {
+  margin-top: 0.35rem;
 }
 
 /* The debt meter: the track is the state's limit, and the fill is the town's share of it. */

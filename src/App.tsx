@@ -13,7 +13,8 @@
  * 4. Where the property tax goes: the schools, the town, the county and the library.
  * 5. Measures for comparing towns: tax base per resident, and debt.
  * 6. What a new cost would come to on the average home's bill.
- * 7. Where the figures came from, and what is missing.
+ * 7. Notes on what is missing, out of date or unusual in the town's data.
+ * 8. Where the figures came from.
  *
  * The chosen town is the focal town. The header's button opens the town chooser (see `TownChooser`),
  * for changing the focal town and choosing up to ten towns to compare it with. Everything underlined on the page can be tapped: it opens a drawer at the bottom
@@ -41,6 +42,7 @@ import { MetricDrawer } from './metrics/MetricDrawer.tsx';
 import { MetricValue } from './metrics/MetricValue.tsx';
 import type { MetricId } from './metrics/metrics.ts';
 import { CostCalculator } from './sections/CostCalculator.tsx';
+import { DataNotes } from './sections/DataNotes.tsx';
 import { Measures } from './sections/Measures.tsx';
 import { PerResident } from './sections/PerResident.tsx';
 import { PropertyTax } from './sections/PropertyTax.tsx';
@@ -462,6 +464,7 @@ function App(): ReactElement {
             )}
           </section>
 
+          <DataNotes facts={facts} />
           <Sources facts={facts} />
         </div>
       </main>
