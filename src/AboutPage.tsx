@@ -26,16 +26,10 @@ export function AboutPage(): ReactElement {
           </p>
         </div>
         <h1>About</h1>
-
-        {/* Placeholder text, until the project's description is written. */}
         <p className="lede opening">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-          magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo
-          consequat.
-        </p>
-        <p className="lede opening">
-          Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
-          Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+          Munibudget is a project to present the finances of New Jersey towns in a way that regular people can
+          understand. The goal is to make it easy to see where the funding for our local services comes from, how it is
+          spent, and how New Jersey towns compare.
         </p>
       </header>
 
