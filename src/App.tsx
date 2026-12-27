@@ -23,7 +23,7 @@
  * so a link opens the same view.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { z } from 'zod';
 
 import { formatMoneyCompact, formatPercent } from './budget/labels.ts';
@@ -110,6 +110,58 @@ function swapped(comparedKeys: string[], newFocalKey: string, oldFocalKey: strin
   return comparedKeys.map((key) => (key === newFocalKey ? oldFocalKey : key));
 }
 
+/** What marks each element on the page that shows the metric in the drawer: a number, a bar or a diagram's label. */
+const SELECTED_METRIC_SELECTOR = '.viz-root [aria-pressed="true"]:is(.metric-value, .flow-node, .bar-row)';
+
+/** The elements that show the metric in the drawer, from the top of the page down. The same metric can be in several places. */
+function selectedMetricElements(): (HTMLElement | SVGElement)[] {
+  return [...document.querySelectorAll<HTMLElement | SVGElement>(SELECTED_METRIC_SELECTOR)];
+}
+
+/** The page's sections, which are the same and in the same order for every town. */
+function pageSections(): Element[] {
+  return [...document.querySelectorAll('.viz-root section')];
+}
+
+/**
+ * Where the number that opened the drawer is in the window, to put it back there on another town's page. Distances
+ * are from the top of the window, in pixels.
+ */
+type MetricPosition = {
+  /** The number's place among the elements that show the same metric, and its distance. */
+  index: number;
+  top: number;
+
+  /** The place of the section that has the number, for a town whose page lacks it; -1 above the sections. */
+  sectionIndex: number;
+  sectionTop: number;
+};
+
+/**
+ * The position of the element that opened the drawer, or of the first one that shows the same metric. If this page
+ * has none, it is the last known position, with its section where that is now; null if there is none.
+ */
+function positionOfMetric(trigger: Element | null, last: MetricPosition | null): MetricPosition | null {
+  const elements = selectedMetricElements();
+  const sections = pageSections();
+  if (elements.length === 0) {
+    return last && { ...last, sectionTop: sections[last.sectionIndex]?.getBoundingClientRect().top ?? 0 };
+  }
+
+  const index = Math.max(
+    elements.findIndex((element) => element === trigger),
+    0,
+  );
+  const sectionIndex = sections.findIndex((section) => section.contains(elements[index]));
+
+  return {
+    index,
+    top: elements[index].getBoundingClientRect().top,
+    sectionIndex,
+    sectionTop: sections[sectionIndex]?.getBoundingClientRect().top ?? 0,
+  };
+}
+
 /** What each kind of special district's tax is for, as the opening says it. */
 const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, { one: string; several: string }> = {
   fire: { one: 'a fire district tax', several: 'fire district taxes' },
@@ -180,6 +232,11 @@ function App(): ReactElement {
   // The number that opened the drawer, so that closing it can return keyboard focus there.
   const metricTriggerRef = useRef<HTMLElement | SVGElement | null>(null);
 
+  // Where the number in the drawer was at the last switch to another town, and whether the page is yet to be scrolled
+  // to put it back there.
+  const metricPositionRef = useRef<MetricPosition | null>(null);
+  const shouldKeepPositionRef = useRef(false);
+
   // Keep the address in step with the chosen towns, so the page can be linked to and reloaded.
   useEffect(() => {
     window.history.replaceState(null, '', addressOf(facts.key, comparedKeys));
@@ -222,6 +279,35 @@ function App(): ReactElement {
     });
   }
 
+  // The new town's sections can be longer or shorter, so scroll the number that opened the drawer back to where
+  // it was in the window. A microtask runs after the diagram has measured itself, which can change its height, and
+  // still before the browser draws the page.
+  useLayoutEffect(() => {
+    const position = metricPositionRef.current;
+    if (!position || !shouldKeepPositionRef.current) {
+      return;
+    }
+
+    shouldKeepPositionRef.current = false;
+
+    queueMicrotask(() => {
+      const elements = selectedMetricElements();
+      if (elements.length === 0) {
+        const section = pageSections()[position.sectionIndex];
+        const distance = section ? section.getBoundingClientRect().top - position.sectionTop : 0;
+        window.scrollBy({ top: distance, behavior: 'instant' });
+
+        return;
+      }
+
+      // The new page can have the number in fewer places. The element becomes the trigger, so that the next switch,
+      // and closing the drawer, start from it.
+      const element = elements[Math.min(position.index, elements.length - 1)];
+      metricTriggerRef.current = element;
+      window.scrollBy({ top: element.getBoundingClientRect().top - position.top, behavior: 'instant' });
+    });
+  }, [facts]);
+
   const openMetric = useCallback((id: MetricId, trigger: HTMLElement | SVGElement | null): void => {
     metricTriggerRef.current = trigger;
     setSelectedMetric(id);
@@ -246,6 +332,8 @@ function App(): ReactElement {
   // rows that they were reading.
   const visitCompared = useCallback(
     (town: TownFacts): void => {
+      metricPositionRef.current = positionOfMetric(metricTriggerRef.current, metricPositionRef.current);
+      shouldKeepPositionRef.current = true;
       window.history.pushState(null, '', addressOfCompared(town));
       setComparedKeys(swapped(comparedKeys, town.key, facts.key));
       setFacts(town);

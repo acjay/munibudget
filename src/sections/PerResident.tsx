@@ -67,7 +67,7 @@ import { SourceLine } from './notes.tsx';
  * label on the right ("Schools $4,043 62%"), each with its share of the total, and the bands between.
  */
 const DIAGRAM_MIN_WIDTH = 520;
-const DIAGRAM_LEFT_LABEL_ROOM = 270;
+const DIAGRAM_LEFT_LABEL_ROOM = 285;
 const DIAGRAM_RIGHT_LABEL_ROOM = 150;
 
 type PerResidentProps = {
@@ -101,6 +101,18 @@ function nodeOfMetric(metric: MetricId | null): string | null {
   }
 
   return null;
+}
+
+/** The body whose detail, below the cards, is the only place on the page that has a metric; null for other metrics. */
+function bodyWithDetail(metric: MetricId | null): SpendingBody | null {
+  if (metric?.startsWith('townCategory:')) {
+    return 'town';
+  }
+
+  const isInSchools =
+    metric?.startsWith('schoolCategory:') || metric === 'schoolCountedPerStudent' || metric === 'schoolOtherPerStudent';
+
+  return isInSchools ? 'schools' : null;
 }
 
 /** What each kind of special district in this section pays for. */
@@ -193,15 +205,24 @@ function BodyCard({ body, name, shareOfTotal, summary, isOpen, panelId, onToggle
 export function PerResident({ facts }: PerResidentProps): ReactElement {
   const residentialToggleId = useId();
   const panelId = useId();
-  const [openBody, setOpenBody] = useState<SpendingBody | null>(null);
+  const { selected, openMetric } = useMetrics();
+
+  // After a switch to another town, the detail that has the number in the drawer opens again.
+  const [openBody, setOpenBody] = useState<SpendingBody | null>(() => bodyWithDetail(selected));
+  const lastOpenBodyRef = useRef(openBody);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  // On a phone the cards are stacked, so the panel opens below them all: bring it into view.
+  // On a phone the cards are stacked, so the panel opens below them all: bring it into view. One that is open from
+  // the start stays where it is, because the page then keeps the number in the drawer in place.
   useEffect(() => {
+    if (lastOpenBodyRef.current === openBody) {
+      return;
+    }
+
+    lastOpenBodyRef.current = openBody;
     panelRef.current?.scrollIntoView({ block: 'nearest' });
   }, [openBody]);
   const [shouldHighlightResidential, setShouldHighlightResidential] = useState(true);
-  const { selected, openMetric } = useMetrics();
   const graph = buildLocalFlow(facts);
   const population = facts.population.value;
   const schools = facts.schools;
