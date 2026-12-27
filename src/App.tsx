@@ -28,9 +28,9 @@ import { z } from 'zod';
 
 import { formatMoneyCompact, formatPercent } from './budget/labels.ts';
 import { isMissingBudget, schoolDistrictsOf, specialDistrictsLevy } from './budget/townFigures.ts';
-import { parseTowns, type SchoolBudget, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
+import { type SchoolBudget, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
 import { nearestTowns } from './data/nearestTowns.ts';
-import townsJson from './data/towns.json';
+import { TOWNS } from './data/towns.ts';
 import {
   DEFAULT_COMPARED_TOWNS,
   MAX_COMPARED_TOWNS,
@@ -48,9 +48,6 @@ import { ResidentialTaxes } from './sections/ResidentialTaxes.tsx';
 import { Residents } from './sections/Residents.tsx';
 import { Sources } from './sections/Sources.tsx';
 import { TownChooser } from './sections/TownChooser.tsx';
-
-/** Every town collected so far, checked when the page loads, sorted by name. */
-const TOWNS = parseTowns(townsJson);
 
 /** The town the page opens on when the address names none. */
 const DEFAULT_TOWN_KEY = 'metuchen';
@@ -369,7 +366,10 @@ function App(): ReactElement {
       <main className="viz-root">
         <header>
           <div className="header-row">
-            <p className="site-name">munibudget</p>
+            <div className="header-site">
+              <p className="site-name">munibudget</p>
+              <a href="/about">About</a>
+            </div>
             <button
               type="button"
               className="header-button"

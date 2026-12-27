@@ -717,6 +717,8 @@ h3.subsection {
 
 .metric-value:focus-visible,
 .header-button:focus-visible,
+.header-site a:focus-visible,
+.site-name a:focus-visible,
 .chooser button:focus-visible,
 .chooser input:focus-visible,
 .chooser select:focus-visible,
@@ -746,6 +748,27 @@ h3.subsection {
 .site-name {
   margin: 0;
   font-weight: 650;
+}
+
+/* The site's name and the link to the About page, together on the left of the header. */
+.header-site {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.header-site a {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.site-name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-name a:hover {
+  text-decoration: underline;
 }
 
 .header-button {
