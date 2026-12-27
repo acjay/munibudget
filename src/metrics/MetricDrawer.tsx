@@ -15,9 +15,21 @@
  * reader chose for the next number. While it is open, the page is padded at the bottom by the drawer's
  * height, so nothing is hidden under it. The close button or the Escape key closes it, and keyboard
  * focus returns to the number that opened it.
+ *
+ * In the Compare tab, each compared town's name is a link that switches the page to that town. The drawer
+ * stays open on the same metric, with the same towns, so the reader can go from one to the next.
  */
 
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactElement,
+} from 'react';
 
 import type { TownFacts } from '../data/townFacts.ts';
 import { sourceWithId } from '../data/siteSources.ts';
@@ -94,6 +106,30 @@ function rankSentence(rows: ComparisonRow[], focal: TownFacts): string | null {
   return `${focal.place} is ${ordinal(position + 1)} highest of the ${withValues.length} towns shown.`;
 }
 
+/** A town's name in the comparison: a link that switches the page to it, or plain text for the focal town. */
+function ComparedTownName({ town }: { town: TownFacts }): ReactElement {
+  const { focal, addressOfCompared, visitCompared } = useMetrics();
+  if (town === focal) {
+    return <>{town.place}</>;
+  }
+
+  /** Switches the page without loading it again, unless the reader asked for a new tab or window. */
+  function handleClick(event: MouseEvent<HTMLAnchorElement>): void {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+      return;
+    }
+
+    event.preventDefault();
+    visitCompared(town);
+  }
+
+  return (
+    <a className="metric-compare-link" href={addressOfCompared(town)} onClick={handleClick}>
+      {town.place}
+    </a>
+  );
+}
+
 /** The Compare tab for a metric that is a word: each town's value, the focal town and those that share it first. */
 function TraitComparePanel({ metric }: { metric: TraitMetric }): ReactElement {
   const { focal, compared } = useMetrics();
@@ -113,7 +149,9 @@ function TraitComparePanel({ metric }: { metric: TraitMetric }): ReactElement {
             key={town.key}
             className={town === focal ? 'metric-compare-row is-trait is-focal' : 'metric-compare-row is-trait'}
           >
-            <span className="metric-compare-name">{town.place}</span>
+            <span className="metric-compare-name">
+              <ComparedTownName town={town} />
+            </span>
             <span>{value}</span>
           </li>
         ))}
@@ -137,7 +175,7 @@ function NumberComparePanel({ metric }: { metric: NumberMetric }): ReactElement 
         {rows.map(({ town, reading, isFocal }) => (
           <li key={town.key} className={isFocal ? 'metric-compare-row is-focal' : 'metric-compare-row'}>
             <span className="metric-compare-name">
-              {town.place}
+              <ComparedTownName town={town} />
               {reading && reading.year !== focalYear && <span className="metric-compare-year">{reading.year}</span>}
             </span>
             <span className="metric-compare-track">
@@ -216,6 +254,16 @@ export function MetricDrawer(): ReactElement | null {
   const drawerRef = useRef<HTMLElement>(null);
   const tabRefs = useRef<Record<DrawerTab, HTMLButtonElement | null>>({ compare: null, about: null });
 
+  // Following a link to a town removes that link, so move keyboard focus to the line that names the new town.
+  const valueRef = useRef<HTMLParagraphElement>(null);
+  const shownTownRef = useRef(focal);
+  useEffect(() => {
+    if (shownTownRef.current !== focal) {
+      shownTownRef.current = focal;
+      valueRef.current?.focus({ preventScroll: true });
+    }
+  }, [focal]);
+
   // Pad the page by the drawer's height while it is open, so nothing is hidden under it.
   useLayoutEffect(() => {
     const drawer = drawerRef.current;
@@ -279,7 +327,7 @@ export function MetricDrawer(): ReactElement | null {
           <h2 id={headingId} className="metric-drawer-name">
             {metric.name}
           </h2>
-          <p className="metric-drawer-value">
+          <p ref={valueRef} className="metric-drawer-value" tabIndex={-1}>
             {focal.place}: <strong>{formattedValue(metric, focal) ?? 'not collected'}</strong>
             {reading && <span className="metric-drawer-year"> · {reading.year}</span>}
           </p>

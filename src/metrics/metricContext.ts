@@ -1,6 +1,7 @@
 /**
  * The state that every tappable number on the page shares: the focal town, the towns it is compared
- * with, and which metric, if any, the drawer at the bottom of the screen is showing.
+ * with, and which metric, if any, the drawer at the bottom of the screen is showing. It also has what a link
+ * to one of the compared towns needs.
  *
  * `App` provides it; `MetricValue`, the drawer and the charts read it with `useMetrics`.
  */
@@ -16,7 +17,7 @@ export const MAX_COMPARED_TOWNS = 10;
 /** How many towns, the nearest ones, the focal town is compared with until the reader chooses others. */
 export const DEFAULT_COMPARED_TOWNS = 5;
 
-/** What `useMetrics` gives: the towns, the open metric, and the functions that open and close it. */
+/** What `useMetrics` gives: the towns, the open metric, and the functions that change them. */
 export type MetricState = {
   /** The town the page is about. */
   focal: TownFacts;
@@ -33,6 +34,12 @@ export type MetricState = {
    */
   openMetric: (id: MetricId, trigger: HTMLElement | SVGElement | null) => void;
   closeMetric: () => void;
+
+  /** The address of the page about a compared town, with the focal town in its place in the comparison. */
+  addressOfCompared: (town: TownFacts) => string;
+
+  /** Switches the page to a compared town, as a visit to `addressOfCompared`, so that Back returns. */
+  visitCompared: (town: TownFacts) => void;
 };
 
 export const MetricContext = createContext<MetricState | null>(null);
