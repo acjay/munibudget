@@ -4,7 +4,7 @@
  *
  * - `townsFromSnapshot` turns the towns' files into the figures the site shows.
  * - `directoryFromSnapshot` lists every municipality, for the town chooser.
- * - `sourcesFromRecords` lists the sources that those figures cite.
+ * - `sourceReader` gives a function that lists the sources that some figures cite.
  *
  * Each takes the files' contents, already read, and throws an error naming what is wrong if a file does
  * not have what the site needs. Only the build script and the tests use this module, not the page.
@@ -27,8 +27,8 @@ export type SnapshotFiles = {
   /** The data repository's table of municipalities, as CSV text. */
   municipalitiesCsv: string;
 
-  /** The data repository's list that gives the source of each file path its tables cite, as CSV text. */
-  sourcePathsCsv: string;
+  /** The rows of the data repository's list that gives the source of each file path its tables cite. */
+  sourcePaths: unknown;
 };
 
 /** Degrees that hold all of New Jersey, to catch coordinates that are swapped or wrong. */
@@ -158,7 +158,7 @@ function placeNames(
  */
 export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFacts) => void = () => {}): TownsRead {
   const municipalities = z.array(municipalityRowSchema).parse(csvParse(files.municipalitiesCsv));
-  const sourcePaths = z.array(sourcePathRowSchema).parse(csvParse(files.sourcePathsCsv));
+  const sourcePaths = z.array(sourcePathRowSchema).parse(files.sourcePaths);
   const context: Omit<CollectedContext, 'reportUnknown'> = {
     landAreaByCode: new Map(municipalities.map((row) => [row.muni_code, row.land_area_sq_mi])),
     locationByCode: new Map(
@@ -237,44 +237,49 @@ function copyOf(record: SourceRecord, paths: z.infer<typeof sourcePathRowSchema>
   return sourceCopySchema.parse({ sha256: file.sha256, extension, mediaType: version.mediaType });
 }
 
-/** What `sourcesFromRecords` reads. */
+/** What `sourceReader` reads. */
 export type SourceDescriptions = {
-  /** The parsed JSON of each source record. */
-  records: unknown[];
+  /** The parsed JSON of every source record. */
+  records: unknown;
 
-  /** The data repository's list of source paths, as CSV text. */
-  sourcePathsCsv: string;
+  /** The rows of the data repository's list of source paths. */
+  sourcePaths: unknown;
 };
 
+/** What identifies a record, read on its own so that an error in a record that nothing cites does no harm. */
+const identifiedRecordSchema = z.looseObject({ id: z.string() });
+
 /**
- * The sources with the given ids, sorted by id. Throws if a source has no record, or if
- * its stored copy cannot be identified.
+ * A function that gives the sources with the given ids, sorted by id. It throws if a source has no record, if its
+ * record has an error, or if its stored copy cannot be identified.
  */
-export function sourcesFromRecords(ids: SourceId[], descriptions: SourceDescriptions): Source[] {
-  const records = new Map(
+export function sourceReader({ records, sourcePaths }: SourceDescriptions): (ids: SourceId[]) => Source[] {
+  const recordById = new Map(
     z
-      .array(sourceRecordSchema)
-      .parse(descriptions.records)
+      .array(identifiedRecordSchema)
+      .parse(records)
       .map((record) => [record.id, record]),
   );
-  const paths = z.array(sourcePathRowSchema).parse(csvParse(descriptions.sourcePathsCsv));
+  const paths = z.array(sourcePathRowSchema).parse(sourcePaths);
 
-  return [...ids].sort().map((id) => {
-    const record = records.get(id);
-    if (!record) {
-      throw new Error(`There is no source record for ${id}.`);
-    }
+  return (ids) =>
+    [...ids].sort().map((id) => {
+      const found = recordById.get(id);
+      if (!found) {
+        throw new Error(`There is no source record for ${id}.`);
+      }
 
-    const { title, publisher, originalUrl, originalUnavailable } = record;
+      const record = sourceRecordSchema.parse(found);
+      const { title, publisher, originalUrl, originalUnavailable } = record;
 
-    return {
-      id,
-      title,
-      publisher,
-      originalUrl: originalUnavailable === undefined ? originalUrl : null,
-      copy: copyOf(record, paths),
-    };
-  });
+      return {
+        id,
+        title,
+        publisher,
+        originalUrl: originalUnavailable === undefined ? originalUrl : null,
+        copy: copyOf(record, paths),
+      };
+    });
 }
 
 /** Every source id that a value names, at any depth: the contents of each `sources` list in it, once each. */

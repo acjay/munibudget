@@ -1,4 +1,4 @@
-/** Tests for downloading the towns' files, from a stand-in for the data repository's Worker. */
+/** Tests for downloading the files in R2, from a stand-in for the data repository's Worker. */
 
 import { createHash } from 'node:crypto';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -10,13 +10,13 @@ import { gzipSync } from 'node:zlib';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { DownloadError, downloadTownFiles, townFilesIn, type TownFile } from '../scripts/town-files.ts';
+import { DownloadError, downloadFiles, sourceFilesIn, townFilesIn, type StoredFile } from '../scripts/stored-files.ts';
 
 const sha256Of = (contents: Buffer): string => createHash('sha256').update(contents).digest('hex');
 
 const json = Buffer.from('{ "town": "Madeup" }\n');
 const stored = gzipSync(json);
-const file: TownFile = { path: 'data/munibudget/Madeup.json', sha256: sha256Of(stored), jsonSha256: sha256Of(json) };
+const file: StoredFile = { path: 'data/munibudget/Madeup.json', sha256: sha256Of(stored), jsonSha256: sha256Of(json) };
 
 describe('townFilesIn', () => {
   const county = { ...file, path: 'data/counties/middlesex.json' };
@@ -34,7 +34,18 @@ describe('townFilesIn', () => {
   });
 });
 
-describe('downloadTownFiles', () => {
+describe('sourceFilesIn', () => {
+  const records = { ...file, path: 'sources/source-records.json' };
+  const paths = { ...file, path: 'sources/source-paths.json' };
+  const unused = { ...file, path: 'sources/source-unused.json' };
+
+  it('gives the records and the paths, and refuses an index that lacks either', () => {
+    expect(sourceFilesIn(JSON.stringify({ files: [paths, records, unused] }))).toEqual([records, paths]);
+    expect(() => sourceFilesIn(JSON.stringify({ files: [records] }))).toThrow(/source-paths/);
+  });
+});
+
+describe('downloadFiles', () => {
   let server: Server;
   let folder: string;
   let gatewayUrl: string;
@@ -62,7 +73,7 @@ describe('downloadTownFiles', () => {
 
   it('writes the JSON inside the stored file', async () => {
     answers = [{ status: 200, body: stored }];
-    await downloadTownFiles([file], folder, gatewayUrl);
+    await downloadFiles([file], folder, gatewayUrl);
 
     expect(readFileSync(join(folder, file.path))).toEqual(json);
     expect(requested).toEqual([`/public/site-files/Madeup/${file.sha256}.json.gz`]);
@@ -70,11 +81,11 @@ describe('downloadTownFiles', () => {
 
   it('refuses a file whose contents are not the version listed', async () => {
     answers = [{ status: 200, body: gzipSync('{ "town": "Another" }') }];
-    await expect(downloadTownFiles([file], folder, gatewayUrl)).rejects.toThrow(DownloadError);
+    await expect(downloadFiles([file], folder, gatewayUrl)).rejects.toThrow(DownloadError);
 
     answers = [{ status: 200, body: stored }];
     const wrongInside = { ...file, jsonSha256: sha256Of(stored) };
-    await expect(downloadTownFiles([wrongInside], folder, gatewayUrl)).rejects.toThrow(/JSON in/);
+    await expect(downloadFiles([wrongInside], folder, gatewayUrl)).rejects.toThrow(/JSON in/);
   });
 
   it('tries again when the server fails, and not when the file does not exist', async () => {
@@ -82,12 +93,12 @@ describe('downloadTownFiles', () => {
       { status: 503, body: Buffer.from('') },
       { status: 200, body: stored },
     ];
-    await downloadTownFiles([file], folder, gatewayUrl);
+    await downloadFiles([file], folder, gatewayUrl);
     expect(requested).toHaveLength(2);
 
     requested = [];
     answers = [{ status: 404, body: Buffer.from('') }];
-    await expect(downloadTownFiles([file], folder, gatewayUrl)).rejects.toThrow(/HTTP 404/);
+    await expect(downloadFiles([file], folder, gatewayUrl)).rejects.toThrow(/HTTP 404/);
     expect(requested).toHaveLength(1);
   });
 });

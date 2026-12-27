@@ -4,8 +4,8 @@
  * publishes new data, and reverting it brings the old data back.
  *
  * - `readPin` reads the pin, and `writePin` changes its commit.
- * - `fetchData` downloads the data that the site uses, at a commit: the towns' files from R2, and the rest from
- *   the repository.
+ * - `fetchData` downloads the data that the site uses, at a commit: the towns' files and the descriptions of
+ *   their sources from R2, and the rest from the repository.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -14,15 +14,30 @@ import { join } from 'node:path';
 
 import { z } from 'zod';
 
-import { downloadTownFiles, INDEX_PATH, townFilesIn, TOWNS_FOLDER } from './town-files.ts';
+import {
+  downloadFiles,
+  SOURCE_INDEX_PATH,
+  sourceFilesIn,
+  TOWN_INDEX_PATH,
+  townFilesIn,
+  TOWNS_FOLDER,
+  type StoredFile,
+} from './stored-files.ts';
 
 export const PIN_FILE = 'data.lock.json';
 
 /**
- * The parts of the data repository that the site uses, besides the towns' files. Its scripts and other tables
- * are left out.
+ * The parts of the data repository that the site uses from git. Its scripts and other tables are left out.
  */
-const USED_PATHS = ['data/tidy/municipalities.csv', 'data/boundaries', 'sources'];
+const USED_PATHS = ['data/tidy/municipalities.csv', 'data/boundaries'];
+
+/** A part of the data that is in R2, listed by an index, or in a folder of git in commits from before the index. */
+type StoredPart = { indexPath: string; folder: string; filesIn: (indexText: string) => StoredFile[] };
+
+const STORED_PARTS: StoredPart[] = [
+  { indexPath: TOWN_INDEX_PATH, folder: TOWNS_FOLDER, filesIn: townFilesIn },
+  { indexPath: SOURCE_INDEX_PATH, folder: 'sources', filesIn: sourceFilesIn },
+];
 
 const pinSchema = z.object({
   /** The data repository, as owner/name. */
@@ -58,12 +73,13 @@ export function latestCommit(repository: string): string {
 
 /**
  * Downloads the data that the site uses, at the pinned commit, into a new or empty folder, with the data
- * repository's paths. The towns' files come from R2, in the versions that the commit's index lists. A commit
- * from before there was an index has them in the repository, so they come from there.
+ * repository's paths. The towns' files and the descriptions of sources come from R2, in the versions that the
+ * commit's indexes list. A commit from before there was an index has those files in the repository, so they
+ * come from there.
  *
- * The repository and the towns' files are public, so this needs no token. It passes over files that the
+ * The repository and the stored files are public, so this needs no token. It passes over files that the
  * commit does not have, as older ones lack some. Throws if the commit does not exist, and a `DownloadError`
- * if a town's file cannot be downloaded.
+ * if a stored file cannot be downloaded.
  */
 export async function fetchData({ repository, commit }: DataPin, folder: string): Promise<void> {
   mkdirSync(folder, { recursive: true });
@@ -83,10 +99,12 @@ export async function fetchData({ repository, commit }: DataPin, folder: string)
     return names.split('\n').filter((name) => name !== '');
   }
 
-  const hasIndex = presentOf([INDEX_PATH]).length > 0;
-  git('checkout', '--quiet', 'FETCH_HEAD', '--', ...presentOf([...USED_PATHS, hasIndex ? INDEX_PATH : TOWNS_FOLDER]));
-  if (hasIndex) {
-    await downloadTownFiles(townFilesIn(readFileSync(join(folder, INDEX_PATH), 'utf8')), folder);
+  const indexes = presentOf(STORED_PARTS.map((part) => part.indexPath));
+  const storedPaths = STORED_PARTS.map((part) => (indexes.includes(part.indexPath) ? part.indexPath : part.folder));
+  git('checkout', '--quiet', 'FETCH_HEAD', '--', ...presentOf([...USED_PATHS, ...storedPaths]));
+
+  for (const part of STORED_PARTS.filter(({ indexPath }) => indexes.includes(indexPath))) {
+    await downloadFiles(part.filesIn(readFileSync(join(folder, part.indexPath), 'utf8')), folder);
   }
 }
 

@@ -40,7 +40,7 @@ function readWith(changes: Record<string, unknown>): TownsRead {
   return townsFromSnapshot({
     towns: [metuchenJson, madeUp],
     municipalitiesCsv: readFileSync(`${PULLED}/data/tidy/municipalities.csv`, 'utf8'),
-    sourcePathsCsv: readFileSync(`${PULLED}/sources/staging-paths.csv`, 'utf8'),
+    sourcePaths: JSON.parse(readFileSync(`${PULLED}/sources/source-paths.json`, 'utf8')),
   });
 }
 
@@ -248,7 +248,7 @@ describe('a town whose file has an error', () => {
   });
 
   it('stops the build if no town can be used', () => {
-    const files = { towns: [{}], municipalitiesCsv: 'muni_code,name,county,land_area_sq_mi', sourcePathsCsv: '' };
+    const files = { towns: [{}], municipalitiesCsv: 'muni_code,name,county,land_area_sq_mi', sourcePaths: [] };
 
     expect(() => townsFromSnapshot(files)).toThrow(/None of the towns/);
   });
