@@ -289,6 +289,33 @@ export type SchoolBudget = {
 /** A point on the map, in degrees. */
 export type Location = { latitude: number; longitude: number };
 
+/** The parts of the page that a note on the data can be about; `other` is for a topic that this code does not know. */
+export const DATA_NOTE_TOPICS = [
+  'budget',
+  'property_tax',
+  'schools',
+  'debt',
+  'surplus',
+  'condominiums',
+  'population',
+  'income',
+  'other',
+] as const;
+
+export type DataNoteTopic = (typeof DATA_NOTE_TOPICS)[number];
+
+/** Whether a note is about a figure that the page leads with (`major`) or a smaller detail (`minor`). */
+export const DATA_NOTE_IMPORTANCES = ['major', 'minor'] as const;
+
+/** A note for readers on the state of a town's data: what is missing, older than elsewhere, or odd in the source. */
+export type DataNote = {
+  topic: DataNoteTopic;
+  importance: (typeof DATA_NOTE_IMPORTANCES)[number];
+
+  /** One to three sentences, shown as the data repository wrote them. */
+  text: string;
+};
+
 /** Everything collected so far about one town. */
 export type TownFacts = {
   /** A short, stable key for the town, for links, e.g. "metuchen". */
@@ -344,8 +371,8 @@ export type TownFacts = {
 
   debt: Debt | null;
 
-  /** What the collected file says it does not contain yet, in its own words. */
-  notCollected: string[];
+  /** What a reader should know about the state of the town's data, the most important notes first. */
+  dataNotes: DataNote[];
 };
 
 const sourcedFigureSchema = z.object({ value: z.number(), year: z.number().int(), sources: sourceIdsSchema });
@@ -513,7 +540,9 @@ export const townFactsSchema = z.object({
       shareOfEqualizedValue: z.number(),
     })
     .nullable(),
-  notCollected: z.array(z.string()),
+  dataNotes: z.array(
+    z.object({ topic: z.enum(DATA_NOTE_TOPICS), importance: z.enum(DATA_NOTE_IMPORTANCES), text: z.string() }),
+  ),
 }) satisfies z.ZodType<TownFacts>;
 
 /**

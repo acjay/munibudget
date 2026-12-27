@@ -1,5 +1,5 @@
 /**
- * Where the page's figures came from, and what is not collected yet, from the town's summary file.
+ * Where the page's figures came from.
  */
 
 import type { ReactElement } from 'react';
@@ -20,12 +20,6 @@ export function Sources({ facts }: SourcesProps): ReactElement {
         which year it is. Nothing above is estimated, though some figures are worked out from others, as their notes
         say.
       </p>
-      <h3>Not collected yet</h3>
-      <ul className="gap-list">
-        {facts.notCollected.map((gap) => (
-          <li key={gap}>{gap}</li>
-        ))}
-      </ul>
     </section>
   );
 }

@@ -13,7 +13,8 @@
  * 4. Where the property tax goes: the schools, the town, the county and the library.
  * 5. Measures for comparing towns: tax base per resident, and debt.
  * 6. What a new cost would come to on the average home's bill.
- * 7. Where the figures came from, and what is missing.
+ * 7. Notes on what is missing, out of date or unusual in the town's data.
+ * 8. Where the figures came from.
  *
  * The chosen town is the focal town. The header's button opens the town chooser (see `TownChooser`),
  * for changing the focal town and choosing up to ten towns to compare it with. Everything underlined on the page can be tapped: it opens a drawer at the bottom
@@ -28,9 +29,9 @@ import { z } from 'zod';
 
 import { formatMoneyCompact, formatPercent } from './budget/labels.ts';
 import { isMissingBudget, schoolDistrictsOf, specialDistrictsLevy } from './budget/townFigures.ts';
-import { parseTowns, type SchoolBudget, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
+import { type SchoolBudget, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
 import { nearestTowns } from './data/nearestTowns.ts';
-import townsJson from './data/towns.json';
+import { TOWNS } from './data/towns.ts';
 import {
   DEFAULT_COMPARED_TOWNS,
   MAX_COMPARED_TOWNS,
@@ -41,6 +42,7 @@ import { MetricDrawer } from './metrics/MetricDrawer.tsx';
 import { MetricValue } from './metrics/MetricValue.tsx';
 import type { MetricId } from './metrics/metrics.ts';
 import { CostCalculator } from './sections/CostCalculator.tsx';
+import { DataNotes } from './sections/DataNotes.tsx';
 import { Measures } from './sections/Measures.tsx';
 import { PerResident } from './sections/PerResident.tsx';
 import { PropertyTax } from './sections/PropertyTax.tsx';
@@ -48,9 +50,6 @@ import { ResidentialTaxes } from './sections/ResidentialTaxes.tsx';
 import { Residents } from './sections/Residents.tsx';
 import { Sources } from './sections/Sources.tsx';
 import { TownChooser } from './sections/TownChooser.tsx';
-
-/** Every town collected so far, checked when the page loads, sorted by name. */
-const TOWNS = parseTowns(townsJson);
 
 /** The town the page opens on when the address names none. */
 const DEFAULT_TOWN_KEY = 'metuchen';
@@ -369,7 +368,10 @@ function App(): ReactElement {
       <main className="viz-root">
         <header>
           <div className="header-row">
-            <p className="site-name">munibudget</p>
+            <div className="header-site">
+              <p className="site-name">munibudget</p>
+              <a href="/about">About</a>
+            </div>
             <button
               type="button"
               className="header-button"
@@ -462,6 +464,7 @@ function App(): ReactElement {
             )}
           </section>
 
+          <DataNotes facts={facts} />
           <Sources facts={facts} />
         </div>
       </main>

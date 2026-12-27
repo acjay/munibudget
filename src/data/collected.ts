@@ -19,19 +19,21 @@
 
 import { z } from 'zod';
 
-import type {
-  AppropriationCategory,
-  BudgetCategoryTotal,
-  CensusEstimate,
-  CensusIncome,
-  Condominiums,
-  Location,
-  MunicipalBudget,
-  RevenueCategory,
-  SourcedFigure,
-  SchoolBudget,
-  SpecialDistrictKind,
-  TownFacts,
+import {
+  DATA_NOTE_IMPORTANCES,
+  DATA_NOTE_TOPICS,
+  type AppropriationCategory,
+  type BudgetCategoryTotal,
+  type CensusEstimate,
+  type CensusIncome,
+  type Condominiums,
+  type Location,
+  type MunicipalBudget,
+  type RevenueCategory,
+  type SourcedFigure,
+  type SchoolBudget,
+  type SpecialDistrictKind,
+  type TownFacts,
 } from './townFacts.ts';
 import { readDemographics } from './demographics.ts';
 import type { SourceId } from './sources.ts';
@@ -216,7 +218,18 @@ const municipalitySchema = z.object({
     })
     .nullable()
     .optional(),
-  missing_from_this_draft: z.array(z.union([z.string(), z.object({ item: z.string() })])),
+
+  // A new topic or importance does not leave the town out: the note is still shown. Files from before there were
+  // notes have none.
+  data_notes: z
+    .array(
+      z.object({
+        topic: z.enum(DATA_NOTE_TOPICS).catch('other'),
+        importance: z.enum(DATA_NOTE_IMPORTANCES).catch('minor'),
+        text: z.string(),
+      }),
+    )
+    .default([]),
 });
 
 /** What a town's figures need from outside its own file. */
@@ -445,6 +458,7 @@ const DISTRICT_KIND_WORDS: [string, SpecialDistrictKind][] = [
   ['water', 'water'],
   ['improv', 'improvement'],
   ['special imp', 'improvement'],
+  ['spec. imp', 'improvement'],
   ['business imp', 'improvement'],
 ];
 
@@ -712,7 +726,7 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
           shareOfEqualizedValue: debt.net_debt_pct_of_basis.value / PERCENT,
         }
       : null,
-    notCollected: municipality.missing_from_this_draft.map((gap) => (typeof gap === 'string' ? gap : gap.item)),
+    dataNotes: municipality.data_notes,
   };
 }
 
