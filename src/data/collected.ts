@@ -27,6 +27,7 @@ import {
   type CensusEstimate,
   type CensusIncome,
   type Condominiums,
+  type CountyTax,
   type Location,
   type MunicipalBudget,
   type RevenueCategory,
@@ -113,6 +114,7 @@ const budgetSideSchema = budgetYearSchema.extend({
 
 const levyFiguresSchema = z.object({
   net_taxable_value: valueSchema,
+  equalized_value_net_valuation_for_county: valueSchema,
   general_tax_rate_per_100: valueSchema,
   county_general: valueSchema,
   county_library: valueSchema,
@@ -446,6 +448,31 @@ function levyFiguresFor(municipality: Municipality, year: number): LevyFigures {
   return figures;
 }
 
+/** The county's taxes on a town, without those that it does not pay. */
+function countyTaxesOf(figures: LevyFigures): CountyTax[] {
+  const taxes: CountyTax[] = [
+    { kind: 'general', levy: figures.county_general.value },
+    { kind: 'library', levy: figures.county_library.value },
+    { kind: 'health', levy: figures.county_health_service.value },
+    { kind: 'openSpace', levy: figures.county_open_space.value },
+  ];
+
+  return taxes.filter((tax) => tax.levy !== 0);
+}
+
+/**
+ * The town's equalized value in the last year that has it per resident. Takes the file, and the values per
+ * resident, oldest first. Throws if there are none, or the file has no levy figures for that year.
+ */
+function equalizedValueOf(municipality: Municipality, perResident: SourcedFigure[]): SourcedFigure {
+  const latest = perResident.at(-1);
+  if (!latest) {
+    throw new Error(`${municipality.town.name} has no equalized value.`);
+  }
+
+  return { ...latest, value: levyFiguresFor(municipality, latest.year).equalized_value_net_valuation_for_county.value };
+}
+
 /** A Census estimate in the site's names. */
 function toEstimate(row: { estimate: number; margin_of_error: number }): CensusEstimate {
   return { estimate: row.estimate, marginOfError: row.margin_of_error };
@@ -621,12 +648,17 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       : null;
   }
 
+  const equalizedValuePerResident = municipality.property_base.equalized_value_per_resident
+    .map(({ year, value }) => ({ year, value, sources: [abstractOfRatables(year, municipality.town.county)] }))
+    .sort((first, second) => first.year - second.year);
+
   const averageBill = ofHomeYearIfAny(home.average_residential_tax_bill, 'average-residential-tax');
   if (averageBill === null && home.note === undefined) {
     throw new Error(`${municipality.town.name} has no average tax bill, and no note that says why.`);
   }
 
   const countyStateAid = figures.state_aid_for_county_general?.value ?? 0;
+  const countyTaxes = countyTaxesOf(figures);
 
   return {
     key: keyOf(place),
@@ -651,12 +683,8 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       sources: [abstractOfRatables(levy.year, municipality.town.county)],
       schools:
         figures.school_district.value + figures.school_regional_consolidated_joint.value + figures.school_local.value,
-      county:
-        figures.county_general.value +
-        figures.county_library.value +
-        figures.county_health_service.value +
-        figures.county_open_space.value -
-        countyStateAid,
+      county: countyTaxes.reduce((total, tax) => total + tax.levy, 0) - countyStateAid,
+      countyTaxes,
       countyStateAid,
       town: figures.municipal_purpose.value + figures.municipal_open_space.value,
       library: figures.municipal_library.value,
@@ -715,9 +743,8 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       shareOfLevy: averageBill && averageBill.value / levyFiguresFor(municipality, home.year).total_levy.value,
       note: averageBill ? null : (home.note ?? null),
     },
-    equalizedValuePerResident: municipality.property_base.equalized_value_per_resident
-      .map(({ year, value }) => ({ year, value, sources: [abstractOfRatables(year, municipality.town.county)] }))
-      .sort((first, second) => first.year - second.year),
+    equalizedValuePerResident,
+    equalizedValue: equalizedValueOf(municipality, equalizedValuePerResident),
     debt: debt
       ? {
           year: debt.year,

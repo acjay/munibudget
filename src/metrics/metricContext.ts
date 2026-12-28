@@ -9,7 +9,7 @@
 import { createContext, useContext } from 'react';
 
 import type { TownFacts } from '../data/townFacts.ts';
-import type { MetricId } from './metrics.ts';
+import type { MetricId, NumberMetricId } from './metrics.ts';
 
 /** The most towns the focal town can be compared with at once. */
 export const MAX_COMPARED_TOWNS = 10;
@@ -25,8 +25,14 @@ export type MetricState = {
   /** The towns the reader chose to compare it with, without the focal town. */
   compared: TownFacts[];
 
-  /** The metric the drawer shows, or null if it is closed. */
+  /** The metric that the reader tapped on the page, or null if the drawer is closed. The page marks it. */
   selected: MetricId | null;
+
+  /**
+   * The metrics that the reader opened inside the drawer, one from the breakdown of the last, starting from
+   * `selected`. The drawer shows the last of them, or `selected` if there are none.
+   */
+  openedParts: NumberMetricId[];
 
   /**
    * Opens the drawer on a metric. Takes the element that was tapped, so that closing the drawer can
@@ -34,6 +40,12 @@ export type MetricState = {
    */
   openMetric: (id: MetricId, trigger: HTMLElement | SVGElement | null) => void;
   closeMetric: () => void;
+
+  /** Shows a figure from the breakdown of the metric in the drawer, in its place. */
+  openPart: (id: NumberMetricId) => void;
+
+  /** Returns to the metric that `openPart` was last called from. */
+  closePart: () => void;
 
   /** The address of the page about a compared town, with the focal town in its place in the comparison. */
   addressOfCompared: (town: TownFacts) => string;

@@ -40,7 +40,7 @@ import {
 } from './metrics/metricContext.ts';
 import { MetricDrawer } from './metrics/MetricDrawer.tsx';
 import { MetricValue } from './metrics/MetricValue.tsx';
-import type { MetricId } from './metrics/metrics.ts';
+import type { MetricId, NumberMetricId } from './metrics/metrics.ts';
 import { CostCalculator } from './sections/CostCalculator.tsx';
 import { DataNotes } from './sections/DataNotes.tsx';
 import { Measures } from './sections/Measures.tsx';
@@ -215,6 +215,30 @@ function SchoolsOpening({ facts }: { facts: TownFacts }): ReactElement {
   );
 }
 
+/**
+ * What the opening's total adds up, up to its amount, e.g. "The full budgets of its schools and town government, plus
+ * its property tax for the county, come to". It names the bodies whose whole budgets count apart from those
+ * for which only property tax does, because the total is not all of the funding that every body receives.
+ */
+function scopeOfTotal(facts: TownFacts): string {
+  const budgets = [facts.schools && 'schools', facts.budget && 'town government'].filter((body) => body !== null);
+  const taxes = [
+    !facts.schools && 'schools',
+    !facts.budget && 'town government',
+    'county',
+    specialDistrictsLevy(facts) > 0 && 'special districts',
+  ].filter((body) => body !== false);
+  const tax = `property tax for the ${NAME_LIST_FORMAT.format(taxes)}`;
+  if (budgets.length === 0) {
+    return `Its ${tax} comes to`;
+  }
+
+  // A district that several towns share counts only the town's part of its budget.
+  const isWholeBudget = schoolDistrictsOf(facts).every((district) => district.townShare === null);
+
+  return `The ${isWholeBudget ? 'full ' : ''}${budgets.length > 1 ? 'budgets' : 'budget'} of its ${NAME_LIST_FORMAT.format(budgets)}, plus its ${tax}, ${budgets.length > 1 ? 'come' : 'comes'} to`;
+}
+
 /** The most compared towns that the line under the town's name lists. With more, it gives their number. */
 const MOST_NAMES_IN_HINT = 5;
 
@@ -225,6 +249,9 @@ function App(): ReactElement {
   const [facts, setFacts] = useState(townFromAddress);
   const [comparedKeys, setComparedKeys] = useState(() => comparedFromAddress(townFromAddress()));
   const [selectedMetric, setSelectedMetric] = useState<MetricId | null>(null);
+
+  // The figures that the reader opened in the drawer, each from the breakdown of the one before.
+  const [openedParts, setOpenedParts] = useState<NumberMetricId[]>([]);
 
   const [isChooserOpen, setIsChooserOpen] = useState(false);
 
@@ -310,6 +337,7 @@ function App(): ReactElement {
   const openMetric = useCallback((id: MetricId, trigger: HTMLElement | SVGElement | null): void => {
     metricTriggerRef.current = trigger;
     setSelectedMetric(id);
+    setOpenedParts([]);
   }, []);
 
   const closeMetric = useCallback((): void => {
@@ -319,8 +347,12 @@ function App(): ReactElement {
       ? metricTriggerRef.current
       : document.querySelector<HTMLElement>('.metric-value[aria-pressed="true"]');
     setSelectedMetric(null);
+    setOpenedParts([]);
     trigger?.focus();
   }, []);
+
+  const openPart = useCallback((id: NumberMetricId): void => setOpenedParts((opened) => [...opened, id]), []);
+  const closePart = useCallback((): void => setOpenedParts((opened) => opened.slice(0, -1)), []);
 
   const addressOfCompared = useCallback(
     (town: TownFacts): string => addressOf(town.key, swapped(comparedKeys, town.key, facts.key)),
@@ -353,12 +385,26 @@ function App(): ReactElement {
       focal: facts,
       compared,
       selected: selectedMetric,
+      openedParts,
       openMetric,
       closeMetric,
+      openPart,
+      closePart,
       addressOfCompared,
       visitCompared,
     }),
-    [facts, compared, selectedMetric, openMetric, closeMetric, addressOfCompared, visitCompared],
+    [
+      facts,
+      compared,
+      selectedMetric,
+      openedParts,
+      openMetric,
+      closeMetric,
+      openPart,
+      closePart,
+      addressOfCompared,
+      visitCompared,
+    ],
   );
 
   const hasDistricts = specialDistrictsLevy(facts) > 0;
@@ -400,10 +446,7 @@ function App(): ReactElement {
             <MetricValue id="landArea" />, with <MetricValue id="populationDensity" /> residents per square mile.
           </p>
           <p className="lede opening">
-            {hasDistricts
-              ? 'Together, its schools, town government, special districts and share of the county cost '
-              : 'Together, its schools, town government and share of the county cost '}
-            {isMissingBudget(facts) ? 'at least ' : ''}
+            {scopeOfTotal(facts)} {isMissingBudget(facts) ? 'at least ' : ''}
             <strong>
               <MetricValue id="combinedBudgetTotal" />
             </strong>{' '}
@@ -427,7 +470,7 @@ function App(): ReactElement {
             <li>
               <strong>County:</strong> <MetricValue id="countyLevyTotal" />, {facts.place}’s share of {facts.county}{' '}
               County’s property tax in {facts.levy.year}
-              {facts.levy.countyStateAid > 0 && ', after state aid that pays part of it'}
+              {facts.levy.countyStateAid > 0 && ', after state aid that pays part of it'}, not the county’s whole budget
             </li>
             {hasDistricts && (
               <li>
