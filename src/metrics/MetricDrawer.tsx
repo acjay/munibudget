@@ -24,16 +24,7 @@
  * stays open on the same metric, with the same towns, so the reader can go from one to the next.
  */
 
-import {
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type MouseEvent,
-  type ReactElement,
-} from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 
 import type { TownFacts } from '../data/townFacts.ts';
 import { sourceWithId } from '../data/siteSources.ts';
@@ -50,6 +41,7 @@ import {
   type NumberMetric,
   type TraitMetric,
 } from './metrics.ts';
+import { TownLink } from './TownLink.tsx';
 
 /** The drawer's tabs, in order. */
 type DrawerTab = 'compare' | 'about';
@@ -112,30 +104,6 @@ function rankSentence(rows: ComparisonRow[], focal: TownFacts): string | null {
   return `${focal.place} is ${ordinal(position + 1)} highest of the ${withValues.length} towns shown.`;
 }
 
-/** A town's name in the comparison: a link that switches the page to it, or plain text for the focal town. */
-function ComparedTownName({ town }: { town: TownFacts }): ReactElement {
-  const { focal, addressOfCompared, visitCompared } = useMetrics();
-  if (town === focal) {
-    return <>{town.place}</>;
-  }
-
-  /** Switches the page without loading it again, unless the reader asked for a new tab or window. */
-  function handleClick(event: MouseEvent<HTMLAnchorElement>): void {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-
-    event.preventDefault();
-    visitCompared(town);
-  }
-
-  return (
-    <a className="metric-compare-link" href={addressOfCompared(town)} onClick={handleClick}>
-      {town.place}
-    </a>
-  );
-}
-
 /** The Compare tab for a metric that is a word: each town's value, the focal town and those that share it first. */
 function TraitComparePanel({ metric }: { metric: TraitMetric }): ReactElement {
   const { focal, compared } = useMetrics();
@@ -156,7 +124,7 @@ function TraitComparePanel({ metric }: { metric: TraitMetric }): ReactElement {
             className={town === focal ? 'metric-compare-row is-trait is-focal' : 'metric-compare-row is-trait'}
           >
             <span className="metric-compare-name">
-              <ComparedTownName town={town} />
+              <TownLink town={town} />
             </span>
             <span>{value}</span>
           </li>
@@ -186,7 +154,7 @@ function NumberComparePanel({ metric }: { metric: NumberMetric }): ReactElement 
         {rows.map(({ town, reading, isFocal }) => (
           <li key={town.key} className={isFocal ? 'metric-compare-row is-focal' : 'metric-compare-row'}>
             <span className="metric-compare-name">
-              <ComparedTownName town={town} />
+              <TownLink town={town} />
               {reading && reading.year !== focalYear && <span className="metric-compare-year">{reading.year}</span>}
             </span>
             <span className="metric-compare-track">
