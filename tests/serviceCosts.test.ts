@@ -15,7 +15,9 @@ import { readMetric } from '../src/metrics/metrics.ts';
 
 const VIEWS: [ServiceScope, CostBasis][] = [
   ['all', 'resident'],
+  ['all', 'household'],
   ['schools', 'resident'],
+  ['schools', 'household'],
   ['schools', 'student'],
   ['town', 'resident'],
   ['county', 'resident'],

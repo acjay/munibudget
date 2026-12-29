@@ -1,8 +1,8 @@
 /**
  * The overview's section on what local services cost and who pays for them, as a stacked bar for the focal town and each
  * compared town. The reader chooses the services: all of them, or only the schools', the town's or the county's. Then
- * they choose whether the bars show who pays or what it pays for, and the measure: dollars for each resident, dollars for
- * each student for the schools, or shares. Any part of a bar can be opened to see what is in it (see `CostDetails`).
+ * they choose whether the bars show who pays or what it pays for, and the measure: dollars for each resident or household,
+ * dollars for each student for the schools, or shares. Any part of a bar can be opened to see what is in it (see `CostDetails`).
  */
 
 import { useState, type ReactElement, type ReactNode } from 'react';
@@ -25,9 +25,10 @@ import { StackedBars, type OpenPart, type StackedPart } from '../charts/StackedB
 import type { TownFacts } from '../data/townFacts.ts';
 import { totalMetricId, type CostMeasure } from '../metrics/costMetrics.ts';
 import { useMetrics } from '../metrics/metricContext.ts';
-import { readMetric, type NumberMetricId } from '../metrics/metrics.ts';
+import { hasManyInGroupQuarters, readMetric, type NumberMetricId } from '../metrics/metrics.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
 import { TownLink } from '../metrics/TownLink.tsx';
+import { HouseholdNotice } from './HouseholdNotice.tsx';
 import { ChoiceButtons, type Choice } from './ChoiceButtons.tsx';
 import { CostDetails } from './CostDetails.tsx';
 import { SourceLine } from './notes.tsx';
@@ -48,6 +49,7 @@ const SPLIT_CHOICES: Choice<Split>[] = [
 ];
 
 const RESIDENT_CHOICE: Choice<CostMeasure> = { value: 'resident', name: 'Per resident' };
+const HOUSEHOLD_CHOICE: Choice<CostMeasure> = { value: 'household', name: 'Per household' };
 const STUDENT_CHOICE: Choice<CostMeasure> = { value: 'student', name: 'Per student' };
 const SHARE_CHOICE: Choice<CostMeasure> = { value: 'share', name: 'Share' };
 
@@ -93,11 +95,14 @@ function partsByUse(scope: ServiceScope): StackedPart[] {
 }
 
 /** The answer to the section's question, for the services that the reader chose. */
-function Answer({ facts, scope }: { facts: TownFacts; scope: ServiceScope }): ReactElement {
+function Answer({ facts, scope, basis }: { facts: TownFacts; scope: ServiceScope; basis: CostBasis }): ReactElement {
   const isMinimum = isMinimumCost(facts, scope);
+
+  // The schools' answer gives the cost for each student beside the cost for each resident.
+  const statedBasis = basis === 'household' ? 'household' : 'resident';
   const cost = (
     <strong>
-      <MetricValue id={totalMetricId(scope, 'resident')} /> for each resident
+      <MetricValue id={totalMetricId(scope, statedBasis)} /> for each {statedBasis}
     </strong>
   );
   const homesShare = (id: NumberMetricId): ReactElement => (
@@ -174,6 +179,9 @@ const SCOPE_NOTES: Record<ServiceScope, string> = {
 const STUDENT_NOTE =
   'This is the whole budget of the town’s own school district, divided by its students. It includes costs that the state leaves out of its cost per pupil, such as debt payments and buses.';
 
+const HOUSEHOLD_NOTE =
+  'A household is everyone who lives in one home. This spreads the whole cost over the town’s households, so it is not what a household pays.';
+
 type WhoPaysProps = {
   facts: TownFacts;
 };
@@ -188,11 +196,16 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
 
   // Only the schools have costs per student, so another service falls back to costs per resident.
   const hasStudentCosts = scope === 'schools' && towns.some((town) => serviceCost(town, 'schools', 'student'));
-  const basis: CostBasis = measure === 'student' && hasStudentCosts ? 'student' : 'resident';
+  const basis: CostBasis = measure === 'household' || (measure === 'student' && hasStudentCosts) ? measure : 'resident';
   const shouldShowShares = measure === 'share';
   const provenance =
     readMetric(totalMetricId(scope, basis), facts) ?? readMetric(totalMetricId(scope, 'resident'), facts);
-  const measureChoices = [RESIDENT_CHOICE, ...(hasStudentCosts ? [STUDENT_CHOICE] : []), SHARE_CHOICE];
+  const measureChoices = [
+    RESIDENT_CHOICE,
+    HOUSEHOLD_CHOICE,
+    ...(hasStudentCosts ? [STUDENT_CHOICE] : []),
+    SHARE_CHOICE,
+  ];
 
   const parts: StackedPart[] =
     split === 'payer'
@@ -248,6 +261,9 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
         })
       : [];
 
+  // The towns whose costs per household look high. Shares are the same whatever the cost is divided by.
+  const unusualTowns = basis === 'household' ? towns.filter(hasManyInGroupQuarters) : [];
+
   /** Changes what the bars show, which leaves the open part behind. */
   function changeScope(newScope: ServiceScope): void {
     setScope(newScope);
@@ -265,7 +281,7 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
       <h2>What do local services cost, and who pays?</h2>
       <ChoiceButtons label="Services" choices={SCOPE_CHOICES} chosen={scope} onChoose={changeScope} />
       <div aria-live="polite">
-        <Answer facts={facts} scope={scope} />
+        <Answer facts={facts} scope={scope} basis={basis} />
       </div>
 
       <div className="choice-rows">
@@ -277,6 +293,7 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
           onChoose={setMeasure}
         />
       </div>
+      <div aria-live="polite">{unusualTowns.length > 0 && <HouseholdNotice towns={unusualTowns} />}</div>
       <p className="note stacked-hint">
         Tap a part of any bar to see what is in it, or an underlined number to compare towns and see where it comes
         from.
@@ -307,6 +324,7 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
 
       <p className="note">
         {basis === 'student' ? STUDENT_NOTE : SCOPE_NOTES[scope]}
+        {basis === 'household' && ` ${HOUSEHOLD_NOTE}`}
         {towns.some((town) => isMinimumCost(town, scope)) &&
           ' A town marked “at least” counts only property tax for a budget that is not collected, so its real total is higher.'}
       </p>

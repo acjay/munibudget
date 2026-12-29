@@ -56,6 +56,7 @@ import {
   divisorMetricId,
   detailKeysOf,
   labelOfFigure,
+  TOTAL_PART,
   totalMetricId,
   type CostFigure,
 } from './costMetrics.ts';
@@ -118,6 +119,7 @@ export const UNBROKEN_METRICS: Partial<Record<NumberMetricId, UnbrokenReason>> =
   incomePerCapita: 'given',
   medianAge: 'given',
   householdSize: 'given',
+  householdCount: 'given',
   studentCount: 'given',
   stateCostPerPupil: 'given',
   netDebt: 'given',
@@ -598,7 +600,7 @@ function levyShareBreakdown(town: TownFacts, body: LevyBody): Breakdown {
  * A kind of property's tax for one service, for each resident or student: the service's property tax, times the kind of
  * property's share of the town's taxable value.
  */
-function serviceTaxBreakdown(town: TownFacts, figure: CostFigure, basis: CostBasis): Breakdown {
+function serviceTaxBreakdown(town: TownFacts, figure: CostFigure, basis: Exclude<CostBasis, 'household'>): Breakdown {
   const scope = figure.scope as 'schools' | 'town' | 'county';
   const value = costFigureValue(town, figure) ?? 0;
   const propertyTax = propertyTaxOf(town, scope, basis);
@@ -642,6 +644,21 @@ function allServicesTaxBreakdown(town: TownFacts, figure: CostFigure): Breakdown
   ]);
 }
 
+/** The town's residents for each of its households. */
+function residentsPerHouseholdPart(town: TownFacts): BreakdownPart {
+  const households = metricPart('householdCount', town);
+  const residents = town.population.value;
+
+  return {
+    name: 'Residents for each household',
+    value: residents / households.value,
+    format: 'averagePeople',
+    year: households.year,
+    sources: [...new Set([...town.population.sources, ...households.sources])],
+    note: `${residents.toLocaleString('en-US')} residents, divided by ${households.value.toLocaleString('en-US')} households.`,
+  };
+}
+
 /** How a number in the overview's stacked bars is worked out (see `costMetrics.ts`). */
 function costBreakdown(town: TownFacts, figure: CostFigure): Breakdown | null {
   const { scope, measure, part, detail } = figure;
@@ -655,6 +672,18 @@ function costBreakdown(town: TownFacts, figure: CostFigure): Breakdown | null {
       metricPart(costMetricId({ ...figure, measure: 'resident' }), town),
       metricPart(totalMetricId(scope, 'resident'), town),
     );
+  }
+
+  if (measure === 'household') {
+    const residentFigure: CostFigure = { ...figure, measure: 'resident' };
+
+    return {
+      kind: 'product',
+      parts: [
+        metricPart(part === TOTAL_PART ? totalMetricId(scope, 'resident') : costMetricId(residentFigure), town),
+        residentsPerHouseholdPart(town),
+      ],
+    };
   }
 
   // A part with several details is their sum.

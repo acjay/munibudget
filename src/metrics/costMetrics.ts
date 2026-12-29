@@ -30,7 +30,7 @@ import { PAYERS } from '../budget/townComparison.ts';
 import type { AppropriationCategory, SchoolSpendingCategory, TownFacts } from '../data/townFacts.ts';
 import type { NumberMetricId } from './metrics.ts';
 
-/** What a cost is measured in: dollars for each resident or student, or a share of the service's whole cost. */
+/** What a cost is measured in: dollars for each resident, household, or student, or a share of the service's whole cost. */
 export type CostMeasure = CostBasis | 'share';
 
 /** One number in the stacked bars. */
@@ -38,7 +38,7 @@ export type CostFigure = {
   scope: ServiceScope;
   measure: CostMeasure;
 
-  /** The part of the bar: a `Payer`, or a key of `ServiceCost.byUse`. */
+  /** The part of the bar: a `Payer`, a key of `ServiceCost.byUse`, or `TOTAL_PART` for the whole bar. */
   part: string;
 
   /** The key of one of the part's details (see `serviceDetails`), or null for the whole part. */
@@ -48,6 +48,9 @@ export type CostFigure = {
 /** The id of a metric that only the stacked bars have: its scope, measure, part and, for a detail, the detail's key. */
 export type CostMetricId = `cost:${string}`;
 
+/** The part that stands for a service's whole cost, for a measure that has no other metric for it. */
+export const TOTAL_PART = 'total';
+
 /** The metric for what each service costs a resident in all. */
 const RESIDENT_TOTALS: Record<ServiceScope, NumberMetricId> = {
   all: 'spendingPerResident',
@@ -56,13 +59,20 @@ const RESIDENT_TOTALS: Record<ServiceScope, NumberMetricId> = {
   county: 'body:county',
 };
 
-/** The metric for what a service costs in all, for each resident or student. */
+/** The metric for what a service costs in all, for each resident, household, or student. */
 export function totalMetricId(scope: ServiceScope, basis: CostBasis): NumberMetricId {
-  return basis === 'student' ? 'schoolSpendingPerStudent' : RESIDENT_TOTALS[scope];
+  switch (basis) {
+    case 'resident':
+      return RESIDENT_TOTALS[scope];
+    case 'household':
+      return costMetricId({ scope, measure: basis, part: TOTAL_PART, detail: null });
+    case 'student':
+      return 'schoolSpendingPerStudent';
+  }
 }
 
 /** The metric for the number of people that a cost is divided by. */
-export function divisorMetricId(basis: CostBasis): NumberMetricId {
+export function divisorMetricId(basis: Exclude<CostBasis, 'household'>): NumberMetricId {
   return basis === 'student' ? 'studentCount' : 'population';
 }
 
@@ -104,8 +114,12 @@ export function detailKeysOf(scope: ServiceScope, part: string): string[] {
   }
 }
 
-/** The metric that the site already has for a figure in dollars, or null if only the stacked bars show it. */
+/** The metric that the site already has for a figure, or null if only the stacked bars show it. */
 function existingMetricId({ scope, measure, part, detail }: CostFigure): NumberMetricId | null {
+  if (measure === 'share' || measure === 'household') {
+    return null;
+  }
+
   if (scope === 'all') {
     if (detail === null) {
       if (part === 'homes') {
@@ -148,9 +162,20 @@ function existingMetricId({ scope, measure, part, detail }: CostFigure): NumberM
  */
 export function costMetricId(figure: CostFigure): NumberMetricId {
   const { scope, measure, part, detail } = figure;
-  const existing = measure === 'share' ? null : existingMetricId(figure);
+  const existing = existingMetricId(figure);
   if (existing) {
     return existing;
+  }
+
+  // A category of the schools' or the town's budget costs a household the same whether all services are shown or only one.
+  // A group that holds a single category is that category.
+  if (measure === 'household' && !isPayer(part) && (scope === 'schools' || scope === 'town')) {
+    const categories = detailKeysOf(scope, part);
+    const category = detail ?? (categories.length === 1 ? categories[0] : null);
+
+    if (category !== null) {
+      return costMetricId({ scope: 'all', measure, part: scope, detail: category });
+    }
   }
 
   if (detail !== null && detailKeysOf(scope, part).length < 2) {
@@ -171,13 +196,17 @@ export function costFigureOf(parameter: string): CostFigure {
 export function costMetricIds(): CostMetricId[] {
   const views: [ServiceScope, CostMeasure][] = [
     ['all', 'resident'],
+    ['all', 'household'],
     ['all', 'share'],
     ['schools', 'resident'],
+    ['schools', 'household'],
     ['schools', 'student'],
     ['schools', 'share'],
     ['town', 'resident'],
+    ['town', 'household'],
     ['town', 'share'],
     ['county', 'resident'],
+    ['county', 'household'],
     ['county', 'share'],
   ];
   const ids = views.flatMap(([scope, measure]) => {
@@ -188,11 +217,34 @@ export function costMetricIds(): CostMetricId[] {
     );
   });
 
-  return [...new Set(ids)].filter((id): id is CostMetricId => id.startsWith('cost:'));
+  const totals = SERVICE_SCOPES.map((scope) => totalMetricId(scope, 'household'));
+
+  return [...new Set([...totals, ...ids])].filter((id): id is CostMetricId => id.startsWith('cost:'));
 }
+
+/** What each service's whole cost is. */
+const TOTAL_LABELS: Record<ServiceScope, CategoryLabel> = {
+  all: {
+    name: 'Whole cost',
+    description:
+      'The whole budgets of the schools and the town, and the property tax that the town pays the county and any special districts that residents pay for.',
+  },
+  schools: {
+    name: 'Whole cost',
+    description: 'The school district’s whole budget, or the town’s share of it, for each district the town pays for.',
+  },
+  town: { name: 'Whole cost', description: 'The town’s whole budget, with its library.' },
+  county: { name: 'Whole tax', description: 'The property tax that the town pays the county.' },
+};
+
+const SERVICE_SCOPES = Object.keys(TOTAL_LABELS) as ServiceScope[];
 
 /** The name and description of a part. */
 function labelOfPart(scope: ServiceScope, part: string): CategoryLabel {
+  if (part === TOTAL_PART) {
+    return TOTAL_LABELS[scope];
+  }
+
   if (isPayer(part)) {
     return PAYER_LABELS[part];
   }
@@ -244,6 +296,7 @@ const SCOPE_NAMES: Record<ServiceScope, string> = {
 /** What each measure in dollars is called at the end of a metric's name. */
 const BASIS_NAMES: Record<CostBasis, string> = {
   resident: 'per resident',
+  household: 'per household',
   student: 'per student',
 };
 
@@ -258,6 +311,8 @@ const SHARE_NAMES: Record<ServiceScope, string> = {
 /** What each measure means, in a sentence. */
 const MEASURE_NOTES: Record<CostMeasure, string> = {
   resident: 'It is divided by the town’s residents.',
+  household:
+    'It is divided by the town’s households. A household is everyone who lives in one home, which can be one person or a family.',
   student: 'It covers the town’s own school district, and is divided by its students.',
   share: 'It is shown as a share of the whole cost.',
 };
@@ -281,7 +336,7 @@ export function describeCostFigure(figure: CostFigure): { name: string; definiti
  * that would say is not collected.
  */
 export function costFigureValue(town: TownFacts, { scope, measure, part, detail }: CostFigure): number | null {
-  const basis: CostBasis = measure === 'student' ? 'student' : 'resident';
+  const basis: CostBasis = measure === 'share' ? 'resident' : measure;
   const cost = serviceCost(town, scope, basis);
   if (!cost) {
     return null;
@@ -289,14 +344,14 @@ export function costFigureValue(town: TownFacts, { scope, measure, part, detail 
 
   const isBudgetMissing = (scope === 'schools' && town.schools === null) || (scope === 'town' && town.budget === null);
 
-  // Only the property tax is known without a budget.
-  if (isBudgetMissing && part !== 'homes' && part !== 'businesses' && part !== UNKNOWN_USE) {
+  // Only the property tax is known without a budget, and the whole cost counts it.
+  if (isBudgetMissing && part !== 'homes' && part !== 'businesses' && part !== UNKNOWN_USE && part !== TOTAL_PART) {
     return null;
   }
 
   let amount: number;
   if (detail === null) {
-    amount = isPayer(part) ? cost.byPayer[part] : (cost.byUse[part] ?? 0);
+    amount = part === TOTAL_PART ? cost.total : isPayer(part) ? cost.byPayer[part] : (cost.byUse[part] ?? 0);
   } else {
     const details = serviceDetails(town, scope, basis, part);
     if (!details) {
