@@ -1,10 +1,16 @@
 /**
  * What local services cost, for the overview's stacked bars (see `WhoPays`): all of them together, or one body's alone,
- * for each resident or, for the schools, for each student. `serviceCost` gives a town's cost, split by who pays it and by
+ * for each resident, for each household or, for the schools, for each student. `serviceCost` gives a town's cost, split by who pays it and by
  * what it pays for, and `serviceDetails` lists what is in one part of either split.
  *
  * All the services together are split by body (see `townComparison.ts`). One body's cost is split into groups of the
  * categories in its budget, `USE_GROUPS`, because a bar cannot show a dozen parts legibly.
+ *
+ * ## Costs for each household
+ *
+ * These are the costs for each resident, times the town's residents for each household. A household is everyone who
+ * lives in one home. Residents of dormitories, nursing homes, and other group quarters are in no household, but the
+ * services' cost includes theirs, so it looks higher in a town with many of them (see `groupQuartersShare`).
  *
  * ## Costs for each student
  *
@@ -30,8 +36,11 @@ import { passedToSchoolsShare, schoolDistrictsOf, townShareOf } from './townFigu
 /** The services that the bars show: all of them, or one body's. */
 export type ServiceScope = 'all' | 'schools' | 'town' | 'county';
 
-/** What a cost is divided by: the town's residents, or its school district's students. */
-export type CostBasis = 'resident' | 'student';
+/** What a cost is divided by: the town's residents, its households, or its school district's students. */
+export type CostBasis = 'resident' | 'household' | 'student';
+
+/** The bases that a body's money is worked out in. A cost for each household is worked out from the one for each resident. */
+type MoneyBasis = Exclude<CostBasis, 'household'>;
 
 /** What a service costs a town in a year, in dollars for each resident or student: the same total split in two ways. */
 export type ServiceCost = { total: number; byPayer: Record<Payer, number>; byUse: Record<string, number> };
@@ -184,7 +193,7 @@ type BodyMoney = {
 };
 
 /** The schools' money, or null for a cost per student in a town whose district has none. */
-function schoolMoney(facts: TownFacts, basis: CostBasis): BodyMoney | null {
+function schoolMoney(facts: TownFacts, basis: MoneyBasis): BodyMoney | null {
   const own = facts.schools;
   if (basis === 'student' && !own?.enrolled) {
     return null;
@@ -259,7 +268,7 @@ function countyMoney({ levy, population }: TownFacts): BodyMoney {
 }
 
 /** A body's money, or null if there is none on this basis. Only the schools have costs per student. */
-function moneyOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: CostBasis): BodyMoney | null {
+function moneyOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: MoneyBasis): BodyMoney | null {
   switch (scope) {
     case 'schools':
       return schoolMoney(facts, basis);
@@ -271,13 +280,44 @@ function moneyOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: C
 }
 
 /** The property tax that pays for a service, in dollars for each resident or student; zero if it has no such cost. */
-export function propertyTaxOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: CostBasis): number {
+export function propertyTaxOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: MoneyBasis): number {
   return moneyOf(facts, scope, basis)?.propertyTax ?? 0;
 }
 
 /** A property tax by the kind of property that pays it. */
 function taxByPayer(facts: TownFacts, tax: number): Record<TaxPayer, number> {
   return Object.fromEntries(propertyTaxByPayer(tax, facts.taxBaseShares)) as Record<TaxPayer, number>;
+}
+
+/** The number of households in a town, which is how many homes someone lives in; zero if the Census gives none. */
+export function householdCount({ demographics }: TownFacts): number {
+  return demographics.shares.marriedCouples?.whole ?? 0;
+}
+
+/** The town's residents for each of its households, or null for a town without any. */
+export function residentsPerHousehold(facts: TownFacts): number | null {
+  const households = householdCount(facts);
+
+  return households > 0 ? facts.population.value / households : null;
+}
+
+/**
+ * About what share of a town's residents live in group quarters, such as dormitories and nursing homes, rather than in
+ * households, as a fraction. It is what the average size of a household leaves out, so it is never exact.
+ */
+export function groupQuartersShare(facts: TownFacts): number {
+  const averageSize = facts.demographics.householdSize?.value;
+  const residents = residentsPerHousehold(facts);
+
+  return averageSize && residents ? Math.max(0, 1 - averageSize / residents) : 0;
+}
+
+/** Amounts multiplied by a factor, by the same keys. */
+function scaled<Key extends string>(amounts: Record<Key, number>, factor: number): Record<Key, number> {
+  return Object.fromEntries(Object.entries<number>(amounts).map(([key, amount]) => [key, amount * factor])) as Record<
+    Key,
+    number
+  >;
 }
 
 /** The kinds of property in each group of payers. */
@@ -291,6 +331,21 @@ export const PROPERTY_OF_PAYER: Record<'homes' | 'businesses', TaxPayer[]> = {
  * or in a town whose district runs none. For a town with a missing budget, it is a minimum.
  */
 export function serviceCost(facts: TownFacts, scope: ServiceScope, basis: CostBasis): ServiceCost | null {
+  if (basis === 'household') {
+    const cost = serviceCost(facts, scope, 'resident');
+    const factor = residentsPerHousehold(facts);
+
+    if (!cost || factor === null) {
+      return null;
+    }
+
+    return {
+      total: cost.total * factor,
+      byPayer: scaled(cost.byPayer, factor),
+      byUse: scaled(cost.byUse, factor),
+    };
+  }
+
   if (scope === 'all') {
     const cost = basis === 'resident' ? costPerResident(facts) : null;
 
@@ -352,6 +407,17 @@ export function serviceDetails(
   basis: CostBasis,
   part: string,
 ): CostDetail[] | null {
+  if (basis === 'household') {
+    const details = serviceDetails(facts, scope, 'resident', part);
+    const factor = residentsPerHousehold(facts);
+
+    if (!details || factor === null) {
+      return null;
+    }
+
+    return details.map((detail) => ({ ...detail, amount: detail.amount * factor }));
+  }
+
   if (scope === 'all') {
     return costDetails(facts, part as CostPart);
   }

@@ -14,13 +14,17 @@ import { metricFor, readMetric } from '../src/metrics/metrics.ts';
 /** Every view of the stacked bars: the services, and what they are measured in. */
 const VIEWS: [ServiceScope, CostMeasure][] = [
   ['all', 'resident'],
+  ['all', 'household'],
   ['all', 'share'],
   ['schools', 'resident'],
+  ['schools', 'household'],
   ['schools', 'student'],
   ['schools', 'share'],
   ['town', 'resident'],
+  ['town', 'household'],
   ['town', 'share'],
   ['county', 'resident'],
+  ['county', 'household'],
   ['county', 'share'],
 ];
 
@@ -35,7 +39,7 @@ describe('the metrics of the stacked bars', () => {
     const mismatches: string[] = [];
     for (const town of TOWNS) {
       for (const [scope, measure] of VIEWS) {
-        const basis = measure === 'student' ? 'student' : 'resident';
+        const basis = measure === 'share' ? 'resident' : measure;
         const cost = serviceCost(town, scope, basis);
         if (!cost || cost.total === 0) {
           continue;
@@ -76,6 +80,25 @@ describe('the metrics of the stacked bars', () => {
     }
 
     expect(mismatches.slice(0, 20)).toEqual([]);
+  });
+
+  it('spread the same cost over households as over residents', () => {
+    const metuchen = TOWNS.find((town) => town.key === 'metuchen')!;
+    const households = readMetric('householdCount', metuchen)!.value;
+    const perHousehold = serviceCost(metuchen, 'all', 'household')!.total;
+
+    expect(perHousehold * households).toBeCloseTo(
+      serviceCost(metuchen, 'all', 'resident')!.total * metuchen.population.value,
+      0,
+    );
+  });
+
+  it('warn about a town where many residents live in dormitories or nursing homes', () => {
+    const rockleigh = TOWNS.find((town) => town.key === 'rockleigh')!;
+    const metuchen = TOWNS.find((town) => town.key === 'metuchen')!;
+
+    expect(readMetric(totalMetricId('all', 'household'), rockleigh)?.caveat).toContain('not households');
+    expect(readMetric(totalMetricId('all', 'household'), metuchen)?.caveat ?? '').not.toContain('not households');
   });
 
   it('share the metrics that the site already has', () => {

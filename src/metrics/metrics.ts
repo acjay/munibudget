@@ -41,7 +41,7 @@ import {
   type FlowSource,
   type SpendingBody,
 } from '../budget/localFlow.ts';
-import { USE_GROUPS } from '../budget/serviceCosts.ts';
+import { groupQuartersShare, householdCount, USE_GROUPS } from '../budget/serviceCosts.ts';
 import {
   combinedLocalBudget,
   groupByStateCost,
@@ -91,6 +91,7 @@ export type NumberMetricId =
   | 'incomePerCapita'
   | 'medianAge'
   | 'householdSize'
+  | 'householdCount'
   | 'populationChange'
   | `demographic:${DemographicShare}`
   | 'combinedBudgetTotal'
@@ -581,6 +582,25 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     method: SURVEY_METHOD,
     format: 'averagePeople',
     read: (town) => measureReading(town, town.demographics.householdSize),
+  },
+  {
+    id: 'householdCount',
+    name: 'Households',
+    definition:
+      'The number of households in the town. A household is everyone who lives in one home, whether or not they are related.',
+    method: SURVEY_METHOD,
+    format: 'count',
+    read: (town) => {
+      const households = town.demographics.shares.marriedCouples;
+
+      return (
+        households && {
+          value: householdCount(town),
+          year: `Census ${town.demographics.years}`,
+          sources: [...households.sources],
+        }
+      );
+    },
   },
   {
     id: 'populationChange',
@@ -1249,6 +1269,18 @@ export function costFigureProvenance(
   return { ...provenance, sources: [...provenance.sources, ...taxBaseSources] };
 }
 
+/** The share of residents in group quarters above which a cost for each household needs a caveat. */
+const MANY_IN_GROUP_QUARTERS = 0.1;
+
+/** A caveat for a cost for each household in a town where many residents live in none, or undefined for other towns. */
+export function groupQuartersCaveat(town: TownFacts): string | undefined {
+  const share = groupQuartersShare(town);
+
+  return share > MANY_IN_GROUP_QUARTERS
+    ? `About ${formatPercent(share)} of its residents live in places such as dormitories and nursing homes, which are not households, so its cost per household looks high.`
+    : undefined;
+}
+
 /** The categories of school spending that a figure in the stacked bars counts, none if it is not about them. */
 function schoolCategoriesOf({ scope, part, detail }: CostFigure): SchoolSpendingCategory[] {
   if (scope === 'all') {
@@ -1285,10 +1317,19 @@ function costMetric(parameter: string): NumberMetric {
       const provenance = costFigureProvenance(town, figure);
       const hiddenCategory = schoolCategoriesOf(figure).find((category) => SPENT_BY_SCHOOLS.has(category));
 
+      const isPerHousehold = figure.measure === 'household';
+
       return {
         value,
         ...provenance,
-        caveat: joinCaveats(provenance.caveat, hiddenCategory && schoolBudgetsCaveat(town, hiddenCategory)),
+        sources: isPerHousehold
+          ? [...provenance.sources, ...(metricFor('householdCount').read(town)?.sources ?? [])]
+          : provenance.sources,
+        caveat: joinCaveats(
+          provenance.caveat,
+          isPerHousehold ? groupQuartersCaveat(town) : undefined,
+          hiddenCategory && schoolBudgetsCaveat(town, hiddenCategory),
+        ),
       };
     },
   };
