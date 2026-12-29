@@ -74,7 +74,7 @@ export const MapNames = memo(function MapNames({
         <text
           key={key}
           data-code={leader ? key : undefined}
-          className={key === places.focal.stateCode && places.county !== null ? 'is-viewing' : undefined}
+          className={key === places.focal?.stateCode && places.county !== null ? 'is-viewing' : undefined}
           fontSize={fontSize}
         >
           {lines.map((line, index) => (

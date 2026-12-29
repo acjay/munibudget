@@ -25,13 +25,34 @@ export function isComparedWithNearby({ focal, comparedKeys }: TownSelection): bo
 }
 
 /**
- * The selection after the reader views another town. The comparison stays as it is, and a compared town that becomes
- * the focal town swaps places with the old one.
+ * The compared towns among some keys, such as those in an address: only towns that the site has, without the focal town,
+ * and at most `MAX_COMPARED_TOWNS`.
  */
-export function withFocal({ focal, comparedKeys }: TownSelection, newFocal: TownFacts): TownSelection {
+export function knownComparedKeys(focal: TownFacts, keys: string[]): string[] {
+  const others = new Set(TOWNS.filter((town) => town.key !== focal.key).map((town) => town.key));
+
+  return [...new Set(keys)].filter((key) => others.has(key)).slice(0, MAX_COMPARED_TOWNS);
+}
+
+/** The towns among a selection's compared keys that the site has, in the same order. */
+export function comparedTowns(comparedKeys: string[]): TownFacts[] {
+  return comparedKeys
+    .map((key) => TOWNS.find((town) => town.key === key))
+    .filter((town): town is TownFacts => town !== undefined);
+}
+
+/**
+ * The selection after the reader chooses a town to view. The first town is compared with those nearest to it. After that
+ * the comparison stays as it is, and a compared town that becomes the focal town swaps places with the old one.
+ */
+export function withFocal(current: TownSelection | null, newFocal: TownFacts): TownSelection {
+  if (!current) {
+    return { focal: newFocal, comparedKeys: nearbyKeys(newFocal) };
+  }
+
   return {
     focal: newFocal,
-    comparedKeys: comparedKeys.map((key) => (key === newFocal.key ? focal.key : key)),
+    comparedKeys: current.comparedKeys.map((key) => (key === newFocal.key ? current.focal.key : key)),
   };
 }
 

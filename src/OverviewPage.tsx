@@ -1,5 +1,5 @@
 /**
- * The overview page for a town, which the site opens on. It introduces the town and those it is compared with (see
+ * The overview page for a town, which a town opens on. It introduces the town and those it is compared with (see
  * `TownsAtAGlance`). It then starts from what a resident sees, the property tax bill, and answers three questions in
  * order:
  *
@@ -17,23 +17,21 @@
  * their property tax, because their whole budgets are not collected yet.
  */
 
-import type { MouseEvent, ReactElement } from 'react';
+import type { ReactElement } from 'react';
 
 import type { TownFacts } from './data/townFacts.ts';
 import { MetricValue } from './metrics/MetricValue.tsx';
 import { TaxBill } from './sections/TaxBill.tsx';
 import { TownGap } from './sections/TownGap.tsx';
 import { TownsAtAGlance } from './sections/TownsAtAGlance.tsx';
+import type { PageLink } from './pageLink.ts';
 import { WhoPays } from './sections/WhoPays.tsx';
-
-/** What a link to another page about the town needs. */
-export type ViewLink = { href: string; onClick: (event: MouseEvent<HTMLAnchorElement>) => void };
 
 type OverviewPageProps = {
   facts: TownFacts;
 
   /** The link to the numbers page. */
-  numbersLink: ViewLink;
+  numbersLink: PageLink;
 
   /** Opens the town chooser. */
   onChooseTowns: () => void;
