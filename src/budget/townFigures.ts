@@ -135,6 +135,31 @@ export function schoolCost(facts: TownFacts): number {
     : facts.levy.schools;
 }
 
+/**
+ * What the town pays for one category of school spending in a year, in dollars, across its districts, counted as
+ * `schoolCost` does. Null for a town whose school budget is not collected.
+ */
+export function schoolCategoryCost(facts: TownFacts, category: SchoolSpendingCategory): number | null {
+  if (!facts.schools) {
+    return null;
+  }
+
+  return schoolDistrictsOf(facts).reduce((total, district) => {
+    const line = district.spending.find((candidate) => candidate.category === category);
+
+    return total + (line?.amount ?? 0) * townShareOf(district);
+  }, 0);
+}
+
+/**
+ * The share of the schools' cost that a town's districts pass on to each school to spend, as a fraction. New Jersey has some
+ * districts, mostly in cities, whose schools have their own budgets. How those are spent is not in the district's
+ * budget, so a town with a share above zero looks as if it spends little on teaching.
+ */
+export function passedToSchoolsShare(facts: TownFacts): number {
+  return (schoolCategoryCost(facts, 'schoolBudgets') ?? 0) / schoolCost(facts);
+}
+
 /** Whether a budget is missing, so that the town's totals count only property tax for it and are minimums. */
 export function isMissingBudget(facts: TownFacts): boolean {
   return facts.budget === null || facts.schools === null;

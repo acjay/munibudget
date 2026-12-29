@@ -74,7 +74,11 @@ const SPENDING_CATEGORY_BY_ACCOUNT_PREFIX: [string, SchoolSpendingCategory][] = 
   ['11-000-252', 'administration'],
   ['11-000-26', 'buildings'],
   ['11-000-270', 'transportation'],
-  // Food services, community programs, payments to charter schools, and transfers out of the operating budget.
+  // Money for the schools' own budgets, in the districts that give each school one, and for charter schools and
+  // Camden's Renaissance schools.
+  ['10-000-520-930', 'schoolBudgets'],
+  ['10-000-100-5', 'charterSchools'],
+  // Food services, community programs, and other transfers out of the operating budget.
   ['10-610', 'other'],
   ['20-218-520-930', 'other'],
   ['11-000-310', 'other'],
