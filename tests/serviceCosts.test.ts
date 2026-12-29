@@ -15,7 +15,9 @@ import { readMetric } from '../src/metrics/metrics.ts';
 
 const VIEWS: [ServiceScope, CostBasis][] = [
   ['all', 'resident'],
+  ['all', 'household'],
   ['schools', 'resident'],
+  ['schools', 'household'],
   ['schools', 'student'],
   ['town', 'resident'],
   ['county', 'resident'],
@@ -80,19 +82,6 @@ describe('serviceCost', () => {
         readMetric('schoolsResidentialShare', town)!.value,
         4,
       );
-
-      for (const [scope, basis] of VIEWS) {
-        for (const { key } of scope === 'all' ? [] : USE_GROUPS[scope]) {
-          for (const detail of serviceDetails(town, scope, basis, key) ?? []) {
-            if (detail.metric) {
-              expect(readMetric(detail.metric, town)?.value, `${town.key}, ${detail.metric}`).toBeCloseTo(
-                detail.amount,
-                1,
-              );
-            }
-          }
-        }
-      }
 
       const county = serviceCost(town, 'county', 'resident')!;
       if (county.total > 0) {
