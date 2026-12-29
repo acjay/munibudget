@@ -12,6 +12,7 @@
 
 import { useEffect, useState, type MouseEvent, type ReactElement } from 'react';
 
+import { DEFAULT_COST_VIEW } from './costView.ts';
 import { TOWNS } from './data/towns.ts';
 import { HomePage } from './HomePage.tsx';
 import { isModifiedClick } from './isModifiedClick.ts';
@@ -23,14 +24,13 @@ import {
   isAlwaysHome,
   townAddressFrom,
   townAddressOf,
-  type TownView,
+  type TownAddress,
 } from './siteAddress.ts';
 import { TownPage } from './TownPage.tsx';
 import { withFocal, type TownSelection } from './townSelection.ts';
 
 /** What the site is showing. The home page has no selection until the reader chooses a town. */
-type SiteState =
-  { page: 'home'; selection: TownSelection | null } | { page: 'town'; selection: TownSelection; view: TownView };
+type SiteState = { page: 'home'; selection: TownSelection | null } | ({ page: 'town' } & TownAddress);
 
 /** What to show when the site opens. */
 function openingState(): SiteState {
@@ -46,13 +46,13 @@ function openingState(): SiteState {
   }
 
   return remembered && !remembered.isAtHome
-    ? { page: 'town', selection: remembered.selection, view: 'overview' }
+    ? { page: 'town', selection: remembered.selection, view: 'overview', costView: DEFAULT_COST_VIEW }
     : { page: 'home', selection };
 }
 
 /** The address of what the site is showing. */
 function addressOf(state: SiteState): string {
-  return state.page === 'home' ? HOME_ADDRESS : townAddressOf(state.selection, state.view);
+  return state.page === 'home' ? HOME_ADDRESS : townAddressOf(state);
 }
 
 function App(): ReactElement {
@@ -106,7 +106,7 @@ function App(): ReactElement {
     return (
       <HomePage
         selection={selection}
-        townLink={selection && linkTo({ page: 'town', selection, view: 'overview' })}
+        townLink={selection && linkTo({ page: 'town', selection, view: 'overview', costView: DEFAULT_COST_VIEW })}
         onView={(key) => {
           const town = TOWNS.find((candidate) => candidate.key === key);
           if (town) {
@@ -122,11 +122,11 @@ function App(): ReactElement {
 
   return (
     <TownPage
-      selection={state.selection}
-      view={state.view}
+      address={state}
       homeLink={linkTo({ page: 'home', selection: state.selection })}
       onSelect={(selection) => setState({ ...state, selection })}
-      onVisit={(selection, view) => goTo({ page: 'town', selection, view })}
+      onChangeCostView={(costView) => setState({ ...state, costView })}
+      onVisit={(address) => goTo({ page: 'town', ...address })}
     />
   );
 }

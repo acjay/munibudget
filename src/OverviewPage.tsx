@@ -19,6 +19,7 @@
 
 import type { ReactElement } from 'react';
 
+import type { CostView } from './costView.ts';
 import type { TownFacts } from './data/townFacts.ts';
 import { MetricValue } from './metrics/MetricValue.tsx';
 import { TaxBill } from './sections/TaxBill.tsx';
@@ -30,6 +31,10 @@ import { WhoPays } from './sections/WhoPays.tsx';
 type OverviewPageProps = {
   facts: TownFacts;
 
+  /** What the section on the cost of services shows, and what to call when the reader changes it. */
+  costView: CostView;
+  onChangeCostView: (costView: CostView) => void;
+
   /** The link to the numbers page. */
   numbersLink: PageLink;
 
@@ -37,7 +42,13 @@ type OverviewPageProps = {
   onChooseTowns: () => void;
 };
 
-export function OverviewPage({ facts, numbersLink, onChooseTowns }: OverviewPageProps): ReactElement {
+export function OverviewPage({
+  facts,
+  costView,
+  onChangeCostView,
+  numbersLink,
+  onChooseTowns,
+}: OverviewPageProps): ReactElement {
   return (
     <>
       <p className="lede opening">
@@ -48,7 +59,7 @@ export function OverviewPage({ facts, numbersLink, onChooseTowns }: OverviewPage
 
       <TownsAtAGlance facts={facts} />
       <TaxBill facts={facts} />
-      <WhoPays facts={facts} />
+      <WhoPays facts={facts} view={costView} onChangeView={onChangeCostView} />
       <TownGap facts={facts} onChooseTowns={onChooseTowns} />
 
       <a className="numbers-link" {...numbersLink}>

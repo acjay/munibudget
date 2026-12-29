@@ -22,6 +22,7 @@ import {
   type ReactElement,
 } from 'react';
 import { isModifiedClick } from './isModifiedClick.ts';
+import type { CostView } from './costView.ts';
 import type { TownFacts } from './data/townFacts.ts';
 import { TOWNS } from './data/towns.ts';
 import { MetricContext, type MetricState } from './metrics/metricContext.ts';
@@ -33,7 +34,7 @@ import { OverviewPage } from './OverviewPage.tsx';
 import type { PageLink } from './pageLink.ts';
 import { SiteName } from './sections/SiteName.tsx';
 import { TownChooser } from './sections/TownChooser.tsx';
-import { townAddressOf, type TownView } from './siteAddress.ts';
+import { townAddressOf, type TownAddress, type TownView } from './siteAddress.ts';
 import { comparedTowns, withFocal, type TownSelection } from './townSelection.ts';
 
 /** What marks each element on the page that shows the metric in the drawer: a number, a bar or a diagram's label. */
@@ -92,8 +93,8 @@ function positionOfMetric(trigger: Element | null, last: MetricPosition | null):
 const MOST_NAMES_IN_HINT = 5;
 
 type TownPageProps = {
-  selection: TownSelection;
-  view: TownView;
+  /** The towns, the page about them, and the view of their costs. */
+  address: TownAddress;
 
   /** The link to the home page. */
   homeLink: PageLink;
@@ -101,11 +102,15 @@ type TownPageProps = {
   /** Called when the reader changes the towns in the chooser, which stays on the same entry of the browser's history. */
   onSelect: (selection: TownSelection) => void;
 
+  /** Called when the reader changes what the section on the cost of services shows, also on the same entry. */
+  onChangeCostView: (costView: CostView) => void;
+
   /** Called when the reader follows a link to other towns or another view. */
-  onVisit: (selection: TownSelection, view: TownView) => void;
+  onVisit: (address: TownAddress) => void;
 };
 
-export function TownPage({ selection, view, homeLink, onSelect, onVisit }: TownPageProps): ReactElement {
+export function TownPage({ address, homeLink, onSelect, onChangeCostView, onVisit }: TownPageProps): ReactElement {
+  const { selection, view, costView } = address;
   const { focal: facts, comparedKeys } = selection;
   const [selectedMetric, setSelectedMetric] = useState<MetricId | null>(null);
 
@@ -143,7 +148,7 @@ export function TownPage({ selection, view, homeLink, onSelect, onVisit }: TownP
     if (newView !== view) {
       setSelectedMetric(null);
       setOpenedParts([]);
-      onVisit(selection, newView);
+      onVisit({ ...address, view: newView });
     }
 
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -152,7 +157,7 @@ export function TownPage({ selection, view, homeLink, onSelect, onVisit }: TownP
   /** The address and click handler of a link to a page about the town. */
   function linkTo(linkedView: TownView): PageLink {
     return {
-      href: townAddressOf(selection, linkedView),
+      href: townAddressOf({ ...address, view: linkedView }),
       onClick: (event) => handleViewClick(event, linkedView),
     };
   }
@@ -207,17 +212,17 @@ export function TownPage({ selection, view, homeLink, onSelect, onVisit }: TownP
   const closePart = useCallback((): void => setOpenedParts((opened) => opened.slice(0, -1)), []);
 
   const addressOfCompared = useCallback(
-    (town: TownFacts): string => townAddressOf(withFocal(selection, town), view),
-    [selection, view],
+    (town: TownFacts): string => townAddressOf({ ...address, selection: withFocal(address.selection, town) }),
+    [address],
   );
 
   const visitCompared = useCallback(
     (town: TownFacts): void => {
       metricPositionRef.current = positionOfMetric(metricTriggerRef.current, metricPositionRef.current);
       shouldKeepPositionRef.current = true;
-      onVisit(withFocal(selection, town), view);
+      onVisit({ ...address, selection: withFocal(address.selection, town) });
     },
-    [onVisit, selection, view],
+    [onVisit, address],
   );
 
   const compared = useMemo(() => comparedTowns(comparedKeys), [comparedKeys]);
@@ -292,7 +297,13 @@ export function TownPage({ selection, view, homeLink, onSelect, onVisit }: TownP
         {/* Each town's page starts fresh, so a switch shows nothing left over from the last town. */}
         <div key={facts.key}>
           {view === 'overview' ? (
-            <OverviewPage facts={facts} numbersLink={linkTo('numbers')} onChooseTowns={() => setIsChooserOpen(true)} />
+            <OverviewPage
+              facts={facts}
+              costView={costView}
+              onChangeCostView={onChangeCostView}
+              numbersLink={linkTo('numbers')}
+              onChooseTowns={() => setIsChooserOpen(true)}
+            />
           ) : (
             <NumbersPage facts={facts} />
           )}

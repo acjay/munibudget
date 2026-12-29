@@ -1,10 +1,12 @@
 /**
  * The site's addresses. The home page is at `/`. A page about a town names the town, the towns it is compared with, and
- * the page in the query (`/?town=metuchen&compare=edison,woodbridge&view=numbers`), so a link opens the same view.
+ * the page in the query (`/?town=metuchen&compare=edison,woodbridge&view=numbers`), so a link opens the same view. The
+ * overview's address also names what the reader chose in its section on the cost of services (see `costView.ts`).
  */
 
 import { z } from 'zod';
 
+import { costViewFrom, costViewQuery, type CostView } from './costView.ts';
 import type { TownFacts } from './data/townFacts.ts';
 import { TOWNS } from './data/towns.ts';
 import { knownComparedKeys, nearbyKeys, type TownSelection } from './townSelection.ts';
@@ -30,10 +32,13 @@ export const ALWAYS_HOME_ADDRESS = '/about';
 /** The pages about a town. The address names only the numbers page, since a town opens on the overview. */
 export type TownView = 'overview' | 'numbers';
 
-/** The towns and the page about them that an address names. */
+/** The towns, the page about them, and the view of their costs that an address names. */
 export type TownAddress = {
   selection: TownSelection;
   view: TownView;
+
+  /** What the overview's section on the cost of services shows. The numbers page keeps it for a return to the overview. */
+  costView: CostView;
 };
 
 /** The compare parameter, read as a list of town keys. */
@@ -65,6 +70,7 @@ export function townAddressFrom(query: string): TownAddress | null {
   return {
     selection: { focal, comparedKeys: comparedFrom(parameters, focal) },
     view: parameters.get(VIEW_PARAMETER) === 'numbers' ? 'numbers' : 'overview',
+    costView: costViewFrom(parameters),
   };
 }
 
@@ -73,11 +79,11 @@ export function isAlwaysHome(path: string): boolean {
   return path.replace(/\/$/, '') === ALWAYS_HOME_ADDRESS;
 }
 
-/** The address of a page about a town, with the towns it is compared with. */
-export function townAddressOf({ focal, comparedKeys }: TownSelection, view: TownView): string {
+/** The address of a page about a town, with the towns it is compared with, and what the overview shows of their costs. */
+export function townAddressOf({ selection: { focal, comparedKeys }, view, costView }: TownAddress): string {
   // Commas are allowed in a query, and are easier to read than their escapes.
   const compared = comparedKeys.map(encodeURIComponent).join(',');
   const query = `${TOWN_PARAMETER}=${encodeURIComponent(focal.key)}&${COMPARE_PARAMETER}=${compared}`;
 
-  return `${HOME_ADDRESS}?${query}${view === 'overview' ? '' : `&${VIEW_PARAMETER}=${view}`}`;
+  return `${HOME_ADDRESS}?${query}${view === 'overview' ? costViewQuery(costView) : `&${VIEW_PARAMETER}=${view}`}`;
 }
