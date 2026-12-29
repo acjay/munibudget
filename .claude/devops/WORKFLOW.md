@@ -27,7 +27,7 @@ Keep the header when editing such a document. Don't add it to documents a person
 
 ## Review comments
 
-- **Watch your pull requests.** After opening one, subscribe to its activity (in a Claude Code cloud session, `subscribe_pr_activity`), so comments, reviews and build results come to the session as they happen, rather than polling.
+- **Watch your pull requests.** After opening one, subscribe to its activity (in a Claude Code cloud session, `subscribe_pr_activity`), so comments, reviews, and build results come to the session as they happen, rather than polling.
   - Watching costs nothing while the pull request is quiet. Each event that arrives wakes the session for a short turn, which does use usage. The host's bot editing its build comment counts as an event, so a busy stack costs a little on every push.
 - **Answer every comment that asks for a change.** Make the change, merge it up any stack, then reply on the comment's thread: what changed, and in which commit. If it can't or shouldn't be done, reply saying why instead.
 - **A comment that starts `Style:` or `Code style:` is a rule for every project,** not just that line. Fix it across the codebase (in its own pull request if it touches more than the one under review), and add the rule to **Code style** below, in a pull request to acjay/devops. A rule that only fits one project goes in that project's `CLAUDE.md` instead.
@@ -47,7 +47,7 @@ Keep the header when editing such a document. Don't add it to documents a person
 - **Don't mention pull request numbers in commit messages there,** so those commits stay out of pull request timelines.
 - **Push with `git -c push.negotiate=true push`,** so a shallow clone sends only what's new.
 - The `open-pr` skill does all of this in order: it opens the pull request to get its number, pushes the screenshots, then links them.
-- **Compose several shots into one sheet** (`screenshot-sheet` skill) rather than many separate images: phone and desktop, light and dark, before and after.
+- **Compose several shots into one sheet** (`screenshot-sheet` skill) rather than many separate images: phone and desktop, light and dark, and before and after.
 
 ## Verifying changes
 
@@ -64,13 +64,13 @@ Check every change before calling it done, against the built app, not only the d
   - A mock shows the code's own logic and wiring work, not how it fares with the real services. Say so, and name the check that would show it, e.g. trying the preview build once its secrets are set.
 - **If a browser that matters can't be tested here** (e.g. Firefox on Android, when only Chromium is installed), say so, and say what would show the fix worked.
 
-Run the project's formatter, type checker and tests before every commit.
+Run the project's formatter, type checker, and tests before every commit.
 
 ## Reporting back
 
-- **Say what was done, what was verified and what wasn't,** in plain terms.
+- **Say what was done, what was verified, and what wasn't,** in plain terms.
 - **When a fix can't be confirmed here,** say so plainly, give the likely cause and why, and what to try next if it doesn't work.
-- **When the user's report and your check disagree** (e.g. a glitch you can't reproduce), believe the report. Look for what differs: the browser, device, timing or interaction.
+- **When the user's report and your check disagree** (e.g. a glitch you can't reproduce), believe the report. Look for what differs: the browser, device, timing, or interaction.
 
 ## Code style
 
@@ -86,12 +86,12 @@ Run the project's formatter, type checker and tests before every commit.
 - **Blank lines:**
   - between logical chunks of code;
   - before every comment, unless it opens a block;
-  - after every early `return`, `continue`, `break` or `throw`.
-- **Descriptive names, never single letters,** not even in a lambda, a loop or a `catch`: name a variable for what it holds, e.g. `candidate`, `error`, `fraction`.
+  - after every early `return`, `continue`, `break`, or `throw`.
+- **Descriptive names, never single letters,** not even in a lambda, a loop, or a `catch`: name a variable for what it holds, e.g. `candidate`, `error`, `fraction`.
 - **Brief comments on intent:** why, not what.
-- **Name booleans for what they say,** with `is` or `are` (`isTrip`, `isPaused`), or `has`, `was`, `can` or `should` where `is` reads awkwardly (`hasArrived`, `shouldWaitForMovement`). Functions that answer yes or no too (`isFirstVisit()`). Names fixed from outside, such as database columns or another app's API fields, keep theirs.
+- **Name booleans for what they say,** with `is` or `are` (`isTrip`, `isPaused`), or `has`, `was`, `can`, or `should` where `is` reads awkwardly (`hasArrived`, `shouldWaitForMovement`). Functions that answer yes or no too (`isFirstVisit()`). Names fixed from outside, such as database columns or another app's API fields, keep theirs.
 - **Name and document constants** outside the expressions that use them, e.g. `const METERS_PER_MILE = 1609.344` with a comment on what it is, rather than a bare `1609.344` in a calculation. Share one definition wherever the same number is needed.
-- **Use structured types, not strings,** for values that aren't truly free text: a union of literals, a discriminated union or a number type. Text can come in as a string (a link, a form, data saved by an older version), but turn it into the constrained type where it enters, and work with that type everywhere after.
+- **Use structured types, not strings,** for values that aren't truly free text: a union of literals, a discriminated union, or a number type. Text can come in as a string (a link, a form, data saved by an older version), but turn it into the constrained type where it enters, and work with that type everywhere after.
 - **Document each module's main entry points:** what they do, what they take, and how they fail.
 - **Comment each call to an outside API:** which API it is, with a link to its docs, and what the call asks for.
 - **In TypeScript, prefer `type` to `interface`,** e.g. `type Fix = LatLon & { … }` rather than `interface Fix extends LatLon`.
@@ -106,7 +106,8 @@ Write comments for a reader who does not yet know how the code works.
 - **Start a doc comment by saying what the thing is,** as a noun phrase: "The story map: a table of contents drawn as a row of pills". Not a fragment that assumes context, such as "Where you are in the story".
 - **Open a module's or a large component's comment with its purpose,** in plain terms, then its main pieces. Put the significant design decisions after that, under a heading (e.g. `## Interaction design`), and the finer details in the comments on the functions that handle them.
 - **No contractions** ("it is", not "it's"; "does not", not "doesn't"), and no clipped or poetic phrasing. Full, plain sentences read more easily when someone is puzzling over code.
-- **Name the things the comment talks about** by the names the code uses, and say what a ref, flag or parameter holds, rather than leaving the reader to infer it.
+- **Name the things the comment talks about** by the names the code uses, and say what a ref, flag, or parameter holds, rather than leaving the reader to infer it.
+- **Put a comma before the last item in a list** of three or more: "schools, town, and county", not "schools, town and county". This goes for all text: a site's own text, comments, documents, and pull requests. Code that joins a list for display uses `Intl.ListFormat` with the `en-US` locale, which adds the comma (`en-GB` does not).
 
 For example, this comment on a hook is hard to follow: it starts without saying what the hook is, uses contractions, and leans on phrases such as "scrolling the page on" and "let go, not followed":
 
