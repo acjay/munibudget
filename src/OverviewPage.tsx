@@ -4,8 +4,8 @@
  * order:
  *
  * 1. Where does my property tax go? The reader's own bill, split among the bodies on it (see `TaxBill`).
- * 2. Who else pays for those services? All of the money those bodies spend, as stacked bars for the compared towns
- *    (see `WhoPays`).
+ * 2. What do local services cost, and who pays? All of the money those bodies spend, together or one body at a time, as
+ *    stacked bars for the compared towns (see `WhoPays`).
  * 3. Why do homes here pay more or less? The difference from another town, in steps that add up to it (see `TownGap`).
  *
  * It ends with a link to the numbers page, which has the detail.

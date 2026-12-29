@@ -1,4 +1,7 @@
-/** A row of rounded buttons, one of which is pressed: a choice of what a chart below it shows. */
+/**
+ * A choice between a few options, as one pill-shaped control divided among them, with the chosen one filled in. It shows
+ * what a chart below it does. If the options do not fit in one row, they fill several rows of the same control.
+ */
 
 import type { ReactElement } from 'react';
 
