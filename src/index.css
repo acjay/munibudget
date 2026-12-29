@@ -114,6 +114,23 @@ section {
   color: var(--text-secondary);
 }
 
+/* The foot of every page, small and quiet. */
+.site-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+  color: var(--text-secondary);
+}
+
+.site-footer p {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.site-footer a {
+  color: inherit;
+}
+
 .hero-label {
   margin: 0;
   font-size: 0.9rem;

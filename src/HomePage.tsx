@@ -10,6 +10,7 @@ import municipalitiesJson from './data/municipalities.json';
 import { parseDirectory } from './data/municipalityDirectory.ts';
 import { TOWNS } from './data/towns.ts';
 import type { PageLink } from './pageLink.ts';
+import { SiteFooter } from './sections/SiteFooter.tsx';
 import { SiteName } from './sections/SiteName.tsx';
 import { TownPicker } from './sections/TownPicker.tsx';
 import type { TownSelection } from './townSelection.ts';
@@ -69,6 +70,8 @@ export function HomePage({ selection, townLink, onView, onChangeCompared }: Home
           Currently presenting <strong>{TOWNS.length}</strong> out of {MUNICIPALITY_COUNT} municipalities.
         </p>
       </section>
+
+      <SiteFooter />
     </main>
   );
 }
