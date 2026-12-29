@@ -15,6 +15,7 @@ munibudget explains New Jersey towns' finances to residents, and lets them compa
 
 The shared workflow (below) refers to these.
 
+- **Production URL:** `https://munibudget.info`
 - **Preview URL:** `https://<branch>-munibudget.alanjay1.workers.dev`
 - **Screenshots repository:** `acjay/munibudget-screenshots`
 - **Default branch:** `main`

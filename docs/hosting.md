@@ -8,7 +8,7 @@ The script answers only `/source/<sha256>.<extension>`: the project's stored cop
 
 [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) connects it to GitHub:
 
-- **`main` deploys to production,** at `https://munibudget.alanjay1.workers.dev`.
+- **`main` deploys to production,** at `https://munibudget.info`.
 - **Every other branch gets a preview build** at `https://<branch>-munibudget.alanjay1.workers.dev`. The URL stays the same as the branch gets new commits, and pull requests get a comment linking to it. Previews are open to anyone with the link, unless they're protected with Cloudflare Access (below).
 
 ## What's in the repository
@@ -35,14 +35,17 @@ You need a Cloudflare account; the free plan is enough (see Costs below).
 
 **Don't import the screenshots repository** (`acjay/munibudget-screenshots`): it holds pull requests' screenshots, and builds of it would only use up build quota.
 
-## A custom domain (optional)
+## The production domain
 
-Cloudflare can attach a domain to the Worker once the domain's DNS is on Cloudflare, in the same account:
+Production is at `https://munibudget.info`, a [Custom Domain](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) set in `wrangler.jsonc`. It also stays at `https://munibudget.alanjay1.workers.dev`, so that older links work. Previews stay on workers.dev.
 
-1. **Add the domain to Cloudflare** (**Add a domain**, Free plan).
-2. **Delete imported `A`, `AAAA` or `CNAME` records for the domain itself,** e.g. a registrar's parking page. Keep the rest, like `MX` records for email.
-3. **At the registrar, switch the nameservers** to the two Cloudflare shows. Wait until Cloudflare marks the domain **Active**.
-4. **Attach it in `wrangler.jsonc`:** `"routes": [{ "pattern": "<domain>", "custom_domain": true }]`. Merge that to `main`. The deploy attaches the domain, and Cloudflare creates its DNS record and certificate. Previews stay on workers.dev.
+The domain is registered at name.com, and its DNS is on Cloudflare. To set it up, once:
+
+1. **Add the domain to Cloudflare,** in the same account as the Worker: **Domains** → **Onboard a domain**, `munibudget.info`, Free plan.
+2. **Delete imported `A`, `AAAA`, or `CNAME` records** for `munibudget.info` itself and for `www`, such as the registrar's parking page. A Custom Domain cannot be created over an existing record. Keep the rest, such as `MX` records for email.
+3. **At name.com, turn off DNSSEC if it is on, then replace the nameservers** with the two that Cloudflare shows. Wait until Cloudflare marks the domain **Active**.
+4. **Deploy** by merging to `main`. The deploy attaches the domain, and Cloudflare creates its DNS record and certificate. Until the domain is active, production deploys fail, and the live site stays as it was.
+5. **Send `www` to the main address:** add a proxied `CNAME` record from `www` to `munibudget.info`, and a Redirect Rule from the "Redirect from WWW to root" template.
 
 ## Day to day
 
