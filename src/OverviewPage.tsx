@@ -1,8 +1,18 @@
 /**
  * The overview page for a town, which the site opens on. It starts from what a resident sees, the property tax
- * bill, split among the bodies on it (see `TaxBill`).
+ * bill, and answers two questions in order:
+ *
+ * 1. Where does my property tax go? The reader's own bill, split among the bodies on it (see `TaxBill`).
+ * 2. Who else pays for those services? All of the money those bodies spend, as stacked bars for the compared towns
+ *    (see `WhoPays`).
  *
  * It ends with a link to the numbers page, which has the detail.
+ *
+ * ## What the page counts
+ *
+ * The scope is the services on the property tax bill, and everyone who helps pay for them. Services that the bill does
+ * not pay for, such as water paid for by its own fees, are left out. The county and special districts count only
+ * their property tax, because their whole budgets are not collected yet.
  */
 
 import type { MouseEvent, ReactElement } from 'react';
@@ -10,6 +20,7 @@ import type { MouseEvent, ReactElement } from 'react';
 import type { TownFacts } from './data/townFacts.ts';
 import { MetricValue } from './metrics/MetricValue.tsx';
 import { TaxBill } from './sections/TaxBill.tsx';
+import { WhoPays } from './sections/WhoPays.tsx';
 
 /** What a link to another page about the town needs. */
 export type ViewLink = { href: string; onClick: (event: MouseEvent<HTMLAnchorElement>) => void };
@@ -26,10 +37,11 @@ export function OverviewPage({ facts, numbersLink }: OverviewPageProps): ReactEl
     <>
       <p className="lede opening">
         {facts.place} is a <MetricValue id="municipalityType">{facts.kind}</MetricValue> in <MetricValue id="county" />,
-        with <MetricValue id="population" /> residents. Here is what its property tax pays for.
+        with <MetricValue id="population" /> residents. Here is what its property tax pays for, and who else pays.
       </p>
 
       <TaxBill facts={facts} />
+      <WhoPays facts={facts} />
 
       <a className="numbers-link" {...numbersLink}>
         <strong>See all of {facts.place}’s numbers</strong>
