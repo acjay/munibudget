@@ -12,7 +12,7 @@
  * ## Interaction design
  *
  * Tapping a town adds it to the comparison or removes it. The View button beside it makes it the town being
- * viewed. Both take effect at once and leave the dialog open. The Done button closes it, and so do the
+ * viewed, and leaves the comparison as it is. A button compares the town with the ones nearest to it. All take effect at once and leave the dialog open. The Done button closes it, and so do the
  * close button, the Escape key and a click outside the dialog. Keyboard focus then returns to the button
  * that opened it.
  *
@@ -85,11 +85,17 @@ type TownChooserProps = {
   /** The towns it is compared with. */
   compared: TownFacts[];
 
+  /** Whether it is compared with the towns nearest to it, and no others. */
+  isComparedWithNearby: boolean;
+
   /** Called with a town's key when the reader chooses it to view. */
   onView: (key: string) => void;
 
   /** Called with a town's key when the reader adds it to the comparison or removes it. */
   onToggleCompared: (key: string) => void;
+
+  /** Called when the reader asks to compare the town with the ones nearest to it, in place of the current ones. */
+  onCompareNearby: () => void;
   onClearCompared: () => void;
 
   /** Called once the dialog has closed, however it was closed. */
@@ -116,7 +122,9 @@ export function TownChooser({
   focal,
   compared,
   onView,
+  isComparedWithNearby,
   onToggleCompared,
+  onCompareNearby,
   onClearCompared,
   onClose,
 }: TownChooserProps): ReactElement {
@@ -234,6 +242,12 @@ export function TownChooser({
   /** Removes a chosen town. Its button goes away, so keyboard focus moves to the heading. */
   function handleRemove(key: string): void {
     onToggleCompared(key);
+    headingRef.current?.focus();
+  }
+
+  /** Compares nearby towns. The button goes away, so keyboard focus moves to the heading. */
+  function handleCompareNearby(): void {
+    onCompareNearby();
     headingRef.current?.focus();
   }
 
@@ -492,11 +506,18 @@ export function TownChooser({
               Viewing <strong>{focal.place}</strong>, compared with {townCount(compared.length)}
               {isFull && ', the most at once'}.
             </p>
-            {compared.length > 0 && (
-              <button type="button" className="chooser-link" onClick={handleClear}>
-                Clear
-              </button>
-            )}
+            <div className="chooser-actions">
+              {!isComparedWithNearby && (
+                <button type="button" className="chooser-link" onClick={handleCompareNearby}>
+                  Compare with nearby towns
+                </button>
+              )}
+              {compared.length > 0 && (
+                <button type="button" className="chooser-link" onClick={handleClear}>
+                  Clear
+                </button>
+              )}
+            </div>
           </div>
           {compared.length > 0 && (
             <div className="chooser-chips">
