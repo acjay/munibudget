@@ -7,62 +7,61 @@
 import type { ReactElement } from 'react';
 
 import { formatMoney, formatPercent } from '../budget/labels.ts';
-import { costDetails, type CostDetail, type CostPart } from '../budget/costDetails.ts';
+import type { CostDetail } from '../budget/costDetails.ts';
+import {
+  areDetailsComparable,
+  hasSchoolBudgets,
+  isMinimumCost,
+  isPayer,
+  serviceCost,
+  serviceDetails,
+  UNKNOWN_USE,
+  type CostBasis,
+  type ServiceScope,
+} from '../budget/serviceCosts.ts';
 import { passedToSchoolsShare } from '../budget/townFigures.ts';
-import { canExplainGap, costPerResident } from '../budget/townComparison.ts';
 import type { TownFacts } from '../data/townFacts.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
 
 /** A town's details for a part, and the total that shares are of. */
 type TownDetails = { place: string; details: CostDetail[]; total: number };
 
-/** The parts that can only be compared with towns whose budgets are all collected, because other towns lack some of it. */
-const PARTS_NEEDING_BUDGETS: CostPart[] = ['stateAid', 'other'];
-
-/** Whether a town's schools have budgets of their own, which hide most of what is spent on teaching. */
-function hasSchoolBudgets(facts: TownFacts): boolean {
-  return passedToSchoolsShare(facts) > 0;
-}
-
-/** The details of the towns that the part can be compared with. */
-function comparableTowns(facts: TownFacts, part: CostPart, others: TownFacts[]): TownDetails[] {
-  // Special districts have a town's own names, and the spending of schools with their own budgets is not split into kinds,
-  // so there is nothing to set them against.
-  if (part === 'districts' || (part === 'schools' && hasSchoolBudgets(facts))) {
-    return [];
-  }
-
-  return others.flatMap((town) => {
-    const details = costDetails(town, part);
-    const isComparable =
-      part === 'schools' ? !hasSchoolBudgets(town) : !PARTS_NEEDING_BUDGETS.includes(part) || canExplainGap(town);
-
-    return details && isComparable ? [{ place: town.place, details, total: costPerResident(town).total }] : [];
-  });
-}
-
 /** What a town's data cannot say about a part, or null if it has all of it. */
-function limitNote(facts: TownFacts, part: CostPart): string | null {
-  if (part === 'town' && !facts.budget) {
+function limitNote(facts: TownFacts, scope: ServiceScope, part: string): string | null {
+  const isTownUse = part === 'town' || (scope === 'town' && part === UNKNOWN_USE);
+  const isSchoolUse = part === 'schools' || (scope === 'schools' && !isPayer(part));
+  if (isTownUse && !facts.budget) {
     return `This is only ${facts.place}’s property tax for the town. Its budget, which would say what it is spent on, is not collected yet.`;
   }
 
-  if (part === 'schools' && !facts.schools) {
+  if (isSchoolUse && !facts.schools) {
     return `This is only ${facts.place}’s property tax for the schools. The school budget is not collected yet.`;
   }
 
-  if (part === 'schools' && hasSchoolBudgets(facts)) {
-    return `The district passes ${formatPercent(passedToSchoolsShare(facts))} of this on to its schools, which each have a budget of their own. Those are not collected, so the amounts for teaching, support and buildings are too low, and are not compared with other towns here.`;
+  if (isSchoolUse && hasSchoolBudgets(facts)) {
+    return `The district passes ${formatPercent(passedToSchoolsShare(facts))} of the schools’ money on to its schools, which each have a budget of their own. Those are not collected, so the amounts for teaching, support and buildings are too low, and are not compared with other towns here.`;
   }
 
-  return PARTS_NEEDING_BUDGETS.includes(part) && !canExplainGap(facts)
+  return (part === 'stateAid' || part === 'other') && isMinimumCost(facts, scope)
     ? `This leaves out money for ${facts.place}’s own budget, which is not collected yet.`
     : null;
 }
 
+/** What the amounts are shares of. */
+const SHARE_NOTES: Record<ServiceScope, string> = {
+  all: 'Shares of all the services’ cost',
+  schools: 'Shares of the schools’ cost',
+  town: 'Shares of the town’s budget',
+  county: 'Shares of the county’s property tax',
+};
+
 type CostDetailsProps = {
   facts: TownFacts;
-  part: CostPart;
+  scope: ServiceScope;
+  basis: CostBasis;
+
+  /** The part's key in the service's cost (see `serviceDetails`). */
+  part: string;
 
   /** The part's name, e.g. "State aid". */
   partName: string;
@@ -74,11 +73,32 @@ type CostDetailsProps = {
   shouldShowShares: boolean;
 };
 
-export function CostDetails({ facts, part, partName, others, shouldShowShares }: CostDetailsProps): ReactElement {
-  const details = costDetails(facts, part) ?? [];
-  const total = costPerResident(facts).total;
-  const comparable = comparableTowns(facts, part, others);
-  const note = limitNote(facts, part);
+export function CostDetails({
+  facts,
+  scope,
+  basis,
+  part,
+  partName,
+  others,
+  shouldShowShares,
+}: CostDetailsProps): ReactElement {
+  const details = serviceDetails(facts, scope, basis, part) ?? [];
+  const total = serviceCost(facts, scope, basis)?.total ?? 0;
+
+  /** Whether a town's details can be compared, in the measure shown: shares also need the whole cost that they are of. */
+  const isComparable = (town: TownFacts): boolean =>
+    areDetailsComparable(town, scope, part) && !(shouldShowShares && isMinimumCost(town, scope));
+  const comparable: TownDetails[] = isComparable(facts)
+    ? others.flatMap((town) => {
+        const cost = serviceCost(town, scope, basis);
+        const townDetails = serviceDetails(town, scope, basis, part);
+
+        return cost && townDetails && isComparable(town)
+          ? [{ place: town.place, details: townDetails, total: cost.total }]
+          : [];
+      })
+    : [];
+  const note = limitNote(facts, scope, part);
   const formatAmount = shouldShowShares ? formatPercent : formatMoney;
 
   /** An amount in the measure that the bars use. */
@@ -139,7 +159,7 @@ export function CostDetails({ facts, part, partName, others, shouldShowShares }:
       </ul>
       {rows.length > 0 && comparable.length > 0 && (
         <p className="note">
-          {shouldShowShares ? 'Shares of all the services’ cost' : 'Dollars for each resident'}. The line on each bar is{' '}
+          {shouldShowShares ? SHARE_NOTES[scope] : `Dollars for each ${basis}`}. The line on each bar is{' '}
           {comparable.length === 1
             ? `${comparable[0].place}, ${others.length === 1 ? 'the other town shown' : 'the only other town shown whose figures can be compared'}`
             : `the average of the ${comparable.length} other towns shown${comparable.length < others.length ? ' whose figures can be compared' : ''}`}

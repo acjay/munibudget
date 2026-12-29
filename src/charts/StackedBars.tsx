@@ -30,7 +30,7 @@ export type StackedRow = {
   /** Whether the bar is the one that the page is about, whose name is bold. */
   isFocal: boolean;
 
-  /** The bar's total as text, e.g. "at least $5,619". */
+  /** The bar's total as text, e.g. "at least $5,619", or why it has none, in which case no bar is drawn. */
   totalText: string;
 
   /** The amount of each part, by its key. A part that is missing or zero is not drawn. */
@@ -110,27 +110,33 @@ export function StackedBars({
                 <span>{row.heading}</span>
                 <span>{row.totalText}</span>
               </div>
-              <div className="stacked-bar" aria-hidden="true" style={{ width: `${(total / scaleMax) * 100}%` }}>
-                {drawnParts.map((part) => (
-                  <span
-                    key={part.key}
-                    className={openKey !== null && openKey !== part.key ? 'is-faded' : undefined}
-                    onClick={() => {
-                      tooltip.hide();
-                      togglePart(part.key);
-                    }}
-                    style={{ flexGrow: row.amounts[part.key], background: part.color }}
-                    {...tooltip.handlersFor(
-                      {
-                        value: formatAmount(row.amounts[part.key]),
-                        name: `${part.name}, ${formatPercent(row.amounts[part.key] / total)} in ${row.name}`,
-                        details: [part.description, 'Click to see what is in it.'],
-                      },
-                      { isSelectable: true },
-                    )}
-                  />
-                ))}
-              </div>
+              {total > 0 && (
+                <div
+                  className="stacked-bar"
+                  aria-hidden="true"
+                  style={{ width: `${scaleMax > 0 ? (total / scaleMax) * 100 : 0}%` }}
+                >
+                  {drawnParts.map((part) => (
+                    <span
+                      key={part.key}
+                      className={openKey !== null && openKey !== part.key ? 'is-faded' : undefined}
+                      onClick={() => {
+                        tooltip.hide();
+                        togglePart(part.key);
+                      }}
+                      style={{ flexGrow: row.amounts[part.key], background: part.color }}
+                      {...tooltip.handlersFor(
+                        {
+                          value: formatAmount(row.amounts[part.key]),
+                          name: `${part.name}, ${formatPercent(row.amounts[part.key] / total)} in ${row.name}`,
+                          details: [part.description, 'Click to see what is in it.'],
+                        },
+                        { isSelectable: true },
+                      )}
+                    />
+                  ))}
+                </div>
+              )}
               <ul className="stacked-values">
                 {drawnParts.map((part) => (
                   <li key={part.key}>
@@ -170,8 +176,12 @@ export function StackedBars({
           row.name,
           ...usedParts.map((part) => {
             const amount = row.amounts[part.key] ?? 0;
+            const total = totalOf(row, parts);
+            if (total === 0) {
+              return '–';
+            }
 
-            return shouldShowShares ? formatPercent(amount / totalOf(row, parts)) : formatAmount(amount);
+            return shouldShowShares ? formatPercent(amount / total) : formatAmount(amount);
           }),
           row.totalText,
         ])}

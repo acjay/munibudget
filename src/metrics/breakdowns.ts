@@ -31,8 +31,10 @@ import {
   type FlowSource,
   type SpendingBody,
 } from '../budget/localFlow.ts';
+import { serviceCost } from '../budget/serviceCosts.ts';
 import {
   LEFT_OUT_OF_STATE_COST,
+  residentialShareOfTaxBase,
   residentPaidDistricts,
   schoolCategoryCost,
   schoolDistrictsOf,
@@ -681,6 +683,25 @@ export function breakdownOf(id: NumberMetricId, town: TownFacts): Breakdown | nu
       return sum([metricPart('flowSource:residential', town), metricPart('flowSource:nonResidential', town)]);
     case 'residentialShareOfSpending':
       return quotient(metricPart('flowSource:residential', town), metricPart('spendingPerResident', town));
+    case 'schoolsResidentialShare': {
+      const homesTax = town.schools && serviceCost(town, 'schools', 'resident')?.byPayer.homes;
+      if (homesTax === null || homesTax === undefined) {
+        return null;
+      }
+
+      return quotient(
+        {
+          name: 'Property tax on homes and apartments for the schools, per resident',
+          value: homesTax,
+          format: 'money',
+          year: schoolYearOf(town),
+          sources: [...schoolCostSources(town), ...town.taxBaseShares.sources],
+          note: `The schools’ property tax, times the ${formatPercentPrecise(residentialShareOfTaxBase(town))} of the town’s taxable value that is homes and apartments, divided by its residents.`,
+        },
+        metricPart('body:schools', town),
+      );
+    }
+
     case 'townResidentialShare':
       return townResidentialShareBreakdown(town);
 

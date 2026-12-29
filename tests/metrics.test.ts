@@ -37,6 +37,7 @@ const ALL_METRIC_IDS: NumberMetricId[] = [
       (town.schools?.spending ?? []).map((line): NumberMetricId => `schoolCategory:${line.category}`),
     ),
   ),
+  'schoolsResidentialShare',
   'townResidentialShare',
   ...new Set(
     towns.flatMap((town) =>

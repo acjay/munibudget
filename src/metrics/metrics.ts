@@ -29,6 +29,7 @@ import {
   type LevyBody,
 } from '../budget/labels.ts';
 import {
+  bodyId,
   BODY_NAMES,
   bodyPerResident,
   buildLocalFlow,
@@ -104,6 +105,7 @@ export type NumberMetricId =
   | `schoolCategory:${SchoolSpendingCategory}`
   | `schoolCategoryPerResident:${SchoolSpendingCategory}`
   | 'townResidentialShare'
+  | 'schoolsResidentialShare'
   | `townCategory:${AppropriationCategory}`
   | 'housingShareOfTaxBase'
   | 'homesShareOfHousingTax'
@@ -810,6 +812,21 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
 
       return reading && { ...reading, caveat: sentStudentsCaveat(town) };
     },
+  },
+  {
+    id: 'schoolsResidentialShare',
+    name: 'Share of the schools’ cost paid by property tax on homes and apartments',
+    definition:
+      'The part of what the town’s schools cost that property tax on houses, condominiums and apartment buildings pays. The rest comes from other property, the state, savings and grants.',
+    method: PROPERTY_TAX_SPLIT_METHOD,
+    format: 'percent',
+    read: (town) =>
+      town.schools && {
+        value: residentialShareOf(localFlowOf(town), bodyId('schools')),
+        year: schoolYearOf(town),
+        sources: [...schoolCostSources(town), ...town.taxBaseShares.sources],
+        caveat: districtsCaveat(town),
+      },
   },
   {
     id: 'townResidentialShare',

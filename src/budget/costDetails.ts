@@ -39,9 +39,10 @@ export type CostDetail = {
 };
 
 /** The sources grouped as `other` in the bars. */
-const OTHER_SOURCES: FlowSource[] = ['localRevenues', 'surplus', 'grants', 'pilots', 'otherRevenue'];
+export const OTHER_SOURCES: FlowSource[] = ['localRevenues', 'surplus', 'grants', 'pilots', 'otherRevenue'];
 
-const COUNTY_TAX_LABELS: Record<CountyTax['kind'], { name: string; description: string }> = {
+/** The county's taxes: a name and a description of each. */
+export const COUNTY_TAX_LABELS: Record<CountyTax['kind'], { name: string; description: string }> = {
   general: { name: 'Main county tax', description: 'Pays for most of what the county does.' },
   library: { name: 'County library tax', description: 'Paid only by towns that use the county’s library.' },
   health: { name: 'County health tax', description: 'Pays for the county’s health services.' },
