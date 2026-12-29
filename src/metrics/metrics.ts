@@ -451,7 +451,7 @@ const TRAIT_METRICS: TraitMetric[] = [
     id: 'municipalityType',
     name: 'Type of municipality',
     definition:
-      'New Jersey has five types of municipality: borough, township, city, town and village. The type is a legal category, and says little about a place’s size or the services it provides.',
+      'New Jersey has five types of municipality: borough, township, city, town, and village. The type is a legal category, and says little about a place’s size or the services it provides.',
     method:
       'The type is not the same as the form of government, such as a mayor and council or a council and manager. The form is not collected yet.',
     read: (town) => ({ value: `${town.kind.charAt(0).toUpperCase()}${town.kind.slice(1)}`, ...MUNICIPALITY_LIST }),
@@ -519,7 +519,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     name: 'Residents per square mile',
     definition: 'The town’s population divided by its land area.',
     method:
-      'Density affects costs: roads, pipes and other services that cover the whole town are shared by more people in a denser one.',
+      'Density affects costs: roads, pipes, and other services that cover the whole town are shared by more people in a denser one.',
     format: 'count',
     read: (town) => ({
       value: town.population.value / town.landArea.value,
@@ -619,7 +619,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     name: 'Town budget',
     definition:
       'The town’s own budget for the year, as it was adopted, including its library. A budget has to balance, so this is both what it plans to spend and all the funding it expects.',
-    method: `It leaves out any utility with a budget of its own, such as a water system, a parking lot or a pool. ${TOTAL_METHOD}`,
+    method: `It leaves out any utility with a budget of its own, such as a water system, a parking lot, or a pool. ${TOTAL_METHOD}`,
     format: 'moneyCompact',
     read: (town) =>
       town.budget
@@ -667,7 +667,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'residentialTaxTotal',
     name: 'Property tax on housing',
     definition:
-      'All the property tax paid on houses, condominiums and apartment buildings in a year, for the schools, the town and the county.',
+      'All the property tax paid on houses, condominiums, and apartment buildings in a year, for the schools, the town, and the county.',
     method: TOTAL_METHOD,
     format: 'moneyCompact',
     read: (town) => ({
@@ -680,7 +680,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'specialDistrictsTotal',
     name: 'Special district levies',
     definition:
-      'What special districts levy in the town: taxes for one service, such as fire protection, trash collection or a business area’s upkeep, charged only in the district and on top of the general tax bill.',
+      'What special districts levy in the town: taxes for one service, such as fire protection, trash collection, or a business area’s upkeep, charged only in the district and on top of the general tax bill.',
     method: TOTAL_METHOD,
     format: 'moneyCompact',
     read: (town) => ({
@@ -726,7 +726,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'propertyTaxPerResident',
     name: 'Property tax per resident',
     definition:
-      'The property tax that pays for the spending of the schools, the town, the county and any special districts that residents pay for, divided by the town’s residents.',
+      'The property tax that pays for the spending of the schools, the town, the county, and any special districts that residents pay for, divided by the town’s residents.',
     format: 'money',
     read: (town) => fromLocalFlow(town, propertyTaxPerResident(localFlowOf(town))),
   },
@@ -734,7 +734,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'residentialShareOfSpending',
     name: 'Share paid by property tax on homes and apartments',
     definition:
-      'The part of the spending of the schools, the town, the county and any special districts that residents pay for that property tax on houses, condominiums and apartment buildings pays.',
+      'The part of the spending of the schools, the town, the county, and any special districts that residents pay for that property tax on houses, condominiums, and apartment buildings pays.',
     method: PROPERTY_TAX_SPLIT_METHOD,
     format: 'percent',
     read: (town) => {
@@ -767,7 +767,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'schoolSpendingPerStudent',
     name: 'School spending per student, all costs',
     definition:
-      'The school district’s whole budget for the year, divided by its students: everything it spends, including debt payments, building projects, buses and grant-funded programs.',
+      'The school district’s whole budget for the year, divided by its students: everything it spends, including debt payments, building projects, buses, and grant-funded programs.',
     format: 'money',
     read: (town) => {
       const reading = perStudent(town, (schools) => schools.total);
@@ -779,7 +779,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'stateCostPerPupil',
     name: 'The state’s cost per pupil',
     definition:
-      'The New Jersey Department of Education’s budgetary cost per pupil, from its Taxpayers’ Guide to Education Spending. It leaves out costs that depend on when a district built, how far its students travel and how many it places elsewhere, so that districts can be compared.',
+      'The New Jersey Department of Education’s budgetary cost per pupil, from its Taxpayers’ Guide to Education Spending. It leaves out costs that depend on when a district built, how far its students travel, and how many it places elsewhere, so that districts can be compared.',
     format: 'money',
     read: (town) =>
       town.schools?.costPerPupil
@@ -795,7 +795,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'schoolCountedPerStudent',
     name: 'School costs the state counts, per student',
     definition:
-      'The parts of the school district’s budget that the state counts in its cost per pupil, divided by its students: classroom instruction, special education, student support, administration, buildings, benefits and other.',
+      'The parts of the school district’s budget that the state counts in its cost per pupil, divided by its students: classroom instruction, special education, student support, administration, buildings, benefits, and other.',
     method:
       'Worked out from the district’s budget, so it can differ from the state’s own figure, which uses the state’s count of students and its own accounts.',
     format: 'money',
@@ -817,7 +817,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'schoolsResidentialShare',
     name: 'Share of the schools’ cost paid by property tax on homes and apartments',
     definition:
-      'The part of what the town’s schools cost that property tax on houses, condominiums and apartment buildings pays. The rest comes from other property, the state, savings and grants.',
+      'The part of what the town’s schools cost that property tax on houses, condominiums, and apartment buildings pays. The rest comes from other property, the state, savings, and grants.',
     method: PROPERTY_TAX_SPLIT_METHOD,
     format: 'percent',
     read: (town) =>
@@ -832,7 +832,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'townResidentialShare',
     name: 'Share of the town’s budget paid by property tax on homes and apartments',
     definition:
-      'The part of the town’s own budget, with its library, that property tax on houses, condominiums and apartment buildings pays.',
+      'The part of the town’s own budget, with its library, that property tax on houses, condominiums, and apartment buildings pays.',
     format: 'percent',
     read: (town) => {
       if (!town.budget) {
@@ -852,7 +852,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'housingShareOfTaxBase',
     name: 'Housing’s share of taxable value',
     definition:
-      'The share of the town’s taxable property value that is housing: houses, condominiums and apartment buildings. Since one tax rate applies to all property, housing pays this share of all property tax.',
+      'The share of the town’s taxable property value that is housing: houses, condominiums, and apartment buildings. Since one tax rate applies to all property, housing pays this share of all property tax.',
     format: 'percent',
     read: (town) => ({
       value: town.taxBaseShares.homes + town.taxBaseShares.apartments,
@@ -923,7 +923,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'homesTaxPerResident',
     name: 'Property tax on homes, per resident of a home',
     definition:
-      'All property tax paid on homes (for the schools, the town and the county), divided by the residents who live in homes.',
+      'All property tax paid on homes (for the schools, the town, and the county), divided by the residents who live in homes.',
     format: 'money',
     read: (town) => ({
       value: residentialTaxFigures(town).homesTaxPerResident,
@@ -935,7 +935,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'apartmentsTaxPerResident',
     name: 'Property tax on apartment buildings, per resident of one',
     definition:
-      'All property tax paid on apartment buildings (for the schools, the town and the county), divided by the residents who live in them. Apartment owners pay it, and some of it reaches tenants through rent.',
+      'All property tax paid on apartment buildings (for the schools, the town, and the county), divided by the residents who live in them. Apartment owners pay it, and some of it reaches tenants through rent.',
     format: 'money',
     read: (town) => ({
       value: residentialTaxFigures(town).apartmentsTaxPerResident,
@@ -947,7 +947,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'levyPerResident',
     name: 'Property tax levied per resident',
     definition:
-      'All the property tax levied in the town in a year, for the schools, the town, the county and the library, divided by its residents.',
+      'All the property tax levied in the town in a year, for the schools, the town, the county, and the library, divided by its residents.',
     format: 'money',
     read: (town) => ({
       value: town.levy.total / town.population.value,
@@ -1031,7 +1031,7 @@ function flowSourceMetric(source: FlowSource): NumberMetric {
     id: `flowSource:${source}`,
     name: `${SOURCE_LABELS[source].name}, per resident`,
     definition: SOURCE_LABELS[source].description,
-    method: `Across the schools, the town, the county and any special districts that residents pay for, divided by the town’s residents.${
+    method: `Across the schools, the town, the county, and any special districts that residents pay for, divided by the town’s residents.${
       source === 'residential' || source === 'nonResidential' ? ` ${PROPERTY_TAX_SPLIT_METHOD}` : ''
     }`,
     format: 'money',
@@ -1246,7 +1246,7 @@ export const DEMOGRAPHIC_LABELS: Record<DemographicShare, { name: string; descri
   otherRace: {
     name: 'Another race',
     description:
-      'The share of residents who are American Indian, Alaska Native, Native Hawaiian, Pacific Islander or of some other race alone, and not Hispanic or Latino.',
+      'The share of residents who are American Indian, Alaska Native, Native Hawaiian, Pacific Islander, or of some other race alone, and not Hispanic or Latino.',
   },
   marriedCouples: {
     name: 'Married couples',

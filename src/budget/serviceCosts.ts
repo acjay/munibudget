@@ -54,18 +54,18 @@ const SCHOOL_GROUPS: (UseGroup & { categories: SchoolSpendingCategory[] })[] = [
   {
     key: 'teaching',
     name: 'Teaching and student support',
-    description: 'Classes, special education, nurses and guidance.',
+    description: 'Classes, special education, nurses, and guidance.',
     categories: ['instruction', 'specialEducation', 'studentSupport'],
   },
   {
     key: 'staffBenefits',
     name: 'Employee benefits',
-    description: 'Health insurance, pensions and Social Security for staff.',
+    description: 'Health insurance, pensions, and Social Security for staff.',
     categories: ['benefits'],
   },
   {
     key: 'operations',
-    name: 'Administration, buildings and buses',
+    name: 'Administration, buildings, and buses',
     description: 'Running the district and its schools.',
     categories: ['administration', 'buildings', 'transportation'],
   },
@@ -90,7 +90,7 @@ const SCHOOL_GROUPS: (UseGroup & { categories: SchoolSpendingCategory[] })[] = [
   {
     key: 'rest',
     name: 'Grant programs and other',
-    description: 'Programs paid for by grants, food services and community programs.',
+    description: 'Programs paid for by grants, food services, and community programs.',
     categories: ['grantPrograms', 'other'],
   },
 ];
@@ -98,8 +98,8 @@ const SCHOOL_GROUPS: (UseGroup & { categories: SchoolSpendingCategory[] })[] = [
 const TOWN_GROUPS: (UseGroup & { categories: AppropriationCategory[] })[] = [
   {
     key: 'safety',
-    name: 'Police, fire and EMS',
-    description: 'Police, dispatch, fire protection and ambulances.',
+    name: 'Police, fire, and EMS',
+    description: 'Police, dispatch, fire protection, and ambulances.',
     categories: ['police', 'fireAndEms'],
   },
   {
@@ -110,8 +110,8 @@ const TOWN_GROUPS: (UseGroup & { categories: AppropriationCategory[] })[] = [
   },
   {
     key: 'community',
-    name: 'Public works, parks and library',
-    description: 'Streets, trash, parks, recreation and the public library.',
+    name: 'Public works, parks, and library',
+    description: 'Streets, trash, parks, recreation, and the public library.',
     categories: ['publicWorks', 'parksAndRecreation', 'library'],
   },
   {
@@ -123,12 +123,12 @@ const TOWN_GROUPS: (UseGroup & { categories: AppropriationCategory[] })[] = [
   {
     key: 'government',
     name: 'Administration and utilities',
-    description: 'Running the town’s government, and its electricity, gas, water and phones.',
+    description: 'Running the town’s government, and its electricity, gas, water, and phones.',
     categories: ['generalGovernment', 'utilities'],
   },
   {
     key: 'rest',
-    name: 'Unpaid taxes, grants and other',
+    name: 'Unpaid taxes, grants, and other',
     description: 'A reserve for property taxes that may go unpaid, programs paid for by grants, and other spending.',
     categories: ['uncollectedTaxReserve', 'grantFundedPrograms', 'other'],
   },

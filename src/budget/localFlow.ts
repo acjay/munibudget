@@ -89,11 +89,11 @@ export const SOURCE_LABELS: Record<Source, CategoryLabel> = {
   residential: {
     name: 'Tax on homes and apartments',
     description:
-      'Property tax on houses, condominiums and apartment buildings. Apartment owners pay theirs, and some of it reaches tenants through rent.',
+      'Property tax on houses, condominiums, and apartment buildings. Apartment owners pay theirs, and some of it reaches tenants through rent.',
   },
   nonResidential: {
     name: 'Tax on businesses and land',
-    description: 'Property tax on commercial and industrial property, vacant land and farms.',
+    description: 'Property tax on commercial and industrial property, vacant land, and farms.',
   },
   stateAid: {
     name: 'State aid',

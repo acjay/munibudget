@@ -9,6 +9,7 @@ munibudget explains New Jersey towns' finances to residents, and lets them compa
 - **The data plan:** [`docs/data-collection.md`](docs/data-collection.md) lists the sources, the town tiers, the tables to produce, and the checks. Follow it when collecting data.
 - **The data pipeline:** [`docs/data-pipeline.md`](docs/data-pipeline.md) is the plan for where data is stored (R2 and the `acjay/munibudget-data` repository), how every figure traces to its source, and how the fetch session and this repository's session work together.
 - **Never invent figures.** Every number shown must trace to a source file. A missing figure stays blank and is logged.
+- **Put a comma before the last item in a list** in the site’s text: "schools, town, and county". `NAME_LIST_FORMAT` (`src/nameList.ts`) does so for lists of names.
 
 ## Project settings
 

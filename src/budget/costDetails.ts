@@ -46,7 +46,7 @@ export const COUNTY_TAX_LABELS: Record<CountyTax['kind'], { name: string; descri
   general: { name: 'Main county tax', description: 'Pays for most of what the county does.' },
   library: { name: 'County library tax', description: 'Paid only by towns that use the county’s library.' },
   health: { name: 'County health tax', description: 'Pays for the county’s health services.' },
-  openSpace: { name: 'County open space tax', description: 'Pays for parks, farmland and historic places.' },
+  openSpace: { name: 'County open space tax', description: 'Pays for parks, farmland, and historic places.' },
 };
 
 /** The tax on some kinds of property, as details. */

@@ -39,7 +39,7 @@ function limitNote(facts: TownFacts, scope: ServiceScope, part: string): string 
   }
 
   if (isSchoolUse && hasSchoolBudgets(facts)) {
-    return `The district passes ${formatPercent(passedToSchoolsShare(facts))} of the schools’ money on to its schools, which each have a budget of their own. Those are not collected, so the amounts for teaching, support and buildings are too low, and are not compared with other towns here.`;
+    return `The district passes ${formatPercent(passedToSchoolsShare(facts))} of the schools’ money on to its schools, which each have a budget of their own. Those are not collected, so the amounts for teaching, support, and buildings are too low, and are not compared with other towns here.`;
   }
 
   return (part === 'stateAid' || part === 'other') && isMinimumCost(facts, scope)

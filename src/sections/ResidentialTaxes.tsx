@@ -38,7 +38,7 @@ export function ResidentialTaxes({ facts }: ResidentialTaxesProps): ReactElement
       <p className="lede">
         Homes and apartment buildings hold{' '}
         <MetricValue id="housingShareOfTaxBase">{formatPercentPrecise(residentialShareOfTaxBase(facts))}</MetricValue>{' '}
-        of {facts.place}’s taxable value, so they pay that share of all its property tax: the schools’, the town’s and
+        of {facts.place}’s taxable value, so they pay that share of all its property tax: the schools’, the town’s, and
         the county’s. In {facts.levy.year}, that was <MetricValue id="residentialTaxTotal" />.
       </p>
       <p className="lede">

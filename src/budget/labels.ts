@@ -28,7 +28,7 @@ export function colorOfBody(body: LocalBody): string {
 
 export const LEVY_BODY_LABELS: Record<LevyBody, CategoryLabel> = {
   schools: { name: 'Schools', description: 'The school district’s levy.' },
-  town: { name: 'Town', description: 'The town’s own levy: police, public works, parks and the rest of its budget.' },
+  town: { name: 'Town', description: 'The town’s own levy: police, public works, parks, and the rest of its budget.' },
   county: { name: 'County', description: 'The county’s levies, shared among its towns by property value.' },
   library: { name: 'Library', description: 'The public library, which has its own line on the tax bill.' },
 };
@@ -36,7 +36,10 @@ export const LEVY_BODY_LABELS: Record<LevyBody, CategoryLabel> = {
 export const REVENUE_LABELS: Record<RevenueCategory, CategoryLabel> = {
   propertyTax: { name: 'Property tax', description: 'The town’s property tax levy, including the library’s.' },
   surplus: { name: 'Surplus used', description: 'Money left over from past years, spent this year.' },
-  localRevenues: { name: 'Fees and permits', description: 'Licenses, fees, permits, fines, court costs and interest.' },
+  localRevenues: {
+    name: 'Fees and permits',
+    description: 'Licenses, fees, permits, fines, court costs, and interest.',
+  },
   stateAid: { name: 'State aid', description: 'Formula aid from the state, such as the Energy Receipts Tax.' },
   grants: { name: 'Grants', description: 'Grants for specific programs, each matched by spending on it.' },
   pilots: {
@@ -48,17 +51,17 @@ export const REVENUE_LABELS: Record<RevenueCategory, CategoryLabel> = {
 
 export const APPROPRIATION_LABELS: Record<AppropriationCategory, CategoryLabel> = {
   police: { name: 'Police', description: 'The police department and dispatch.' },
-  fireAndEms: { name: 'Fire and EMS', description: 'Fire protection, hydrants and emergency medical services.' },
-  publicWorks: { name: 'Public works', description: 'Streets, trash and recycling, buildings and grounds.' },
-  parksAndRecreation: { name: 'Parks and recreation', description: 'Parks, fields and recreation programs.' },
+  fireAndEms: { name: 'Fire and EMS', description: 'Fire protection, hydrants, and emergency medical services.' },
+  publicWorks: { name: 'Public works', description: 'Streets, trash and recycling, and buildings and grounds.' },
+  parksAndRecreation: { name: 'Parks and recreation', description: 'Parks, fields, and recreation programs.' },
   generalGovernment: {
     name: 'General government',
-    description: 'Administration, the council, finance, the clerk, tax assessment, legal, engineering and the court.',
+    description: 'Administration, the council, finance, the clerk, tax assessment, legal, engineering, and the court.',
   },
   library: { name: 'Library', description: 'The public library.' },
   insurance: { name: 'Insurance', description: 'Employee health benefits and liability insurance.' },
   pensions: { name: 'Pensions', description: 'State pension contributions and Social Security.' },
-  utilities: { name: 'Utilities', description: 'Electricity, gas, water, phones and street lighting.' },
+  utilities: { name: 'Utilities', description: 'Electricity, gas, water, phones, and street lighting.' },
   debtService: { name: 'Debt payments', description: 'Payments on bonds and notes for past projects.' },
   capital: { name: 'Projects paid in cash', description: 'Capital projects paid for this year, rather than borrowed.' },
   uncollectedTaxReserve: {
@@ -72,11 +75,11 @@ export const APPROPRIATION_LABELS: Record<AppropriationCategory, CategoryLabel> 
 export const SCHOOL_SPENDING_LABELS: Record<SchoolSpendingCategory, CategoryLabel> = {
   instruction: {
     name: 'Classroom instruction',
-    description: 'Teachers and classes, including basic skills, bilingual education, activities and athletics.',
+    description: 'Teachers and classes, including basic skills, bilingual education, activities, and athletics.',
   },
   specialEducation: {
     name: 'Special education',
-    description: 'Special education classes and aides, therapy and the child study teams.',
+    description: 'Special education classes and aides, therapy, and the child study teams.',
   },
   tuition: {
     name: 'Tuition for students placed elsewhere',
@@ -85,15 +88,15 @@ export const SCHOOL_SPENDING_LABELS: Record<SchoolSpendingCategory, CategoryLabe
   },
   studentSupport: {
     name: 'Student support',
-    description: 'Nurses, guidance, attendance, curriculum, school libraries and teacher training.',
+    description: 'Nurses, guidance, attendance, curriculum, school libraries, and teacher training.',
   },
   administration: {
     name: 'Administration',
-    description: 'The district office, school principals, the business office and its computers.',
+    description: 'The district office, school principals, the business office, and its computers.',
   },
-  buildings: { name: 'Buildings', description: 'Running, cleaning, heating and maintaining the schools.' },
+  buildings: { name: 'Buildings', description: 'Running, cleaning, heating, and maintaining the schools.' },
   transportation: { name: 'Buses', description: 'Taking students to school and to programs elsewhere.' },
-  benefits: { name: 'Employee benefits', description: 'Health insurance, pensions and Social Security for staff.' },
+  benefits: { name: 'Employee benefits', description: 'Health insurance, pensions, and Social Security for staff.' },
   capital: { name: 'Building projects', description: 'Equipment and construction, and money set aside for them.' },
   debtService: { name: 'Debt payments', description: 'Payments on bonds for past school construction.' },
   grantPrograms: {
@@ -103,7 +106,7 @@ export const SCHOOL_SPENDING_LABELS: Record<SchoolSpendingCategory, CategoryLabe
   schoolBudgets: {
     name: 'Money each school spends',
     description:
-      'Money that the district passes on to its schools, each with a budget of its own, for teachers, support and more. The district’s budget does not say how they spend it.',
+      'Money that the district passes on to its schools, each with a budget of its own, for teachers, support, and more. The district’s budget does not say how they spend it.',
   },
   charterSchools: {
     name: 'Payments to charter schools',
