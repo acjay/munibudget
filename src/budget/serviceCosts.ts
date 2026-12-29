@@ -20,11 +20,10 @@ import type {
   SchoolSpendingCategory,
   TownFacts,
 } from '../data/townFacts.ts';
-import type { NumberMetricId } from '../metrics/metrics.ts';
 import { costDetails, COUNTY_TAX_LABELS, OTHER_SOURCES, type CostDetail, type CostPart } from './costDetails.ts';
 import { propertyTaxByPayer, TAX_PAYER_LABELS, type TaxPayer } from './flows.ts';
-import { APPROPRIATION_LABELS, SCHOOL_SPENDING_LABELS } from './labels.ts';
-import { SOURCE_LABELS, type FlowSource } from './localFlow.ts';
+import { APPROPRIATION_LABELS, SCHOOL_SPENDING_LABELS, type CategoryLabel } from './labels.ts';
+import { SOURCE_LABELS, type FlowSource, type SpendingBody } from './localFlow.ts';
 import { canExplainGap, costPerResident, PAYERS, type Payer } from './townComparison.ts';
 import { passedToSchoolsShare, schoolDistrictsOf, townShareOf } from './townFigures.ts';
 
@@ -36,6 +35,34 @@ export type CostBasis = 'resident' | 'student';
 
 /** What a service costs a town in a year, in dollars for each resident or student: the same total split in two ways. */
 export type ServiceCost = { total: number; byPayer: Record<Payer, number>; byUse: Record<string, number> };
+
+/** The name and description of each group of payers. */
+export const PAYER_LABELS: Record<Payer, CategoryLabel> = {
+  homes: {
+    name: 'Homes and apartments',
+    description: 'Property tax on houses, condominiums, and apartment buildings.',
+  },
+  businesses: {
+    name: 'Businesses and land',
+    description: 'Property tax on commercial and industrial property, vacant land, and farms.',
+  },
+  stateAid: { name: 'State aid', description: 'Formula aid to the schools and the town.' },
+  other: {
+    name: 'Fees, savings, grants, and the rest',
+    description: 'Fees and permits, money left from past years, grants, payments in lieu of taxes, and other revenue.',
+  },
+};
+
+/** The name and description of each body's part of all the services together. */
+export const BODY_PART_LABELS: Record<SpendingBody, CategoryLabel> = {
+  schools: { name: 'Schools', description: 'The school budget, or its property tax.' },
+  town: { name: 'Town, with library', description: 'The town’s budget, or its property tax.' },
+  county: { name: 'County', description: 'The town’s share of county property tax.' },
+  districts: {
+    name: 'Special districts',
+    description: 'Taxes for one service, such as fire protection, charged only in the district.',
+  },
+};
 
 /** A group of the categories in a body's budget, which makes one part of its bar. */
 export type UseGroup = { key: string; name: string; description: string; categories: string[] };
@@ -153,7 +180,7 @@ type BodyMoney = {
   sources: Partial<Record<FlowSource, number>>;
 
   /** Its spending, or null if its budget is not collected. */
-  uses: { category: string; amount: number; metric?: NumberMetricId }[] | null;
+  uses: { category: string; amount: number }[] | null;
 };
 
 /** The schools' money, or null for a cost per student in a town whose district has none. */
@@ -188,7 +215,6 @@ function schoolMoney(facts: TownFacts, basis: CostBasis): BodyMoney | null {
     uses: (Object.keys(SCHOOL_SPENDING_LABELS) as SchoolSpendingCategory[]).map((category) => ({
       category,
       amount: sumOf(({ spending }) => spending.find((line) => line.category === category)?.amount ?? 0),
-      metric: basis === 'student' ? `schoolCategory:${category}` : `schoolCategoryPerResident:${category}`,
     })),
   };
 }
@@ -205,7 +231,6 @@ function townMoney({ budget, levy, population }: TownFacts): BodyMoney {
     uses: budget.appropriations.map(({ category, amount }) => ({
       category,
       amount: amount / population.value,
-      metric: `townCategory:${category}`,
     })),
   };
   for (const { category, amount } of budget.revenues) {
@@ -245,13 +270,18 @@ function moneyOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: C
   }
 }
 
+/** The property tax that pays for a service, in dollars for each resident or student; zero if it has no such cost. */
+export function propertyTaxOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: CostBasis): number {
+  return moneyOf(facts, scope, basis)?.propertyTax ?? 0;
+}
+
 /** A property tax by the kind of property that pays it. */
 function taxByPayer(facts: TownFacts, tax: number): Record<TaxPayer, number> {
   return Object.fromEntries(propertyTaxByPayer(tax, facts.taxBaseShares)) as Record<TaxPayer, number>;
 }
 
 /** The kinds of property in each group of payers. */
-const PROPERTY_OF_PAYER: Record<'homes' | 'businesses', TaxPayer[]> = {
+export const PROPERTY_OF_PAYER: Record<'homes' | 'businesses', TaxPayer[]> = {
   homes: ['homes', 'apartments'],
   businesses: ['businesses', 'otherProperty'],
 };
@@ -296,7 +326,7 @@ export function serviceCost(facts: TownFacts, scope: ServiceScope, basis: CostBa
 }
 
 /** The name and description of a category in a body's budget. */
-function labelOf(scope: Exclude<ServiceScope, 'all'>, category: string): { name: string; description: string } {
+export function labelOfUse(scope: Exclude<ServiceScope, 'all'>, category: string): CategoryLabel {
   switch (scope) {
     case 'schools':
       return SCHOOL_SPENDING_LABELS[category as SchoolSpendingCategory];
@@ -353,7 +383,7 @@ export function serviceDetails(
     const categories = USE_GROUPS[scope].find((group) => group.key === part)?.categories ?? [];
     details = money.uses
       .filter((use) => categories.includes(use.category))
-      .map((use) => ({ key: use.category, ...labelOf(scope, use.category), amount: use.amount, metric: use.metric }));
+      .map((use) => ({ key: use.category, ...labelOfUse(scope, use.category), amount: use.amount }));
   } else {
     return null;
   }

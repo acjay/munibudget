@@ -1,7 +1,7 @@
 /**
  * The panel that opens below a town's stacked bar when the reader chooses one of its parts: what the part is made of, as
  * a list of bars, largest first. A line on each bar marks the average of the other towns shown, so that a reader can see
- * at once what is unusual. A name that is underlined opens the drawer, which compares every town.
+ * at once what is unusual. Each amount opens the drawer, which compares every town and says where the amount comes from.
  */
 
 import type { ReactElement } from 'react';
@@ -21,10 +21,14 @@ import {
 } from '../budget/serviceCosts.ts';
 import { passedToSchoolsShare } from '../budget/townFigures.ts';
 import type { TownFacts } from '../data/townFacts.ts';
+import { costMetricId, type CostMeasure } from '../metrics/costMetrics.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
 
 /** A town's details for a part, and the total that shares are of. */
 type TownDetails = { place: string; details: CostDetail[]; total: number };
+
+/** The most details that each have their description below them. A longer list would be hard to scan. */
+const MAX_DESCRIBED_DETAILS = 5;
 
 /** What a town's data cannot say about a part, or null if it has all of it. */
 function limitNote(facts: TownFacts, scope: ServiceScope, part: string): string | null {
@@ -99,6 +103,7 @@ export function CostDetails({
       })
     : [];
   const note = limitNote(facts, scope, part);
+  const measure: CostMeasure = shouldShowShares ? 'share' : basis;
   const formatAmount = shouldShowShares ? formatPercent : formatMoney;
 
   /** An amount in the measure that the bars use. */
@@ -127,15 +132,14 @@ export function CostDetails({
   return (
     <div className="cost-details">
       <h3>
-        {partName} in {facts.place}
+        {partName} in {facts.place}:{' '}
+        <MetricValue id={costMetricId({ scope, measure, part, detail: null })} town={facts} />
       </h3>
       {note && <p className="note">{note}</p>}
       <ul>
         {rows.map((row) => (
           <li key={row.key}>
-            <span className="cost-detail-name">
-              {row.metric ? <MetricValue id={row.metric}>{row.name}</MetricValue> : row.name}
-            </span>
+            <span>{row.name}</span>
             <span className="cost-detail-track" aria-hidden="true">
               <span className="cost-detail-bar" style={{ width: `${(Math.abs(row.value) / scaleMax) * 100}%` }} />
               {row.average !== null && (
@@ -146,14 +150,16 @@ export function CostDetails({
               )}
             </span>
             <span className="cost-detail-value">
-              {formatAmount(row.value)}
+              <MetricValue id={costMetricId({ scope, measure, part, detail: row.key })} town={facts}>
+                {formatAmount(row.value)}
+              </MetricValue>
               {row.average !== null && (
                 <span>
                   {comparable.length === 1 ? 'vs.' : 'avg.'} {formatAmount(row.average)}
                 </span>
               )}
             </span>
-            {!row.metric && <span className="cost-detail-description">{row.description}</span>}
+            {rows.length <= MAX_DESCRIBED_DETAILS && <span className="cost-detail-description">{row.description}</span>}
           </li>
         ))}
       </ul>
@@ -163,7 +169,7 @@ export function CostDetails({
           {comparable.length === 1
             ? `${comparable[0].place}, ${others.length === 1 ? 'the other town shown' : 'the only other town shown whose figures can be compared'}`
             : `the average of the ${comparable.length} other towns shown${comparable.length < others.length ? ' whose figures can be compared' : ''}`}
-          .{rows.some((row) => row.metric) && ' Tap an underlined name to compare each town.'}
+          . Tap an amount to compare each town.
         </p>
       )}
     </div>
