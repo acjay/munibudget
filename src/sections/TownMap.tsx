@@ -46,7 +46,9 @@ type TownMapProps = {
 
   /** The towns the site has data for. */
   towns: TownFacts[];
-  focal: TownFacts;
+
+  /** The town being viewed, or null before the reader chooses one. */
+  focal: TownFacts | null;
   compared: TownFacts[];
 
   /** The county to zoom to, or null for the whole state. */
@@ -62,7 +64,9 @@ type TownMapProps = {
   /** Called when the reader goes back from a county to the whole state. */
   onShowState: () => void;
   onView: (key: string) => void;
-  onToggleCompared: (key: string) => void;
+
+  /** Called with a town's key when the reader taps it, to compare it, or to view it if no town is chosen yet. */
+  onChoose: (key: string) => void;
 };
 
 export function TownMap({
@@ -77,7 +81,7 @@ export function TownMap({
   onChooseCounty,
   onShowState,
   onView,
-  onToggleCompared,
+  onChoose,
 }: TownMapProps): ReactElement {
   const canvasRef = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -107,7 +111,7 @@ export function TownMap({
   const townByCode = useMemo(() => new Map(towns.map((town) => [town.stateCode, town])), [towns]);
 
   function statusOf(code: string): TownStatus {
-    if (code === focal.stateCode) {
+    if (code === focal?.stateCode) {
       return 'viewing';
     }
 
@@ -128,7 +132,7 @@ export function TownMap({
     const isUnmatched = matchingCodes !== null && !matchingCodes.has(shape.stateCode);
 
     // The viewed town always stands out, as the place to look from.
-    const isFaded = (isOutside || isUnmatched) && shape.stateCode !== focal.stateCode;
+    const isFaded = (isOutside || isUnmatched) && shape.stateCode !== focal?.stateCode;
 
     // In the county, one town is under the mouse. Elsewhere, all of a county's towns are.
     const isHovered = hoveredCounty === null && hovered?.municipality.stateCode === shape.stateCode;
@@ -195,7 +199,7 @@ export function TownMap({
     const town = townByCode.get(municipality.stateCode);
     setTappedCode(municipality.stateCode);
     if (town && unavailableReason(town) === null) {
-      onToggleCompared(town.key);
+      onChoose(town.key);
     }
   }
 
@@ -267,7 +271,7 @@ export function TownMap({
             <p role="status">
               <strong>{tapped.name}</strong> <span>{tappedNote}</span>
             </p>
-            {tappedTown && tappedTown.key !== focal.key && (
+            {tappedTown && focal && tappedTown.key !== focal.key && (
               <button
                 type="button"
                 className="chooser-view"
@@ -282,7 +286,7 @@ export function TownMap({
           <p>
             {county === null
               ? 'Choose a county to see its towns.'
-              : 'Choose a town to compare it, or another county to open it.'}
+              : `Choose a town to ${focal ? 'compare it' : 'look at'}, or another county to open it.`}
           </p>
         )}
       </div>

@@ -828,11 +828,12 @@ h3.subsection {
 
 .metric-value:focus-visible,
 .header-button:focus-visible,
-.header-site a:focus-visible,
 .site-name a:focus-visible,
+.picker button:focus-visible,
 .chooser button:focus-visible,
-.chooser input:focus-visible,
-.chooser select:focus-visible,
+.chooser-done:focus-visible,
+.picker input:focus-visible,
+.picker select:focus-visible,
 .metric-drawer button:focus-visible,
 .metric-drawer a:focus-visible,
 .body-card-more:focus-visible {
@@ -861,16 +862,17 @@ h3.subsection {
   font-weight: 650;
 }
 
-/* The site's name and the link to the About page, together on the left of the header. */
-.header-site {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-}
-
-.header-site a {
+/* The tag beside the site's name. Its text is smaller than the name, up to a limit in the home page's heading. */
+.beta-tag {
+  display: inline-block;
+  padding: 0.1em 0.55em;
+  border: 1px solid currentColor;
+  border-radius: 999px;
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: min(0.75em, 0.95rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
 }
 
 .site-name a {
@@ -955,6 +957,39 @@ html:has(.chooser[open]) {
   display: flex;
   flex-direction: column;
   height: 100%;
+}
+
+/* The town picker fills the height that its container leaves, and its listing scrolls inside. */
+.picker {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The picker in the home page: a card of a fixed height, with room above and below to scroll the page. */
+.home-picker {
+  display: flex;
+  flex-direction: column;
+  height: min(46rem, 85dvh);
+  padding: 0;
+  overflow: hidden;
+}
+
+.home-picker h2 {
+  margin: 0;
+  padding: 1rem 1rem 0.5rem;
+}
+
+/* Past the end of the list, the page scrolls on. */
+.home-picker .chooser-list {
+  overscroll-behavior: auto;
+}
+
+.home-picker-prompt {
+  margin: 0;
+  padding: 0.5rem 0;
+  color: var(--text-secondary);
 }
 
 .chooser-header {
@@ -1049,6 +1084,7 @@ html:has(.chooser[open]) {
 }
 
 .chooser-chosen p {
+  outline: none;
   margin: 0 0 0.4rem;
   font-size: 0.95rem;
 }
@@ -1565,6 +1601,10 @@ html:has(.chooser[open]) {
 }
 
 .chooser-done {
+  box-sizing: border-box;
+  display: inline-block;
+  text-align: center;
+  text-decoration: none;
   padding: 0.5rem 1.4rem;
   border: none;
   border-radius: 8px;

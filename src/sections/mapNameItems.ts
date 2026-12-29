@@ -17,7 +17,9 @@ export type NamedPlaces = {
 
   /** The towns the site has data for. */
   towns: TownFacts[];
-  focal: TownFacts;
+
+  /** The town being viewed, or null before the reader chooses one. */
+  focal: TownFacts | null;
   compared: TownFacts[];
 
   /** The county whose towns to name, or null to name the counties. */
@@ -60,7 +62,7 @@ export function itemsToName(
 
   /** A town's place in the order: the viewed town, those compared, the others with data, then the rest. */
   function rankOf(code: string): number {
-    if (code === focal.stateCode) {
+    if (code === focal?.stateCode) {
       return 0;
     }
 
