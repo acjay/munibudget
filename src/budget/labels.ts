@@ -100,10 +100,17 @@ export const SCHOOL_SPENDING_LABELS: Record<SchoolSpendingCategory, CategoryLabe
     name: 'Grant programs',
     description: 'Programs paid for by state and federal grants, such as state-funded preschool and special education.',
   },
-  other: {
-    name: 'Other',
-    description: 'Food services, community programs, and payments to charter schools for students who attend them.',
+  schoolBudgets: {
+    name: 'Money each school spends',
+    description:
+      'Money that the district passes on to its schools, each with a budget of its own, for teachers, support and more. The district’s budget does not say how they spend it.',
   },
+  charterSchools: {
+    name: 'Payments to charter schools',
+    description:
+      'Paid to charter schools, and in Camden to Renaissance schools, for the local students who attend them.',
+  },
+  other: { name: 'Other', description: 'Food services and community programs.' },
 };
 
 const COMPACT_MONEY = new Intl.NumberFormat('en-US', {

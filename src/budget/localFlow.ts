@@ -283,6 +283,35 @@ export function buildLocalFlow(facts: TownFacts): FlowGraph {
   return { nodes, links, totalPerResident };
 }
 
+/**
+ * A town's property tax per resident, split by the kind of property that pays it, across the same bodies as the main
+ * diagram.
+ */
+export function propertyTaxByPayerPerResident(facts: TownFacts): Record<TaxPayer, number> {
+  const graph = buildLocalFlow(facts);
+  const totals: Record<TaxPayer, number> = { homes: 0, apartments: 0, businesses: 0, otherProperty: 0 };
+
+  /** Adds a tax, in dollars per resident, to the kinds of property that pay it. */
+  function addTax(amount: number, shares: TaxBaseShares): void {
+    for (const [payer, part] of propertyTaxByPayer(amount, shares)) {
+      totals[payer] += part;
+    }
+  }
+
+  const propertyTaxIds = new Set(PROPERTY_TAX_SOURCES.map(sourceId));
+  const generalTax = graph.links
+    .filter((link) => propertyTaxIds.has(link.sourceId) && link.targetId !== bodyId('districts'))
+    .reduce((sum, link) => sum + link.perResident, 0);
+  addTax(generalTax, facts.taxBaseShares);
+
+  // Each kind of special district is paid for by its own kinds of property.
+  for (const district of residentPaidDistricts(facts)) {
+    addTax(district.levy / facts.population.value, districtPayerShares(district.kind, facts.taxBaseShares));
+  }
+
+  return totals;
+}
+
 /** The money per resident flowing into one body of the main diagram. */
 export function bodyPerResident(graph: FlowGraph, body: SpendingBody): number {
   return graph.links.filter((link) => link.targetId === bodyId(body)).reduce((sum, link) => sum + link.perResident, 0);

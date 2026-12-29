@@ -251,6 +251,8 @@ export type SchoolSpendingCategory =
   | 'capital'
   | 'debtService'
   | 'grantPrograms'
+  | 'schoolBudgets'
+  | 'charterSchools'
   | 'other';
 
 /** The last grade of high school. A district that ends earlier sends its older students to another one. */
@@ -437,6 +439,8 @@ const schoolSpendingCategorySchema = z.enum([
   'capital',
   'debtService',
   'grantPrograms',
+  'schoolBudgets',
+  'charterSchools',
   'other',
 ]);
 
