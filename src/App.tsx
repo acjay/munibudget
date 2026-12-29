@@ -27,14 +27,8 @@ import {
 import { z } from 'zod';
 
 import type { TownFacts } from './data/townFacts.ts';
-import { nearestTowns } from './data/nearestTowns.ts';
 import { TOWNS } from './data/towns.ts';
-import {
-  DEFAULT_COMPARED_TOWNS,
-  MAX_COMPARED_TOWNS,
-  MetricContext,
-  type MetricState,
-} from './metrics/metricContext.ts';
+import { MAX_COMPARED_TOWNS, MetricContext, type MetricState } from './metrics/metricContext.ts';
 import { MetricDrawer } from './metrics/MetricDrawer.tsx';
 import type { MetricId, NumberMetricId } from './metrics/metrics.ts';
 import { isModifiedClick } from './isModifiedClick.ts';
@@ -42,6 +36,7 @@ import { NAME_LIST_FORMAT } from './nameList.ts';
 import { NumbersPage } from './NumbersPage.tsx';
 import { OverviewPage, type ViewLink } from './OverviewPage.tsx';
 import { TownChooser } from './sections/TownChooser.tsx';
+import { isComparedWithNearby, nearbyKeys, withFocal, withToggled } from './townSelection.ts';
 
 /** The town the page opens on when the address names none. */
 const DEFAULT_TOWN_KEY = 'metuchen';
@@ -69,11 +64,6 @@ const compareParameterSchema = z
   .transform((value) => value.split(',').filter((key) => key.length > 0))
   .pipe(z.array(z.string()));
 
-/** The keys of the towns that a town is compared with until the reader chooses others: the nearest ones. */
-function defaultCompared(focal: TownFacts): string[] {
-  return nearestTowns(focal, TOWNS, DEFAULT_COMPARED_TOWNS).map((town) => town.key);
-}
-
 /**
  * The towns the address names for comparison: known towns only, without the focal town, at most
  * `MAX_COMPARED_TOWNS`. With no compare parameter, the nearest towns.
@@ -81,7 +71,7 @@ function defaultCompared(focal: TownFacts): string[] {
 function comparedFromAddress(focal: TownFacts): string[] {
   const parameter = new URLSearchParams(window.location.search).get(COMPARE_PARAMETER);
   if (parameter === null) {
-    return defaultCompared(focal);
+    return nearbyKeys(focal);
   }
 
   const parsed = compareParameterSchema.safeParse(parameter);
@@ -110,11 +100,6 @@ function addressOf(focalKey: string, comparedKeys: string[], view: TownView): st
   }
 
   return url.href;
-}
-
-/** The compared towns' keys after one of them swaps places with the focal town. */
-function swapped(comparedKeys: string[], newFocalKey: string, oldFocalKey: string): string[] {
-  return comparedKeys.map((key) => (key === newFocalKey ? oldFocalKey : key));
 }
 
 /** What marks each element on the page that shows the metric in the drawer: a number, a bar or a diagram's label. */
@@ -217,11 +202,9 @@ function App(): ReactElement {
       return;
     }
 
-    // While the comparison is the default one, it follows the focal town. Once the reader has chosen the
-    // compared towns they stay, and one that becomes the focal town swaps places with the old focal town.
-    const isDefaultComparison = [...comparedKeys].sort().join() === defaultCompared(facts).sort().join();
-    setComparedKeys(isDefaultComparison ? defaultCompared(town) : swapped(comparedKeys, town.key, facts.key));
-    setFacts(town);
+    const next = withFocal({ focal: facts, comparedKeys }, town);
+    setFacts(next.focal);
+    setComparedKeys(next.comparedKeys);
   }
 
   /** Switches to a page about the same town, from its top, unless the click on its link asked for a new tab. */
@@ -247,16 +230,6 @@ function App(): ReactElement {
       href: addressOf(facts.key, comparedKeys, linkedView),
       onClick: (event) => handleViewClick(event, linkedView),
     };
-  }
-
-  function toggleCompared(key: string): void {
-    setComparedKeys((current) => {
-      if (current.includes(key)) {
-        return current.filter((comparedKey) => comparedKey !== key);
-      }
-
-      return current.length < MAX_COMPARED_TOWNS ? [...current, key] : current;
-    });
   }
 
   // The new town's sections can be longer or shorter, so scroll the number that opened the drawer back to where
@@ -309,18 +282,17 @@ function App(): ReactElement {
   const closePart = useCallback((): void => setOpenedParts((opened) => opened.slice(0, -1)), []);
 
   const addressOfCompared = useCallback(
-    (town: TownFacts): string => addressOf(town.key, swapped(comparedKeys, town.key, facts.key), view),
+    (town: TownFacts): string =>
+      addressOf(town.key, withFocal({ focal: facts, comparedKeys }, town).comparedKeys, view),
     [comparedKeys, facts, view],
   );
 
-  // The same towns stay in the comparison, even if it is the default one, so the reader does not lose the
-  // rows that they were reading.
   const visitCompared = useCallback(
     (town: TownFacts): void => {
       metricPositionRef.current = positionOfMetric(metricTriggerRef.current, metricPositionRef.current);
       shouldKeepPositionRef.current = true;
       window.history.pushState(null, '', addressOfCompared(town));
-      setComparedKeys(swapped(comparedKeys, town.key, facts.key));
+      setComparedKeys(withFocal({ focal: facts, comparedKeys }, town).comparedKeys);
       setFacts(town);
     },
     [addressOfCompared, comparedKeys, facts],
@@ -418,7 +390,9 @@ function App(): ReactElement {
           focal={facts}
           compared={compared}
           onView={viewTown}
-          onToggleCompared={toggleCompared}
+          isComparedWithNearby={isComparedWithNearby({ focal: facts, comparedKeys })}
+          onToggleCompared={(key) => setComparedKeys((current) => withToggled(current, key))}
+          onCompareNearby={() => setComparedKeys(nearbyKeys(facts))}
           onClearCompared={() => setComparedKeys([])}
           onClose={() => setIsChooserOpen(false)}
         />

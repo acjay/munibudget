@@ -1018,8 +1018,14 @@ html:has(.chooser[open]) {
 
 .chooser-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.chooser-actions {
+  display: flex;
   gap: 1rem;
 }
 
