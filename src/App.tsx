@@ -1,16 +1,29 @@
 /**
- * The site for one town's finances: a header for choosing the town and those it is compared with, and the page about
- * the chosen town (see `NumbersPage`).
+ * The site for one town's finances: a header for choosing the town and those it is compared with, and two pages about
+ * the chosen town, each with its own tab:
+ *
+ * - The overview (see `OverviewPage`), which the site opens on. It starts from the property tax bill, for a reader who
+ *   is new to the subject.
+ * - The numbers (see `NumbersPage`), with every figure the site has for the town.
  *
  * The chosen town is the focal town. The header's button opens the town chooser (see `TownChooser`),
  * for changing the focal town and choosing up to ten towns to compare it with. Everything underlined on the page can be tapped: it opens a drawer at the bottom
  * of the screen with what the number means, and the compared towns' values (see `MetricDrawer`).
  *
- * The focal town and the compared towns are kept in the address (`?town=metuchen&compare=edison,woodbridge`),
- * so a link opens the same view.
+ * The focal town, the compared towns and the page are kept in the address
+ * (`?town=metuchen&compare=edison,woodbridge&view=numbers`), so a link opens the same view.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactElement,
+} from 'react';
 import { z } from 'zod';
 
 import type { TownFacts } from './data/townFacts.ts';
@@ -24,8 +37,10 @@ import {
 } from './metrics/metricContext.ts';
 import { MetricDrawer } from './metrics/MetricDrawer.tsx';
 import type { MetricId, NumberMetricId } from './metrics/metrics.ts';
+import { isModifiedClick } from './isModifiedClick.ts';
 import { NAME_LIST_FORMAT } from './nameList.ts';
 import { NumbersPage } from './NumbersPage.tsx';
+import { OverviewPage, type ViewLink } from './OverviewPage.tsx';
 import { TownChooser } from './sections/TownChooser.tsx';
 
 /** The town the page opens on when the address names none. */
@@ -36,6 +51,17 @@ const TOWN_PARAMETER = 'town';
 
 /** The query parameter that names the compared towns, separated by commas. */
 const COMPARE_PARAMETER = 'compare';
+
+/** The query parameter that names the page about the town. */
+const VIEW_PARAMETER = 'view';
+
+/** The pages about a town. The address names only the numbers page, since the overview is what the site opens on. */
+type TownView = 'overview' | 'numbers';
+
+/** The page the address names: the overview, unless it asks for the numbers. */
+function viewFromAddress(): TownView {
+  return new URLSearchParams(window.location.search).get(VIEW_PARAMETER) === 'numbers' ? 'numbers' : 'overview';
+}
 
 /** The compare parameter, read as a list of town keys. */
 const compareParameterSchema = z
@@ -72,11 +98,16 @@ function townFromAddress(): TownFacts {
   return TOWNS.find((town) => town.key === key) ?? TOWNS.find((town) => town.key === DEFAULT_TOWN_KEY) ?? TOWNS[0];
 }
 
-/** The page's address for a focal town and the towns it is compared with. */
-function addressOf(focalKey: string, comparedKeys: string[]): string {
+/** The address of a page about a focal town, with the towns it is compared with. */
+function addressOf(focalKey: string, comparedKeys: string[], view: TownView): string {
   const url = new URL(window.location.href);
   url.searchParams.set(TOWN_PARAMETER, focalKey);
   url.searchParams.set(COMPARE_PARAMETER, comparedKeys.join(','));
+  if (view === 'overview') {
+    url.searchParams.delete(VIEW_PARAMETER);
+  } else {
+    url.searchParams.set(VIEW_PARAMETER, view);
+  }
 
   return url.href;
 }
@@ -144,6 +175,7 @@ const MOST_NAMES_IN_HINT = 5;
 function App(): ReactElement {
   const [facts, setFacts] = useState(townFromAddress);
   const [comparedKeys, setComparedKeys] = useState(() => comparedFromAddress(townFromAddress()));
+  const [view, setView] = useState(viewFromAddress);
   const [selectedMetric, setSelectedMetric] = useState<MetricId | null>(null);
 
   // The figures that the reader opened in the drawer, each from the breakdown of the one before.
@@ -161,16 +193,17 @@ function App(): ReactElement {
 
   // Keep the address in step with the chosen towns, so the page can be linked to and reloaded.
   useEffect(() => {
-    window.history.replaceState(null, '', addressOf(facts.key, comparedKeys));
-    document.title = `${facts.place}: munibudget`;
-  }, [facts, comparedKeys]);
+    window.history.replaceState(null, '', addressOf(facts.key, comparedKeys, view));
+    document.title = `${facts.place}${view === 'numbers' ? ' in numbers' : ''}: munibudget`;
+  }, [facts, comparedKeys, view]);
 
-  // Back and Forward move between the towns that links in the drawer led to.
+  // Back and Forward move between the towns and pages that links led to.
   useEffect(() => {
     function handlePopState(): void {
       const town = townFromAddress();
       setFacts(town);
       setComparedKeys(comparedFromAddress(town));
+      setView(viewFromAddress());
     }
 
     window.addEventListener('popstate', handlePopState);
@@ -189,6 +222,31 @@ function App(): ReactElement {
     const isDefaultComparison = [...comparedKeys].sort().join() === defaultCompared(facts).sort().join();
     setComparedKeys(isDefaultComparison ? defaultCompared(town) : swapped(comparedKeys, town.key, facts.key));
     setFacts(town);
+  }
+
+  /** Switches to a page about the same town, from its top, unless the click on its link asked for a new tab. */
+  function handleViewClick(event: MouseEvent<HTMLAnchorElement>, newView: TownView): void {
+    if (isModifiedClick(event)) {
+      return;
+    }
+
+    event.preventDefault();
+    if (newView !== view) {
+      window.history.pushState(null, '', addressOf(facts.key, comparedKeys, newView));
+      setSelectedMetric(null);
+      setOpenedParts([]);
+      setView(newView);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  /** The address and click handler of a link to a page about the town. */
+  function linkTo(linkedView: TownView): ViewLink {
+    return {
+      href: addressOf(facts.key, comparedKeys, linkedView),
+      onClick: (event) => handleViewClick(event, linkedView),
+    };
   }
 
   function toggleCompared(key: string): void {
@@ -251,8 +309,8 @@ function App(): ReactElement {
   const closePart = useCallback((): void => setOpenedParts((opened) => opened.slice(0, -1)), []);
 
   const addressOfCompared = useCallback(
-    (town: TownFacts): string => addressOf(town.key, swapped(comparedKeys, town.key, facts.key)),
-    [comparedKeys, facts],
+    (town: TownFacts): string => addressOf(town.key, swapped(comparedKeys, town.key, facts.key), view),
+    [comparedKeys, facts, view],
   );
 
   // The same towns stay in the comparison, even if it is the default one, so the reader does not lose the
@@ -324,6 +382,14 @@ function App(): ReactElement {
             </button>
           </div>
           <h1>{facts.place}</h1>
+          <nav className="view-tabs" aria-label={`Pages about ${facts.place}`}>
+            <a {...linkTo('overview')} aria-current={view === 'overview' ? 'page' : undefined}>
+              Overview
+            </a>
+            <a {...linkTo('numbers')} aria-current={view === 'numbers' ? 'page' : undefined}>
+              All the numbers
+            </a>
+          </nav>
           <p className="page-hint">
             Tap anything underlined to see what it means
             {compared.length > 0 &&
@@ -338,7 +404,11 @@ function App(): ReactElement {
 
         {/* Each town's page starts fresh, so a switch shows nothing left over from the last town. */}
         <div key={facts.key}>
-          <NumbersPage facts={facts} />
+          {view === 'overview' ? (
+            <OverviewPage facts={facts} numbersLink={linkTo('numbers')} />
+          ) : (
+            <NumbersPage facts={facts} />
+          )}
         </div>
       </main>
       <MetricDrawer />
