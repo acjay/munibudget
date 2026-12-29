@@ -233,7 +233,7 @@ export function formattedValue(metric: Metric, town: TownFacts): string | null {
 const localFlows = new WeakMap<TownFacts, FlowGraph>();
 
 /** A town's main diagram: all the bodies' money per resident. */
-function localFlowOf(town: TownFacts): FlowGraph {
+export function localFlowOf(town: TownFacts): FlowGraph {
   const cached = localFlows.get(town);
   if (cached) {
     return cached;
@@ -246,7 +246,7 @@ function localFlowOf(town: TownFacts): FlowGraph {
 }
 
 /** The years a town's school figures describe, e.g. "2025–26 school year", or the levy's year without a budget. */
-function schoolYearOf(town: TownFacts): string {
+export function schoolYearOf(town: TownFacts): string {
   return town.schools ? `${town.schools.schoolYear} school year` : String(town.levy.year);
 }
 
@@ -364,7 +364,7 @@ function measureReading(town: TownFacts, measure: MeasureEstimate | null): Metri
 const CHANGE_SINCE_YEAR = 2010;
 
 /** A town's count at the census that the change is from, and its latest one, or null if it lacks either. */
-function populationChangeCounts(town: TownFacts): { from: PopulationCount; latest: PopulationCount } | null {
+export function populationChangeCounts(town: TownFacts): { from: PopulationCount; latest: PopulationCount } | null {
   const from = town.demographics.populationHistory.find((count) => count.year === CHANGE_SINCE_YEAR);
   const latest = town.demographics.populationHistory.at(-1);
 
@@ -419,6 +419,10 @@ function sentStudentsCaveat(town: TownFacts): string | undefined {
  */
 const TOTAL_METHOD =
   'A total grows with the town’s size. To compare what towns spend on each resident, tap a figure per resident instead.';
+
+/** How property tax is divided between those who pay it, which no source gives for each budget. */
+const PROPERTY_TAX_SPLIT_METHOD =
+  'Property tax is split between kinds of property by their shares of taxable value, since one tax rate applies to all of them. For special districts it is an estimate: garbage taxes are counted as paid by homes, and the others are split the same way.';
 
 /** The state's list of municipalities, which gives each town's name, with its type, and its county. */
 export const MUNICIPALITY_LIST: { year: string; sources: SourceId[] } = {
@@ -583,8 +587,8 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     id: 'combinedBudgetTotal',
     name: 'Local government, all combined',
     definition:
-      'What local government costs the town in a year: the whole budget of the school district, or of both if the town has two, the town’s own budget with its library, the town’s share of county property tax, and the levies of any special districts, such as fire districts.',
-    method: `${TOTAL_METHOD} The budgets cover different years, because schools budget by school year.`,
+      'The budgets of the town’s schools and its own government, plus what its property owners pay in tax to the county and to any special districts, such as fire districts. The two budgets count all their funding, including state aid and grants, so this is more than the town’s property tax.',
+    method: `No document prints this total: munibudget adds it up. It leaves out the other revenue of the county and the special districts, and any utility or pool with a budget of its own. The parts cover different years, because schools budget by school year. ${TOTAL_METHOD}`,
     format: 'moneyCompact',
     read: (town) => ({ value: combinedLocalBudget(town), ...localFlowProvenance(town, false) }),
   },
@@ -608,8 +612,9 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
   {
     id: 'townBudgetTotal',
     name: 'Town budget',
-    definition: 'The town’s own budget for the year, as it was adopted, including its library.',
-    method: TOTAL_METHOD,
+    definition:
+      'The town’s own budget for the year, as it was adopted, including its library. A budget has to balance, so this is both what it plans to spend and all the funding it expects.',
+    method: `It leaves out any utility with a budget of its own, such as a water system, a parking lot or a pool. ${TOTAL_METHOD}`,
     format: 'moneyCompact',
     read: (town) =>
       town.budget
@@ -725,8 +730,7 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     name: 'Share paid by property tax on homes and apartments',
     definition:
       'The part of the spending of the schools, the town, the county and any special districts that residents pay for that property tax on houses, condominiums and apartment buildings pays.',
-    method:
-      'Property tax is split between kinds of property by their shares of taxable value, since one tax rate applies to all of them. For special districts it is an estimate: garbage taxes are counted as paid by homes, and the others are split the same way.',
+    method: PROPERTY_TAX_SPLIT_METHOD,
     format: 'percent',
     read: (town) => {
       const graph = localFlowOf(town);
@@ -1007,8 +1011,9 @@ function flowSourceMetric(source: FlowSource): NumberMetric {
     id: `flowSource:${source}`,
     name: `${SOURCE_LABELS[source].name}, per resident`,
     definition: SOURCE_LABELS[source].description,
-    method:
-      'Across the schools, the town, the county and any special districts that residents pay for, divided by the town’s residents.',
+    method: `Across the schools, the town, the county and any special districts that residents pay for, divided by the town’s residents.${
+      source === 'residential' || source === 'nonResidential' ? ` ${PROPERTY_TAX_SPLIT_METHOD}` : ''
+    }`,
     format: 'money',
     read: (town) => fromLocalFlow(town, sourcePerResident(localFlowOf(town), source)),
   };
@@ -1026,7 +1031,10 @@ const BODY_DEFINITIONS: Record<SpendingBody, string> = {
 };
 
 /** The year and sources of one body's figure in a town's main diagram. */
-function bodyProvenance(town: TownFacts, body: SpendingBody): Pick<MetricReading, 'year' | 'sources' | 'caveat'> {
+export function bodyProvenance(
+  town: TownFacts,
+  body: SpendingBody,
+): Pick<MetricReading, 'year' | 'sources' | 'caveat'> {
   switch (body) {
     case 'schools':
       return {
@@ -1238,7 +1246,7 @@ function demographicMetric(share: DemographicShare): NumberMetric {
 }
 
 /** The family of a parameterized id, and its parameter, e.g. `schoolCategory` and `instruction`. */
-function splitId(id: MetricId): [string, string] {
+export function splitId(id: MetricId): [string, string] {
   const colon = id.indexOf(':');
 
   return colon < 0 ? [id, ''] : [id.slice(0, colon), id.slice(colon + 1)];

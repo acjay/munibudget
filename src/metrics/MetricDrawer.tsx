@@ -5,8 +5,8 @@
  * - **Compare:** the focal town's value next to the compared towns' values, largest first, with a bar
  *   for each and a line saying where the focal town ranks. A fact that is a word, such as the
  *   county, has no bars or rank: towns that share the focal town's value come first.
- * - **About:** what the number is, how the site works it out, and the years and sources of the focal
- *   town's value.
+ * - **About:** what the number is, the figures that it is worked out from, and the years and sources of the focal
+ *   town's value (see `BreakdownList`).
  *
  * ## Interaction design
  *
@@ -15,6 +15,10 @@
  * reader chose for the next number. While it is open, the page is padded at the bottom by the drawer's
  * height, so nothing is hidden under it. The close button or the Escape key closes it, and keyboard
  * focus returns to the number that opened it.
+ *
+ * In the About tab, a figure that the number is worked out from can be opened in the number's place, and so on down
+ * to a figure that a source gives. A Back button then leads to the number before. The page still marks the number
+ * that was tapped there, and focus returns to it when the drawer closes.
  *
  * In the Compare tab, each compared town's name is a link that switches the page to that town. The drawer
  * stays open on the same metric, with the same towns, so the reader can go from one to the next.
@@ -34,6 +38,7 @@ import {
 import type { TownFacts } from '../data/townFacts.ts';
 import { sourceWithId } from '../data/siteSources.ts';
 import { CopyLink, SourceLink } from '../sections/SourceLink.tsx';
+import { BreakdownList } from './BreakdownList.tsx';
 import { useMetrics } from './metricContext.ts';
 import {
   formatReading,
@@ -226,11 +231,15 @@ function ComparePanel({ metric }: { metric: Metric }): ReactElement {
 /** The About tab: the metric's definition, method, and the focal town's years and sources. */
 function AboutPanel({ metric }: { metric: Metric }): ReactElement {
   const { focal } = useMetrics();
-  const reading = metric.read(focal);
+  const numberReading = metric.kind === 'number' ? metric.read(focal) : null;
+  const reading = numberReading ?? (metric.kind === 'trait' ? metric.read(focal) : null);
 
   return (
     <>
       <p>{metric.definition}</p>
+      {metric.kind === 'number' && numberReading && (
+        <BreakdownList metric={metric} town={focal} reading={numberReading} />
+      )}
       {metric.method && <p className="note">{metric.method}</p>}
       {reading ? (
         <>
@@ -257,7 +266,8 @@ function AboutPanel({ metric }: { metric: Metric }): ReactElement {
 }
 
 export function MetricDrawer(): ReactElement | null {
-  const { focal, selected, closeMetric } = useMetrics();
+  const { focal, selected, openedParts, closeMetric, closePart } = useMetrics();
+  const shown = openedParts.at(-1) ?? selected;
   const [tab, setTab] = useState<DrawerTab>('compare');
   const headingId = useId();
   const tabIdBase = useId();
@@ -273,6 +283,28 @@ export function MetricDrawer(): ReactElement | null {
       valueRef.current?.focus({ preventScroll: true });
     }
   }, [focal]);
+
+  // Opening a figure from a breakdown removes its button, so focus moves to the figure's value. Going back returns
+  // focus to that button, which also scrolls it into view.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const shownPartsRef = useRef(openedParts);
+  useEffect(() => {
+    const previousParts = shownPartsRef.current;
+    shownPartsRef.current = openedParts;
+    if (!selected || previousParts.length === openedParts.length) {
+      return;
+    }
+
+    bodyRef.current?.scrollTo({ top: 0, behavior: 'instant' });
+    const closedPart = previousParts.length > openedParts.length ? previousParts.at(-1) : undefined;
+    const button =
+      closedPart && bodyRef.current?.querySelector<HTMLButtonElement>(`[data-part-metric="${closedPart}"]`);
+    if (button) {
+      button.focus();
+    } else {
+      valueRef.current?.focus({ preventScroll: true });
+    }
+  }, [openedParts, selected]);
 
   // Pad the page by the drawer's height while it is open, so nothing is hidden under it.
   useLayoutEffect(() => {
@@ -312,11 +344,12 @@ export function MetricDrawer(): ReactElement | null {
     return () => document.removeEventListener('keydown', handleKeyDown);
   }, [selected, closeMetric]);
 
-  if (!selected) {
+  if (!shown) {
     return null;
   }
 
-  const metric = metricFor(selected);
+  const metric = metricFor(shown);
+  const previous = openedParts.length > 0 ? (openedParts.at(-2) ?? selected) : null;
   const reading = metric.read(focal);
 
   /** Moves between the tabs with the arrow keys, as a tab list does. */
@@ -334,6 +367,13 @@ export function MetricDrawer(): ReactElement | null {
     <aside ref={drawerRef} className="metric-drawer" aria-labelledby={headingId}>
       <div className="metric-drawer-header">
         <div>
+          {previous && (
+            <button type="button" className="metric-drawer-back" onClick={closePart}>
+              <span aria-hidden="true">‹ </span>
+              <span className="visually-hidden">Back to </span>
+              {metricFor(previous).name}
+            </button>
+          )}
           <h2 id={headingId} className="metric-drawer-name">
             {metric.name}
           </h2>
@@ -370,6 +410,7 @@ export function MetricDrawer(): ReactElement | null {
       </div>
 
       <div
+        ref={bodyRef}
         className="metric-drawer-body"
         role="tabpanel"
         id={`${tabIdBase}-${tab}-panel`}

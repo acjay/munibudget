@@ -113,6 +113,12 @@ export type SpecialDistrictKind = (typeof SPECIAL_DISTRICT_KINDS)[number];
 /** A special district's levy: a tax for one service, charged only in the district. */
 export type SpecialDistrict = { name: string; kind: SpecialDistrictKind; levy: number };
 
+/** The taxes that a county can levy on a town: its main tax, and those it charges for one purpose. */
+export const COUNTY_TAX_KINDS = ['general', 'library', 'health', 'openSpace'] as const;
+
+/** One of the county's taxes on the town, in dollars. */
+export type CountyTax = { kind: (typeof COUNTY_TAX_KINDS)[number]; levy: number };
+
 /** What each body levied on the town's property in one tax year, in dollars. */
 export type LevySplit = {
   year: number;
@@ -123,6 +129,9 @@ export type LevySplit = {
 
   /** The county's levies: general, open space, library and health together, without `countyStateAid`. */
   county: number;
+
+  /** The county's taxes that `county` adds up, before `countyStateAid` is taken off, without those that are zero. */
+  countyTaxes: CountyTax[];
 
   /** State aid that pays part of the town's share of the county's levy, so its owners do not; usually zero. */
   countyStateAid: number;
@@ -369,6 +378,9 @@ export type TownFacts = {
   /** The equalized value divided by the population: the town's tax base per resident. */
   equalizedValuePerResident: FigureByYear;
 
+  /** The equalized value itself, in dollars, for the last year of `equalizedValuePerResident`. */
+  equalizedValue: SourcedFigure;
+
   debt: Debt | null;
 
   /** What a reader should know about the state of the town's data, the most important notes first. */
@@ -483,6 +495,7 @@ export const townFactsSchema = z.object({
     sources: sourceIdsSchema,
     schools: z.number(),
     county: z.number(),
+    countyTaxes: z.array(z.object({ kind: z.enum(COUNTY_TAX_KINDS), levy: z.number() })),
     countyStateAid: z.number(),
     town: z.number(),
     library: z.number(),
@@ -532,6 +545,7 @@ export const townFactsSchema = z.object({
     note: z.string().nullable(),
   }),
   equalizedValuePerResident: figureByYearSchema,
+  equalizedValue: sourcedFigureSchema,
   debt: z
     .object({
       year: z.number().int(),

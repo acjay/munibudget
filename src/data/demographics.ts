@@ -13,7 +13,15 @@ import { z } from 'zod';
 import { sourceIdsSchema, type SourceId } from './sources.ts';
 
 /** A share of a town's residents or homes, from 0 to 1, with its margin of error at 90% confidence. */
-export type ShareEstimate = { share: number; marginOfError: number; sources: SourceId[] };
+export type ShareEstimate = {
+  share: number;
+
+  /** The two counts that the share is worked out from: of those it is about, and of all of them. */
+  part: number;
+  whole: number;
+  marginOfError: number;
+  sources: SourceId[];
+};
 
 /** A median or an average, with its margin of error, which is null if the Census does not publish one. */
 export type MeasureEstimate = { value: number; marginOfError: number | null; sources: SourceId[] };
@@ -159,7 +167,13 @@ function shareFrom({ tables, sourceOf }: SurveyTables, { table, rows, whole }: S
   const wholeVariance = (share * total.marginOfError) ** 2;
   const variance = partsVariance >= wholeVariance ? partsVariance - wholeVariance : partsVariance + wholeVariance;
 
-  return { share, marginOfError: Math.sqrt(variance) / total.estimate, sources: [sourceOf(table)] };
+  return {
+    share,
+    part: sum,
+    whole: total.estimate,
+    marginOfError: Math.sqrt(variance) / total.estimate,
+    sources: [sourceOf(table)],
+  };
 }
 
 /** A median or an average from a table's row, or null if there is none. */
@@ -197,7 +211,15 @@ export const demographicsSchema = z.object({
   householdSize: measureSchema.nullable(),
   shares: z.record(
     z.enum(DEMOGRAPHIC_SHARES as [DemographicShare, ...DemographicShare[]]),
-    z.object({ share: z.number(), marginOfError: z.number(), sources: sourceIdsSchema }).nullable(),
+    z
+      .object({
+        share: z.number(),
+        part: z.number(),
+        whole: z.number(),
+        marginOfError: z.number(),
+        sources: sourceIdsSchema,
+      })
+      .nullable(),
   ),
   populationHistory: z.array(
     z.object({
