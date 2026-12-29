@@ -41,6 +41,7 @@ import {
   type FlowSource,
   type SpendingBody,
 } from '../budget/localFlow.ts';
+import { groupQuartersShare, householdCount, USE_GROUPS } from '../budget/serviceCosts.ts';
 import {
   combinedLocalBudget,
   groupByStateCost,
@@ -68,6 +69,15 @@ import {
   type TownFacts,
 } from '../data/townFacts.ts';
 
+import {
+  costFigureOf,
+  costFigureValue,
+  costMetricIds,
+  describeCostFigure,
+  type CostFigure,
+  type CostMetricId,
+} from './costMetrics.ts';
+
 /** The name of a comparable fact about a town that is a word rather than a number. */
 export type TraitMetricId = 'municipalityType' | 'county';
 
@@ -81,6 +91,7 @@ export type NumberMetricId =
   | 'incomePerCapita'
   | 'medianAge'
   | 'householdSize'
+  | 'householdCount'
   | 'populationChange'
   | `demographic:${DemographicShare}`
   | 'combinedBudgetTotal'
@@ -121,7 +132,8 @@ export type NumberMetricId =
   | 'averageSalePrice'
   | 'effectiveTaxRate'
   | 'taxBasePerResident'
-  | 'debtShareOfValue';
+  | 'debtShareOfValue'
+  | CostMetricId;
 
 /** The name of anything on the page that can be compared between towns. */
 export type MetricId = NumberMetricId | TraitMetricId;
@@ -570,6 +582,25 @@ const FIXED_METRICS: Omit<NumberMetric, 'kind'>[] = [
     method: SURVEY_METHOD,
     format: 'averagePeople',
     read: (town) => measureReading(town, town.demographics.householdSize),
+  },
+  {
+    id: 'householdCount',
+    name: 'Households',
+    definition:
+      'The number of households in the town. A household is everyone who lives in one home, whether or not they are related.',
+    method: SURVEY_METHOD,
+    format: 'count',
+    read: (town) => {
+      const households = town.demographics.shares.marriedCouples;
+
+      return (
+        households && {
+          value: householdCount(town),
+          year: `Census ${town.demographics.years}`,
+          sources: [...households.sources],
+        }
+      );
+    },
   },
   {
     id: 'populationChange',
@@ -1206,6 +1237,107 @@ function townCategoryMetric(category: AppropriationCategory): NumberMetric {
   };
 }
 
+/** The service that a figure in the stacked bars is about, or null for one that covers all of them. */
+function bodyOfFigure({ scope, part }: CostFigure): SpendingBody | null {
+  return scope === 'all' ? (SPENDING_BODIES.find((body) => body === part) ?? null) : scope;
+}
+
+/** The year and sources of a figure in the stacked bars. */
+export function costFigureProvenance(
+  town: TownFacts,
+  figure: CostFigure,
+): Pick<MetricReading, 'year' | 'sources' | 'caveat'> {
+  const body = bodyOfFigure(figure);
+
+  // A share of all the services depends on every one of them.
+  if (body === null || (figure.scope === 'all' && figure.measure === 'share')) {
+    return localFlowProvenance(town);
+  }
+
+  const isPropertyTax = figure.part === 'homes' || figure.part === 'businesses';
+  const taxBaseSources = isPropertyTax ? town.taxBaseShares.sources : [];
+  if (figure.measure === 'student') {
+    return {
+      year: schoolYearOf(town),
+      sources: [...(town.schools?.sources ?? []), ...taxBaseSources],
+      caveat: youngerStudentsCaveat(town),
+    };
+  }
+
+  const provenance = bodyProvenance(town, body);
+
+  return { ...provenance, sources: [...provenance.sources, ...taxBaseSources] };
+}
+
+/** The share of residents in group quarters above which a cost for each household needs a caveat. */
+const MANY_IN_GROUP_QUARTERS = 0.1;
+
+/** Whether so many of a town's residents live in group quarters that its cost for each household looks high. */
+export function hasManyInGroupQuarters(town: TownFacts): boolean {
+  return groupQuartersShare(town) > MANY_IN_GROUP_QUARTERS;
+}
+
+/** A caveat for a cost for each household in a town where many residents live in none, or undefined for other towns. */
+function groupQuartersCaveat(town: TownFacts): string | undefined {
+  return hasManyInGroupQuarters(town)
+    ? `About ${formatPercent(groupQuartersShare(town))} of its residents live in places such as dormitories and nursing homes, which are not households, so its cost per household looks high.`
+    : undefined;
+}
+
+/** The categories of school spending that a figure in the stacked bars counts, none if it is not about them. */
+function schoolCategoriesOf({ scope, part, detail }: CostFigure): SchoolSpendingCategory[] {
+  if (scope === 'all') {
+    return part === 'schools' && detail !== null ? [detail as SchoolSpendingCategory] : [];
+  }
+
+  if (scope !== 'schools') {
+    return [];
+  }
+
+  const categories = USE_GROUPS.schools.find((group) => group.key === part)?.categories ?? [];
+
+  return (
+    detail === null ? categories : categories.filter((category) => category === detail)
+  ) as SchoolSpendingCategory[];
+}
+
+/** A metric for one number in the stacked bars (see `costMetrics.ts`). */
+function costMetric(parameter: string): NumberMetric {
+  const figure = costFigureOf(parameter);
+
+  return {
+    kind: 'number',
+    id: `cost:${parameter}`,
+    ...describeCostFigure(figure),
+    method: figure.part === 'homes' || figure.part === 'businesses' ? PROPERTY_TAX_SPLIT_METHOD : undefined,
+    format: figure.measure === 'share' ? 'percent' : 'money',
+    read: (town) => {
+      const value = costFigureValue(town, figure);
+      if (value === null) {
+        return null;
+      }
+
+      const provenance = costFigureProvenance(town, figure);
+      const hiddenCategory = schoolCategoriesOf(figure).find((category) => SPENT_BY_SCHOOLS.has(category));
+
+      const isPerHousehold = figure.measure === 'household';
+
+      return {
+        value,
+        ...provenance,
+        sources: isPerHousehold
+          ? [...provenance.sources, ...(metricFor('householdCount').read(town)?.sources ?? [])]
+          : provenance.sources,
+        caveat: joinCaveats(
+          provenance.caveat,
+          isPerHousehold ? groupQuartersCaveat(town) : undefined,
+          hiddenCategory && schoolBudgetsCaveat(town, hiddenCategory),
+        ),
+      };
+    },
+  };
+}
+
 /** A metric for one body's share of the property tax levy. */
 function levyShareMetric(body: LevyBody): NumberMetric {
   return {
@@ -1356,6 +1488,8 @@ export function metricFor(id: MetricId): Metric {
       return townCategoryMetric(parameter as AppropriationCategory);
     case 'demographic':
       return demographicMetric(parameter as DemographicShare);
+    case 'cost':
+      return costMetric(parameter);
     case 'levyShare':
       return levyShareMetric(parameter as LevyBody);
   }
@@ -1380,6 +1514,7 @@ export function allMetricIds(): MetricId[] {
     ...idsOf('townCategory', APPROPRIATION_LABELS),
     ...idsOf('levyShare', LEVY_BODY_LABELS),
     ...DEMOGRAPHIC_SHARES.map((share): MetricId => `demographic:${share}`),
+    ...costMetricIds(),
   ];
 }
 
@@ -1407,7 +1542,8 @@ const STUDENT_METRICS: MetricId[] = [
  * not taxed one by one.
  */
 export function absenceOf(id: MetricId, town: TownFacts): string {
-  const isAboutStudents = STUDENT_METRICS.includes(id) || splitId(id)[0] === 'schoolCategory';
+  const isAboutStudents =
+    STUDENT_METRICS.includes(id) || splitId(id)[0] === 'schoolCategory' || id.startsWith('cost:schools:student:');
   if (isAboutStudents && town.schools && town.schools.lastGrade === null) {
     return 'no schools of its own';
   }

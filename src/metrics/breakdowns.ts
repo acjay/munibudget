@@ -31,7 +31,7 @@ import {
   type FlowSource,
   type SpendingBody,
 } from '../budget/localFlow.ts';
-import { serviceCost } from '../budget/serviceCosts.ts';
+import { propertyTaxOf, serviceCost, serviceDetails, UNKNOWN_USE, type CostBasis } from '../budget/serviceCosts.ts';
 import {
   LEFT_OUT_OF_STATE_COST,
   residentialShareOfTaxBase,
@@ -50,7 +50,19 @@ import type {
   TownFacts,
 } from '../data/townFacts.ts';
 import {
+  costFigureOf,
+  costFigureValue,
+  costMetricId,
+  divisorMetricId,
+  detailKeysOf,
+  labelOfFigure,
+  TOTAL_PART,
+  totalMetricId,
+  type CostFigure,
+} from './costMetrics.ts';
+import {
   bodyProvenance,
+  costFigureProvenance,
   DEMOGRAPHIC_LABELS,
   formatMetric,
   localFlowOf,
@@ -107,6 +119,7 @@ export const UNBROKEN_METRICS: Partial<Record<NumberMetricId, UnbrokenReason>> =
   incomePerCapita: 'given',
   medianAge: 'given',
   householdSize: 'given',
+  householdCount: 'given',
   studentCount: 'given',
   stateCostPerPupil: 'given',
   netDebt: 'given',
@@ -133,6 +146,9 @@ export function breakdownValue(breakdown: Breakdown): number {
       return first.value / second.value - 1;
   }
 }
+
+/** The smallest amount, in dollars, that is not a rounding error of the arithmetic itself. */
+const SMALLEST_AMOUNT = 1e-6;
 
 /** The decimal places of an area in square miles, as many as the Census Bureau gives. */
 const AREA_DECIMALS = 3;
@@ -580,6 +596,125 @@ function levyShareBreakdown(town: TownFacts, body: LevyBody): Breakdown {
   return quotient(dividend, totalLevyPart(town));
 }
 
+/**
+ * A kind of property's tax for one service, for each resident or student: the service's property tax, times the kind of
+ * property's share of the town's taxable value.
+ */
+function serviceTaxBreakdown(town: TownFacts, figure: CostFigure, basis: Exclude<CostBasis, 'household'>): Breakdown {
+  const scope = figure.scope as 'schools' | 'town' | 'county';
+  const value = costFigureValue(town, figure) ?? 0;
+  const propertyTax = propertyTaxOf(town, scope, basis);
+  const divisor = metricPart(divisorMetricId(basis), town);
+  const { name } = labelOfFigure(figure);
+
+  return {
+    kind: 'product',
+    parts: [
+      {
+        name: `Property tax for the ${scope}, per ${basis}`,
+        value: propertyTax,
+        format: 'money',
+        ...costFigureProvenance(town, { ...figure, part: UNKNOWN_USE, detail: null }),
+        note: `${formatMoney(propertyTax * divisor.value)} in all, divided by ${divisor.value.toLocaleString('en-US')} ${basis}s.`,
+      },
+      taxBasePart(
+        town,
+        `Share of the town’s taxable value: ${name.replace('Tax on ', '')}`,
+        propertyTax > 0 ? value / propertyTax : 0,
+      ),
+    ],
+  };
+}
+
+/** A kind of property's tax for all the services together: its tax for each of them. */
+function allServicesTaxBreakdown(town: TownFacts, figure: CostFigure): Breakdown | null {
+  const parts = (['schools', 'town', 'county'] as const).map((scope) =>
+    metricPart(costMetricId({ ...figure, scope }), town),
+  );
+  const districtsTax = (costFigureValue(town, figure) ?? 0) - parts.reduce((total, part) => total + part.value, 0);
+
+  return sum([
+    ...parts,
+    levyPart(
+      town,
+      'Special districts, per resident',
+      Math.abs(districtsTax) < SMALLEST_AMOUNT ? 0 : districtsTax,
+      'An estimate: garbage taxes are counted as paid by homes, and the others are split as other property tax is.',
+    ),
+  ]);
+}
+
+/** The town's residents for each of its households. */
+function residentsPerHouseholdPart(town: TownFacts): BreakdownPart {
+  const households = metricPart('householdCount', town);
+  const residents = town.population.value;
+
+  return {
+    name: 'Residents for each household',
+    value: residents / households.value,
+    format: 'averagePeople',
+    year: households.year,
+    sources: [...new Set([...town.population.sources, ...households.sources])],
+    note: `${residents.toLocaleString('en-US')} residents, divided by ${households.value.toLocaleString('en-US')} households.`,
+  };
+}
+
+/** How a number in the overview's stacked bars is worked out (see `costMetrics.ts`). */
+function costBreakdown(town: TownFacts, figure: CostFigure): Breakdown | null {
+  const { scope, measure, part, detail } = figure;
+  const value = costFigureValue(town, figure);
+  if (!value) {
+    return null;
+  }
+
+  if (measure === 'share') {
+    return quotient(
+      metricPart(costMetricId({ ...figure, measure: 'resident' }), town),
+      metricPart(totalMetricId(scope, 'resident'), town),
+    );
+  }
+
+  if (measure === 'household') {
+    const residentFigure: CostFigure = { ...figure, measure: 'resident' };
+
+    return {
+      kind: 'product',
+      parts: [
+        metricPart(part === TOTAL_PART ? totalMetricId(scope, 'resident') : costMetricId(residentFigure), town),
+        residentsPerHouseholdPart(town),
+      ],
+    };
+  }
+
+  // A part with several details is their sum.
+  const detailKeys = detailKeysOf(scope, part);
+  if (detail === null && detailKeys.length > 1) {
+    const details = serviceDetails(town, scope, measure, part) ?? [];
+
+    return sum(details.map(({ key }) => metricPart(costMetricId({ ...figure, detail: key }), town)));
+  }
+
+  if (part === 'homes' || part === 'businesses') {
+    return scope === 'all' ? allServicesTaxBreakdown(town, figure) : serviceTaxBreakdown(town, figure, measure);
+  }
+
+  // What is left is a line of a budget or a tax, divided by the residents or students.
+  const divisor = metricPart(divisorMetricId(measure), town);
+  const source = detail ?? part;
+  const revenue = scope === 'town' ? town.budget?.revenues.find((line) => line.category === source) : undefined;
+
+  return quotient(
+    {
+      name: labelOfFigure(figure).name,
+      value: value * divisor.value,
+      format: 'money',
+      ...costFigureProvenance(town, figure),
+      note: revenue && linesNote(revenue),
+    },
+    divisor,
+  );
+}
+
 /** The breakdown of a metric that belongs to a family, such as `body:schools`. */
 function familyBreakdown(id: NumberMetricId, town: TownFacts): Breakdown | null {
   const [family, parameter] = splitId(id);
@@ -590,6 +725,8 @@ function familyBreakdown(id: NumberMetricId, town: TownFacts): Breakdown | null 
       return quotient(BODY_PARTS[parameter as SpendingBody](town), metricPart('population', town));
     case 'demographic':
       return demographicBreakdown(town, parameter as DemographicShare);
+    case 'cost':
+      return costBreakdown(town, costFigureOf(parameter));
     case 'levyShare':
       return levyShareBreakdown(town, parameter as LevyBody);
 

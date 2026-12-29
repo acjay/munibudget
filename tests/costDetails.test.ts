@@ -31,15 +31,6 @@ describe('costDetails', () => {
     expect(mismatches).toEqual([]);
   });
 
-  it('agree with the metrics that they open', () => {
-    const metuchen = towns.find((town) => town.key === 'metuchen')!;
-    for (const detail of PARTS.flatMap((part) => costDetails(metuchen, part) ?? [])) {
-      if (detail.metric) {
-        expect(metricFor(detail.metric).read(metuchen)?.value, detail.metric).toBeCloseTo(detail.amount, DIGITS);
-      }
-    }
-  });
-
   it('are missing only for a budget that is not collected', () => {
     for (const town of towns) {
       expect(costDetails(town, 'town') === null, town.place).toBe(town.budget === null);

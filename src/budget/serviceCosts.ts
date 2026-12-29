@@ -1,10 +1,16 @@
 /**
  * What local services cost, for the overview's stacked bars (see `WhoPays`): all of them together, or one body's alone,
- * for each resident or, for the schools, for each student. `serviceCost` gives a town's cost, split by who pays it and by
+ * for each resident, for each household or, for the schools, for each student. `serviceCost` gives a town's cost, split by who pays it and by
  * what it pays for, and `serviceDetails` lists what is in one part of either split.
  *
  * All the services together are split by body (see `townComparison.ts`). One body's cost is split into groups of the
  * categories in its budget, `USE_GROUPS`, because a bar cannot show a dozen parts legibly.
+ *
+ * ## Costs for each household
+ *
+ * These are the costs for each resident, times the town's residents for each household. A household is everyone who
+ * lives in one home. Residents of dormitories, nursing homes, and other group quarters are in no household, but the
+ * services' cost includes theirs, so it looks higher in a town with many of them (see `groupQuartersShare`).
  *
  * ## Costs for each student
  *
@@ -20,22 +26,52 @@ import type {
   SchoolSpendingCategory,
   TownFacts,
 } from '../data/townFacts.ts';
-import type { NumberMetricId } from '../metrics/metrics.ts';
 import { costDetails, COUNTY_TAX_LABELS, OTHER_SOURCES, type CostDetail, type CostPart } from './costDetails.ts';
 import { propertyTaxByPayer, TAX_PAYER_LABELS, type TaxPayer } from './flows.ts';
-import { APPROPRIATION_LABELS, SCHOOL_SPENDING_LABELS } from './labels.ts';
-import { SOURCE_LABELS, type FlowSource } from './localFlow.ts';
+import { APPROPRIATION_LABELS, SCHOOL_SPENDING_LABELS, type CategoryLabel } from './labels.ts';
+import { SOURCE_LABELS, type FlowSource, type SpendingBody } from './localFlow.ts';
 import { canExplainGap, costPerResident, PAYERS, type Payer } from './townComparison.ts';
 import { passedToSchoolsShare, schoolDistrictsOf, townShareOf } from './townFigures.ts';
 
 /** The services that the bars show: all of them, or one body's. */
 export type ServiceScope = 'all' | 'schools' | 'town' | 'county';
 
-/** What a cost is divided by: the town's residents, or its school district's students. */
-export type CostBasis = 'resident' | 'student';
+/** What a cost is divided by: the town's residents, its households, or its school district's students. */
+export type CostBasis = 'resident' | 'household' | 'student';
+
+/** The bases that a body's money is worked out in. A cost for each household is worked out from the one for each resident. */
+type MoneyBasis = Exclude<CostBasis, 'household'>;
 
 /** What a service costs a town in a year, in dollars for each resident or student: the same total split in two ways. */
 export type ServiceCost = { total: number; byPayer: Record<Payer, number>; byUse: Record<string, number> };
+
+/** The name and description of each group of payers. */
+export const PAYER_LABELS: Record<Payer, CategoryLabel> = {
+  homes: {
+    name: 'Homes and apartments',
+    description: 'Property tax on houses, condominiums, and apartment buildings.',
+  },
+  businesses: {
+    name: 'Businesses and land',
+    description: 'Property tax on commercial and industrial property, vacant land, and farms.',
+  },
+  stateAid: { name: 'State aid', description: 'Formula aid to the schools and the town.' },
+  other: {
+    name: 'Fees, savings, grants, and the rest',
+    description: 'Fees and permits, money left from past years, grants, payments in lieu of taxes, and other revenue.',
+  },
+};
+
+/** The name and description of each body's part of all the services together. */
+export const BODY_PART_LABELS: Record<SpendingBody, CategoryLabel> = {
+  schools: { name: 'Schools', description: 'The school budget, or its property tax.' },
+  town: { name: 'Town, with library', description: 'The town’s budget, or its property tax.' },
+  county: { name: 'County', description: 'The town’s share of county property tax.' },
+  districts: {
+    name: 'Special districts',
+    description: 'Taxes for one service, such as fire protection, charged only in the district.',
+  },
+};
 
 /** A group of the categories in a body's budget, which makes one part of its bar. */
 export type UseGroup = { key: string; name: string; description: string; categories: string[] };
@@ -153,11 +189,11 @@ type BodyMoney = {
   sources: Partial<Record<FlowSource, number>>;
 
   /** Its spending, or null if its budget is not collected. */
-  uses: { category: string; amount: number; metric?: NumberMetricId }[] | null;
+  uses: { category: string; amount: number }[] | null;
 };
 
 /** The schools' money, or null for a cost per student in a town whose district has none. */
-function schoolMoney(facts: TownFacts, basis: CostBasis): BodyMoney | null {
+function schoolMoney(facts: TownFacts, basis: MoneyBasis): BodyMoney | null {
   const own = facts.schools;
   if (basis === 'student' && !own?.enrolled) {
     return null;
@@ -188,7 +224,6 @@ function schoolMoney(facts: TownFacts, basis: CostBasis): BodyMoney | null {
     uses: (Object.keys(SCHOOL_SPENDING_LABELS) as SchoolSpendingCategory[]).map((category) => ({
       category,
       amount: sumOf(({ spending }) => spending.find((line) => line.category === category)?.amount ?? 0),
-      metric: basis === 'student' ? `schoolCategory:${category}` : `schoolCategoryPerResident:${category}`,
     })),
   };
 }
@@ -205,7 +240,6 @@ function townMoney({ budget, levy, population }: TownFacts): BodyMoney {
     uses: budget.appropriations.map(({ category, amount }) => ({
       category,
       amount: amount / population.value,
-      metric: `townCategory:${category}`,
     })),
   };
   for (const { category, amount } of budget.revenues) {
@@ -234,7 +268,7 @@ function countyMoney({ levy, population }: TownFacts): BodyMoney {
 }
 
 /** A body's money, or null if there is none on this basis. Only the schools have costs per student. */
-function moneyOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: CostBasis): BodyMoney | null {
+function moneyOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: MoneyBasis): BodyMoney | null {
   switch (scope) {
     case 'schools':
       return schoolMoney(facts, basis);
@@ -245,13 +279,49 @@ function moneyOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: C
   }
 }
 
+/** The property tax that pays for a service, in dollars for each resident or student; zero if it has no such cost. */
+export function propertyTaxOf(facts: TownFacts, scope: Exclude<ServiceScope, 'all'>, basis: MoneyBasis): number {
+  return moneyOf(facts, scope, basis)?.propertyTax ?? 0;
+}
+
 /** A property tax by the kind of property that pays it. */
 function taxByPayer(facts: TownFacts, tax: number): Record<TaxPayer, number> {
   return Object.fromEntries(propertyTaxByPayer(tax, facts.taxBaseShares)) as Record<TaxPayer, number>;
 }
 
+/** The number of households in a town, which is how many homes someone lives in; zero if the Census gives none. */
+export function householdCount({ demographics }: TownFacts): number {
+  return demographics.shares.marriedCouples?.whole ?? 0;
+}
+
+/** The town's residents for each of its households, or null for a town without any. */
+export function residentsPerHousehold(facts: TownFacts): number | null {
+  const households = householdCount(facts);
+
+  return households > 0 ? facts.population.value / households : null;
+}
+
+/**
+ * About what share of a town's residents live in group quarters, such as dormitories and nursing homes, rather than in
+ * households, as a fraction. It is what the average size of a household leaves out, so it is never exact.
+ */
+export function groupQuartersShare(facts: TownFacts): number {
+  const averageSize = facts.demographics.householdSize?.value;
+  const residents = residentsPerHousehold(facts);
+
+  return averageSize && residents ? Math.max(0, 1 - averageSize / residents) : 0;
+}
+
+/** Amounts multiplied by a factor, by the same keys. */
+function scaled<Key extends string>(amounts: Record<Key, number>, factor: number): Record<Key, number> {
+  return Object.fromEntries(Object.entries<number>(amounts).map(([key, amount]) => [key, amount * factor])) as Record<
+    Key,
+    number
+  >;
+}
+
 /** The kinds of property in each group of payers. */
-const PROPERTY_OF_PAYER: Record<'homes' | 'businesses', TaxPayer[]> = {
+export const PROPERTY_OF_PAYER: Record<'homes' | 'businesses', TaxPayer[]> = {
   homes: ['homes', 'apartments'],
   businesses: ['businesses', 'otherProperty'],
 };
@@ -261,6 +331,21 @@ const PROPERTY_OF_PAYER: Record<'homes' | 'businesses', TaxPayer[]> = {
  * or in a town whose district runs none. For a town with a missing budget, it is a minimum.
  */
 export function serviceCost(facts: TownFacts, scope: ServiceScope, basis: CostBasis): ServiceCost | null {
+  if (basis === 'household') {
+    const cost = serviceCost(facts, scope, 'resident');
+    const factor = residentsPerHousehold(facts);
+
+    if (!cost || factor === null) {
+      return null;
+    }
+
+    return {
+      total: cost.total * factor,
+      byPayer: scaled(cost.byPayer, factor),
+      byUse: scaled(cost.byUse, factor),
+    };
+  }
+
   if (scope === 'all') {
     const cost = basis === 'resident' ? costPerResident(facts) : null;
 
@@ -296,7 +381,7 @@ export function serviceCost(facts: TownFacts, scope: ServiceScope, basis: CostBa
 }
 
 /** The name and description of a category in a body's budget. */
-function labelOf(scope: Exclude<ServiceScope, 'all'>, category: string): { name: string; description: string } {
+export function labelOfUse(scope: Exclude<ServiceScope, 'all'>, category: string): CategoryLabel {
   switch (scope) {
     case 'schools':
       return SCHOOL_SPENDING_LABELS[category as SchoolSpendingCategory];
@@ -322,6 +407,17 @@ export function serviceDetails(
   basis: CostBasis,
   part: string,
 ): CostDetail[] | null {
+  if (basis === 'household') {
+    const details = serviceDetails(facts, scope, 'resident', part);
+    const factor = residentsPerHousehold(facts);
+
+    if (!details || factor === null) {
+      return null;
+    }
+
+    return details.map((detail) => ({ ...detail, amount: detail.amount * factor }));
+  }
+
   if (scope === 'all') {
     return costDetails(facts, part as CostPart);
   }
@@ -353,7 +449,7 @@ export function serviceDetails(
     const categories = USE_GROUPS[scope].find((group) => group.key === part)?.categories ?? [];
     details = money.uses
       .filter((use) => categories.includes(use.category))
-      .map((use) => ({ key: use.category, ...labelOf(scope, use.category), amount: use.amount, metric: use.metric }));
+      .map((use) => ({ key: use.category, ...labelOfUse(scope, use.category), amount: use.amount }));
   } else {
     return null;
   }

@@ -35,7 +35,11 @@ function introductionOf(breakdown: Breakdown): string {
     return 'The budget prints this total. The money comes from:';
   }
 
-  return breakdown.parts.length === 1 ? 'This is one figure from its source:' : 'munibudget adds these figures up:';
+  if (breakdown.parts.length > 1) {
+    return 'munibudget adds these figures up:';
+  }
+
+  return breakdown.parts[0].metric ? 'All of it is one figure:' : 'This is one figure from its source:';
 }
 
 /** The sign before a breakdown's figure, as it is written and as a screen reader says it, or null for the first figure. */
