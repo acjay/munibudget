@@ -5,26 +5,31 @@
 
 import type { ReactElement, ReactNode } from 'react';
 
+import type { TownFacts } from '../data/townFacts.ts';
 import { useMetrics } from './metricContext.ts';
 import { absenceOf, formattedValue, metricFor, type MetricId } from './metrics.ts';
 
 type MetricValueProps = {
   id: MetricId;
 
-  /** What to show, if not the focal town's value in the metric's format, e.g. "$4,043 per student". */
+  /** The town whose value to show, if not the focal town. The drawer that it opens is about the focal town, and lists both. */
+  town?: TownFacts;
+
+  /** What to show, if not the town's value in the metric's format, e.g. "$4,043 per student". */
   children?: ReactNode;
 };
 
-export function MetricValue({ id, children }: MetricValueProps): ReactElement {
+export function MetricValue({ id, town, children }: MetricValueProps): ReactElement {
   const { focal, selected, openMetric } = useMetrics();
   const metric = metricFor(id);
-  const formatted = formattedValue(metric, focal) ?? absenceOf(id, focal);
+  const shownTown = town ?? focal;
+  const formatted = formattedValue(metric, shownTown) ?? absenceOf(id, shownTown);
 
   return (
     <button
       type="button"
       className={selected === id ? 'metric-value is-selected' : 'metric-value'}
-      aria-label={`${formatted}, ${metric.name}. Show what it means and how other towns compare.`}
+      aria-label={`${formatted}, ${metric.name}${shownTown === focal ? '' : ` in ${shownTown.place}`}. Show what it means and how other towns compare.`}
       aria-pressed={selected === id}
       onClick={(event) => openMetric(id, event.currentTarget)}
     >

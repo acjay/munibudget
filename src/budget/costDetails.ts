@@ -5,9 +5,8 @@
  */
 
 import type { TownFacts } from '../data/townFacts.ts';
-import type { NumberMetricId } from '../metrics/metrics.ts';
 import { sourceId, TAX_PAYER_LABELS, type TaxPayer } from './flows.ts';
-import { APPROPRIATION_LABELS, SCHOOL_SPENDING_LABELS } from './labels.ts';
+import { APPROPRIATION_LABELS, SCHOOL_SPENDING_LABELS, type CategoryLabel } from './labels.ts';
 import {
   bodyId,
   buildLocalFlow,
@@ -33,9 +32,6 @@ export type CostDetail = {
 
   /** The amount for each resident, in dollars; negative for state aid that is taken off a tax. */
   amount: number;
-
-  /** The metric that compares this detail between towns, if there is one. */
-  metric?: NumberMetricId;
 };
 
 /** The sources grouped as `other` in the bars. */
@@ -47,6 +43,27 @@ export const COUNTY_TAX_LABELS: Record<CountyTax['kind'], { name: string; descri
   library: { name: 'County library tax', description: 'Paid only by towns that use the county’s library.' },
   health: { name: 'County health tax', description: 'Pays for the county’s health services.' },
   openSpace: { name: 'County open space tax', description: 'Pays for parks, farmland, and historic places.' },
+};
+
+/** What makes up the county's part of all the services: its taxes, and the state aid that is taken off them. */
+export const COUNTY_DETAIL_LABELS: Record<CountyTax['kind'] | 'stateAid', CategoryLabel> = {
+  ...COUNTY_TAX_LABELS,
+  stateAid: {
+    name: 'State aid toward it',
+    description: 'State aid that pays part of the county’s tax, so the town’s owners do not.',
+  },
+};
+
+/** The state aid that each body gets. */
+export const STATE_AID_LABELS: Record<'schools' | 'town', CategoryLabel> = {
+  schools: {
+    name: 'Aid to the schools',
+    description: 'The state’s formula aid for schools, which depends on what a town can pay and its students’ needs.',
+  },
+  town: {
+    name: 'Aid to the town',
+    description: 'Aid for the town’s own budget, such as the Energy Receipts Tax.',
+  },
 };
 
 /** The tax on some kinds of property, as details. */
@@ -63,20 +80,7 @@ function stateAidDetails(facts: TownFacts): CostDetail[] {
     graph.links.find((link) => link.sourceId === sourceId('stateAid') && link.targetId === bodyId(body))?.perResident ??
     0;
 
-  return [
-    {
-      key: 'schools',
-      name: 'Aid to the schools',
-      description: 'The state’s formula aid for schools, which depends on what a town can pay and its students’ needs.',
-      amount: aidTo('schools'),
-    },
-    {
-      key: 'town',
-      name: 'Aid to the town',
-      description: 'Aid for the town’s own budget, such as the Energy Receipts Tax.',
-      amount: aidTo('town'),
-    },
-  ];
+  return (['schools', 'town'] as const).map((body) => ({ key: body, ...STATE_AID_LABELS[body], amount: aidTo(body) }));
 }
 
 /** The county's taxes on the town, as details. */
@@ -91,8 +95,7 @@ function countyDetails(facts: TownFacts): CostDetail[] {
     })),
     {
       key: 'stateAid',
-      name: 'State aid toward it',
-      description: 'State aid that pays part of the county’s tax, so the town’s owners do not.',
+      ...COUNTY_DETAIL_LABELS.stateAid,
       amount: -facts.levy.countyStateAid / population,
     },
   ];
@@ -114,7 +117,6 @@ function allDetails(facts: TownFacts, part: CostPart): CostDetail[] | null {
         key: source,
         ...SOURCE_LABELS[source],
         amount: sourcePerResident(graph, source),
-        metric: `flowSource:${source}`,
       }));
     }
 
@@ -125,7 +127,6 @@ function allDetails(facts: TownFacts, part: CostPart): CostDetail[] | null {
           key: category,
           ...SCHOOL_SPENDING_LABELS[category],
           amount: (schoolCategoryCost(facts, category) ?? 0) / facts.population.value,
-          metric: `schoolCategoryPerResident:${category}`,
         }))
       );
     case 'town': {
@@ -138,7 +139,6 @@ function allDetails(facts: TownFacts, part: CostPart): CostDetail[] | null {
           ...APPROPRIATION_LABELS[category],
           amount:
             (budget.appropriations.find((line) => line.category === category)?.amount ?? 0) / facts.population.value,
-          metric: `townCategory:${category}`,
         }))
       );
     }

@@ -30,7 +30,10 @@ export type StackedRow = {
   /** Whether the bar is the one that the page is about, whose name is bold. */
   isFocal: boolean;
 
-  /** The bar's total as text, e.g. "at least $5,619", or why it has none, in which case no bar is drawn. */
+  /** The bar's total as it is shown, which can be a button. */
+  total: ReactNode;
+
+  /** The bar's total as text, for the table, e.g. "at least $5,619", or why it has none, in which case no bar is drawn. */
   totalText: string;
 
   /** The amount of each part, by its key. A part that is missing or zero is not drawn. */
@@ -108,7 +111,7 @@ export function StackedBars({
             <li key={row.key} className={row.isFocal ? 'stacked-row is-focal' : 'stacked-row'}>
               <div className="stacked-heading">
                 <span>{row.heading}</span>
-                <span>{row.totalText}</span>
+                <span>{row.total}</span>
               </div>
               {total > 0 && (
                 <div
