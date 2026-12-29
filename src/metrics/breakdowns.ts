@@ -34,6 +34,7 @@ import {
 import {
   LEFT_OUT_OF_STATE_COST,
   residentPaidDistricts,
+  schoolCategoryCost,
   schoolDistrictsOf,
   townShareOf,
 } from '../budget/townFigures.ts';
@@ -53,6 +54,7 @@ import {
   localFlowOf,
   metricFor,
   populationChangeCounts,
+  schoolCostSources,
   schoolYearOf,
   splitId,
   type MetricFormat,
@@ -600,6 +602,37 @@ function familyBreakdown(id: NumberMetricId, town: TownFacts): Breakdown | null 
           metricPart('studentCount', town),
         )
       );
+    }
+
+    case 'schoolCategoryPerResident': {
+      const category = parameter as SchoolSpendingCategory;
+      const cost = schoolCategoryCost(town, category);
+      const isShared = schoolDistrictsOf(town).some((district) => district.townShare !== null);
+      const line = town.schools?.spending.find((candidate) => candidate.category === category);
+
+      // With one district of the town's own, the cost is a figure in its budget. Otherwise it is worked out from more.
+      const part = categoryPart(
+        SCHOOL_SPENDING_LABELS[category].name,
+        line,
+        schoolYearOf(town),
+        schoolCostSources(town),
+      );
+      const counted: BreakdownPart =
+        isShared || town.regionalSchools
+          ? {
+              ...part,
+              name: `${SCHOOL_SPENDING_LABELS[category].name}, the town’s part`,
+              note: `From the budgets of ${schoolDistrictsOf(town)
+                .map((district) =>
+                  district.townShare
+                    ? `${district.district} (the town’s ${formatPercentPrecise(district.townShare.value)} share)`
+                    : district.district,
+                )
+                .join(' and ')}.`,
+            }
+          : part;
+
+      return cost === null ? null : quotient({ ...counted, value: cost }, metricPart('population', town));
     }
 
     case 'townCategory': {

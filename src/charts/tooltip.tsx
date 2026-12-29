@@ -30,6 +30,9 @@ export type TooltipHandlers = {
 export type Tooltip = {
   element: ReactNode;
 
+  /** Hides the tooltip, for a click that shows something in its place. */
+  hide: () => void;
+
   /**
    * The handlers for one mark. For a mark that `isSelectable` (one that opens the metric drawer when
    * tapped), a touch or a tap's focus shows no tooltip, since the drawer shows the same and more; a
@@ -79,5 +82,5 @@ export function useTooltip(): Tooltip {
     </div>
   );
 
-  return { element, handlersFor };
+  return { element, hide: () => setTooltip(null), handlersFor };
 }

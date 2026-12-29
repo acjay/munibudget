@@ -4,9 +4,12 @@
  *
  * Each bar has its town's name and total above it, and its parts' values below it, each beside its color, so
  * no value depends on telling colors apart or on hovering. A table view below lists them all.
+ *
+ * Each part of each bar can be opened, from its value or from the bar itself, which shows its details below that bar.
+ * One part is open at a time, and the rest of its bar fades.
  */
 
-import type { ReactElement, ReactNode } from 'react';
+import { useId, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 
 import { formatPercent } from '../budget/labels.ts';
 import { DataTable } from './DataTable.tsx';
@@ -34,6 +37,9 @@ export type StackedRow = {
   amounts: Record<string, number>;
 };
 
+/** The part that is open: the keys of its bar and of the part. */
+export type OpenPart = { row: string; part: string };
+
 type StackedBarsProps = {
   /** What the bars show, for the table's caption. */
   label: string;
@@ -43,6 +49,15 @@ type StackedBarsProps = {
 
   /** Whether to show each part's share of its bar, with every bar at full width, rather than its amount. */
   shouldShowShares: boolean;
+
+  /** The part whose details are shown, or null for none. */
+  openPart: OpenPart | null;
+
+  /** Called with the part to open, or null to close the one that is open. */
+  onOpenPart: (part: OpenPart | null) => void;
+
+  /** The details of the open part, to show below its bar. */
+  details: ReactNode;
 };
 
 /** A bar's total, from its parts. */
@@ -50,7 +65,17 @@ function totalOf(row: StackedRow, parts: StackedPart[]): number {
   return parts.reduce((sum, part) => sum + (row.amounts[part.key] ?? 0), 0);
 }
 
-export function StackedBars({ label, parts, rows, formatAmount, shouldShowShares }: StackedBarsProps): ReactElement {
+export function StackedBars({
+  label,
+  parts,
+  rows,
+  formatAmount,
+  shouldShowShares,
+  openPart,
+  onOpenPart,
+  details,
+}: StackedBarsProps): ReactElement {
+  const detailsId = useId();
   const tooltip = useTooltip();
   const usedParts = parts.filter((part) => rows.some((row) => (row.amounts[part.key] ?? 0) > 0));
   const largestTotal = Math.max(...rows.map((row) => totalOf(row, parts)));
@@ -74,6 +99,11 @@ export function StackedBars({ label, parts, rows, formatAmount, shouldShowShares
           const valueOf = (part: StackedPart): string =>
             shouldShowShares ? formatPercent(row.amounts[part.key] / total) : formatAmount(row.amounts[part.key]);
 
+          const openKey = openPart?.row === row.key ? openPart.part : null;
+
+          /** Opens a part's details, or closes them if they are open. */
+          const togglePart = (key: string): void => onOpenPart(openKey === key ? null : { row: row.key, part: key });
+
           return (
             <li key={row.key} className={row.isFocal ? 'stacked-row is-focal' : 'stacked-row'}>
               <div className="stacked-heading">
@@ -84,24 +114,50 @@ export function StackedBars({ label, parts, rows, formatAmount, shouldShowShares
                 {drawnParts.map((part) => (
                   <span
                     key={part.key}
+                    className={openKey !== null && openKey !== part.key ? 'is-faded' : undefined}
+                    onClick={() => {
+                      tooltip.hide();
+                      togglePart(part.key);
+                    }}
                     style={{ flexGrow: row.amounts[part.key], background: part.color }}
-                    {...tooltip.handlersFor({
-                      value: formatAmount(row.amounts[part.key]),
-                      name: `${part.name}, ${formatPercent(row.amounts[part.key] / total)} in ${row.name}`,
-                      details: [part.description],
-                    })}
+                    {...tooltip.handlersFor(
+                      {
+                        value: formatAmount(row.amounts[part.key]),
+                        name: `${part.name}, ${formatPercent(row.amounts[part.key] / total)} in ${row.name}`,
+                        details: [part.description, 'Click to see what is in it.'],
+                      },
+                      { isSelectable: true },
+                    )}
                   />
                 ))}
               </div>
               <ul className="stacked-values">
                 {drawnParts.map((part) => (
                   <li key={part.key}>
-                    <span className="legend-swatch" style={{ background: part.color }} />
-                    <span className="visually-hidden">{part.name}: </span>
-                    {valueOf(part)}
+                    <button
+                      type="button"
+                      aria-expanded={openKey === part.key}
+                      aria-controls={openKey === part.key ? detailsId : undefined}
+                      onClick={() => togglePart(part.key)}
+                    >
+                      <span className="legend-swatch" style={{ background: part.color }} />
+                      <span className="visually-hidden">
+                        {part.name} in {row.name}:{' '}
+                      </span>
+                      <span className="stacked-value">{valueOf(part)}</span>
+                    </button>
                   </li>
                 ))}
               </ul>
+              {openKey !== null && (
+                <div
+                  id={detailsId}
+                  className="stacked-details"
+                  style={{ '--part-color': parts.find((part) => part.key === openKey)?.color } as CSSProperties}
+                >
+                  {details}
+                </div>
+              )}
             </li>
           );
         })}

@@ -44,7 +44,9 @@ import {
   combinedLocalBudget,
   groupByStateCost,
   LEFT_OUT_OF_STATE_COST,
+  passedToSchoolsShare,
   residentialTaxFigures,
+  schoolCategoryCost,
   schoolCost,
   schoolDistrictsOf,
   specialDistrictsLevy,
@@ -100,6 +102,7 @@ export type NumberMetricId =
   | 'schoolCountedPerStudent'
   | 'schoolOtherPerStudent'
   | `schoolCategory:${SchoolSpendingCategory}`
+  | `schoolCategoryPerResident:${SchoolSpendingCategory}`
   | 'townResidentialShare'
   | `townCategory:${AppropriationCategory}`
   | 'housingShareOfTaxBase'
@@ -251,7 +254,7 @@ export function schoolYearOf(town: TownFacts): string {
 }
 
 /** The sources of what a town pays for schools: its districts' budgets, or the levy without one. */
-function schoolCostSources(town: TownFacts): SourceId[] {
+export function schoolCostSources(town: TownFacts): SourceId[] {
   return town.schools
     ? schoolDistrictsOf(town).flatMap((district) => [...district.sources, ...(district.townShare?.sources ?? [])])
     : [...town.levy.sources];
@@ -1085,6 +1088,30 @@ function bodyMetric(body: SpendingBody): NumberMetric {
   };
 }
 
+/** The categories that the districts' schools spend their own budgets on, so that a district's budget lacks part of them. */
+const SPENT_BY_SCHOOLS = new Set<SchoolSpendingCategory>([
+  'instruction',
+  'specialEducation',
+  'studentSupport',
+  'administration',
+  'buildings',
+  'benefits',
+]);
+
+/** What a category's figure for a town leaves out because its schools have budgets of their own, or undefined for nothing. */
+function schoolBudgetsCaveat(town: TownFacts, category: SchoolSpendingCategory): string | undefined {
+  const share = passedToSchoolsShare(town);
+
+  return share > 0 && SPENT_BY_SCHOOLS.has(category)
+    ? `Its district passes ${formatPercent(share)} of the schools’ money on to each school to spend, which is not counted here, so this is too low.`
+    : undefined;
+}
+
+/** Joins what there is to say about a figure; undefined if there is nothing. */
+function joinCaveats(...caveats: (string | undefined)[]): string | undefined {
+  return caveats.filter((caveat) => caveat !== undefined).join(' ') || undefined;
+}
+
 /** A metric for one category of school spending, per student. */
 function schoolCategoryMetric(category: SchoolSpendingCategory): NumberMetric {
   const label = SCHOOL_SPENDING_LABELS[category];
@@ -1099,7 +1126,44 @@ function schoolCategoryMetric(category: SchoolSpendingCategory): NumberMetric {
         : 'The state counts this in its cost per pupil.'
     }`,
     format: 'money',
-    read: (town) => perStudent(town, (schools) => sumOf(schools.spending.filter((line) => line.category === category))),
+    read: (town) => {
+      const reading = perStudent(town, (schools) =>
+        sumOf(schools.spending.filter((line) => line.category === category)),
+      );
+
+      return reading && { ...reading, caveat: joinCaveats(reading.caveat, schoolBudgetsCaveat(town, category)) };
+    },
+  };
+}
+
+/**
+ * What one category of the schools' spending comes to for each resident, in every district the town pays for. Beside
+ * the figure per student, it shows what the category costs the town, which also depends on how many students it has.
+ */
+function schoolCategoryPerResidentMetric(category: SchoolSpendingCategory): NumberMetric {
+  const label = SCHOOL_SPENDING_LABELS[category];
+
+  return {
+    kind: 'number',
+    id: `schoolCategoryPerResident:${category}`,
+    name: `Schools: ${label.name}, per resident`,
+    definition: `${label.description} It is divided by the town’s residents, so a town with more students spends more at the same cost per student.`,
+    format: 'money',
+    read: (town) => {
+      const cost = schoolCategoryCost(town, category);
+
+      if (cost === null) {
+        return null;
+      }
+
+      const provenance = bodyProvenance(town, 'schools');
+
+      return {
+        value: cost / town.population.value,
+        ...provenance,
+        caveat: joinCaveats(provenance.caveat, schoolBudgetsCaveat(town, category)),
+      };
+    },
   };
 }
 
@@ -1269,6 +1333,8 @@ export function metricFor(id: MetricId): Metric {
       return bodyMetric(parameter as SpendingBody);
     case 'schoolCategory':
       return schoolCategoryMetric(parameter as SchoolSpendingCategory);
+    case 'schoolCategoryPerResident':
+      return schoolCategoryPerResidentMetric(parameter as SchoolSpendingCategory);
     case 'townCategory':
       return townCategoryMetric(parameter as AppropriationCategory);
     case 'demographic':
@@ -1293,6 +1359,7 @@ export function allMetricIds(): MetricId[] {
     ...FLOW_SOURCES.map((source): MetricId => `flowSource:${source}`),
     ...SPENDING_BODIES.map((body): MetricId => `body:${body}`),
     ...idsOf('schoolCategory', SCHOOL_SPENDING_LABELS),
+    ...idsOf('schoolCategoryPerResident', SCHOOL_SPENDING_LABELS),
     ...idsOf('townCategory', APPROPRIATION_LABELS),
     ...idsOf('levyShare', LEVY_BODY_LABELS),
     ...DEMOGRAPHIC_SHARES.map((share): MetricId => `demographic:${share}`),

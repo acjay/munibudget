@@ -1,7 +1,7 @@
 /**
  * The overview's second section: what the services on the tax bill cost each resident, as a stacked bar for the focal
  * town and each compared town. The reader chooses whether the bars show who pays or what it pays for, and whether in
- * dollars or as shares.
+ * dollars or as shares, and can open any part of a bar to see what is in it (see `CostDetails`).
  */
 
 import { useState, type ReactElement } from 'react';
@@ -10,13 +10,14 @@ import { colorOfBody, formatMoney } from '../budget/labels.ts';
 import { SPENDING_BODIES, type SpendingBody } from '../budget/localFlow.ts';
 import { costPerResident, PAYERS, type Payer } from '../budget/townComparison.ts';
 import { isMissingBudget } from '../budget/townFigures.ts';
-import { StackedBars, type StackedPart } from '../charts/StackedBars.tsx';
+import { StackedBars, type OpenPart, type StackedPart } from '../charts/StackedBars.tsx';
 import type { TownFacts } from '../data/townFacts.ts';
 import { useMetrics } from '../metrics/metricContext.ts';
 import { metricFor } from '../metrics/metrics.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
 import { TownLink } from '../metrics/TownLink.tsx';
 import { ChoiceButtons, type Choice } from './ChoiceButtons.tsx';
+import { CostDetails } from './CostDetails.tsx';
 import { SourceLine } from './notes.tsx';
 
 /** What the bars split the cost by. */
@@ -80,6 +81,7 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
   const { compared } = useMetrics();
   const [split, setSplit] = useState<Split>('payer');
   const [measure, setMeasure] = useState<Measure>('dollars');
+  const [openPart, setOpenPart] = useState<OpenPart | null>(null);
   const isMinimum = isMissingBudget(facts);
   const towns = [facts, ...compared];
   const spending = metricFor('spendingPerResident').read(facts);
@@ -101,6 +103,16 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
       amounts: split === 'payer' ? cost.byPayer : cost.byBody,
     };
   });
+
+  // The open part's town can leave the comparison, which closes it.
+  const openTown = towns.find((town) => town.key === openPart?.row);
+  const openKey = [...PAYERS, ...SPENDING_BODIES].find((key) => key === openPart?.part);
+
+  /** Changes what the bars are split by, which leaves the open part behind. */
+  function changeSplit(newSplit: Split): void {
+    setSplit(newSplit);
+    setOpenPart(null);
+  }
 
   return (
     <section>
@@ -125,9 +137,10 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
       </p>
 
       <div className="choice-rows">
-        <ChoiceButtons label="Split the bars by" choices={SPLIT_CHOICES} chosen={split} onChoose={setSplit} />
+        <ChoiceButtons label="Split the bars by" choices={SPLIT_CHOICES} chosen={split} onChoose={changeSplit} />
         <ChoiceButtons label="Measure in" choices={MEASURE_CHOICES} chosen={measure} onChoose={setMeasure} />
       </div>
+      <p className="note stacked-hint">Tap a part of any bar to see what is in it.</p>
       <StackedBars
         label={
           split === 'payer'
@@ -138,6 +151,20 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
         rows={rows}
         formatAmount={formatMoney}
         shouldShowShares={measure === 'shares'}
+        openPart={openPart}
+        onOpenPart={setOpenPart}
+        details={
+          openTown &&
+          openKey && (
+            <CostDetails
+              facts={openTown}
+              part={openKey}
+              partName={parts.find((part) => part.key === openKey)?.name ?? ''}
+              others={towns.filter((town) => town !== openTown)}
+              shouldShowShares={measure === 'shares'}
+            />
+          )
+        }
       />
 
       <p className="note">

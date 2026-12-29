@@ -93,6 +93,13 @@ function rankSentence(rows: ComparisonRow[], focal: TownFacts): string | null {
     return null;
   }
 
+  // Several towns can have nothing for a category, and an order among them would mean nothing.
+  const focalValue = withValues[position].reading?.value;
+  const tiedCount = withValues.filter((row) => row.reading?.value === focalValue).length;
+  if (tiedCount > 1) {
+    return `${focal.place} is the same as ${tiedCount - 1} of the ${withValues.length - 1} other towns shown.`;
+  }
+
   if (position === 0) {
     return `${focal.place} is the highest of the ${withValues.length} towns shown.`;
   }
