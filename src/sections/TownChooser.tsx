@@ -49,9 +49,9 @@ import {
 import directoryJson from '../data/municipalities.json';
 import { parseDirectory, searchDirectory, type CountyGroup, type Municipality } from '../data/municipalityDirectory.ts';
 import type { TownFacts } from '../data/townFacts.ts';
-import { parseTownMap, type TownMap as TownMapData } from '../data/boundaries.ts';
 import { MAX_COMPARED_TOWNS } from '../metrics/metricContext.ts';
 import { rankTowns, TOWN_SORTS, townSortMetric, type TownSort } from '../metrics/townSorts.ts';
+import { useTownMap } from '../data/useTownMap.ts';
 import { TownMap } from './TownMap.tsx';
 
 /** Every municipality in the state, checked when the page loads, sorted by county and name. */
@@ -65,9 +65,6 @@ type Pane = { kind: 'counties' } | { kind: 'towns'; county: string | null };
 
 /** An open tooltip: its text, and the point in the window, in pixels, that its bottom edge is centered on. */
 type Tooltip = { text: string; left: number; top: number };
-
-/** The map while it downloads, once it has, or if it could not. */
-type MapState = { kind: 'loading' } | { kind: 'ready'; map: TownMapData } | { kind: 'failed' };
 
 /** Which of the listing and the map a phone shows. Wider windows show both. */
 type NarrowView = 'list' | 'map';
@@ -126,7 +123,7 @@ export function TownChooser({
   const [query, setQuery] = useState('');
   const [chosenPane, setChosenPane] = useState<Pane>({ kind: 'counties' });
   const [sort, setSort] = useState<TownSort>({ kind: 'name' });
-  const [mapState, setMapState] = useState<MapState>({ kind: 'loading' });
+  const mapState = useTownMap();
   const [narrowView, setNarrowView] = useState<NarrowView>('list');
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
   const headingId = useId();
@@ -149,24 +146,6 @@ export function TownChooser({
     dialog.showModal();
     const hasMouse = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
     (hasMouse ? searchRef.current : headingRef.current)?.focus();
-  }, []);
-
-  // The map is large, so it downloads only once the chooser opens.
-  useEffect(() => {
-    let isCurrent = true;
-    import('../data/boundaries.json')
-      .then((module) => parseTownMap(module.default))
-      .then((map): MapState => ({ kind: 'ready', map }))
-      .catch((): MapState => ({ kind: 'failed' }))
-      .then((state) => {
-        if (isCurrent) {
-          setMapState(state);
-        }
-      });
-
-    return () => {
-      isCurrent = false;
-    };
   }, []);
 
   // A search typed over the counties is a search of every town, so it shows the towns.

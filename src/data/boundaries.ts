@@ -1,6 +1,7 @@
 /**
- * The map of every New Jersey municipality that the town chooser draws. `scripts/build-boundaries.ts` makes
- * it from the Census Bureau's boundary file, and the chooser downloads it when it first opens.
+ * The map of every New Jersey municipality, which the town chooser and the overview draw. `scripts/build-boundaries.ts` makes
+ * it from the Census Bureau's boundary file. It is large, so the page downloads it only once something needs it (see
+ * `useTownMap`).
  *
  * - `parseTownMap` checks the built file.
  * - `boundsOfTowns` gives the box around some towns, to zoom to them.
@@ -24,6 +25,9 @@ export type TownMap = {
   /** The map's size, in the units that the shapes use. */
   width: number;
   height: number;
+
+  /** How many of those units make a mile, across or down. */
+  unitsPerMile: number;
   shapes: TownShape[];
 
   /** The borders between counties and around the state, as an SVG path. */
@@ -33,6 +37,7 @@ export type TownMap = {
 const townMapSchema = z.object({
   width: z.number().positive(),
   height: z.number().positive(),
+  unitsPerMile: z.number().positive(),
   shapes: z.array(
     z.object({
       stateCode: z.string(),

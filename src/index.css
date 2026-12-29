@@ -1875,6 +1875,144 @@ html:has(.chooser[open]) {
   font-size: 1.15rem;
 }
 
+/* The towns' shapes, side by side at one scale, each above its name. */
+.town-shapes {
+  margin: 0 0 1.25rem;
+}
+
+.town-shapes ul {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.town-shapes li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 8.5rem;
+  font-size: 0.9rem;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.town-shapes li.is-focal {
+  font-weight: 700;
+}
+
+.town-shape {
+  fill: color-mix(in srgb, var(--text-primary) 10%, var(--surface));
+  stroke: var(--text-secondary);
+  stroke-width: 1px;
+  vector-effect: non-scaling-stroke;
+}
+
+.is-focal .town-shape {
+  fill: color-mix(in srgb, var(--series-1) 28%, var(--surface));
+  stroke: var(--series-1);
+}
+
+.town-dots {
+  fill: none;
+  stroke: var(--text-primary);
+  stroke-linecap: round;
+}
+
+.town-shapes figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  margin-top: 0.9rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.town-shapes figcaption span:last-child {
+  flex: 1 1 14rem;
+}
+
+/* A line one or more miles long, with a tick at each end. */
+.town-scale {
+  box-sizing: border-box;
+  height: 0.4rem;
+  border: solid var(--text-secondary);
+  border-width: 0 1.5px 1.5px;
+}
+
+/* About the height of the shapes, so that the page moves little when they arrive. */
+.town-shapes-loading {
+  height: 14rem;
+}
+
+/* The towns' characteristics: a row for each town, with a small bar under each number. */
+.glance {
+  display: block;
+  margin: 0 0 1rem;
+}
+
+.glance thead,
+.glance tbody {
+  display: block;
+}
+
+.glance tr {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1.2fr) repeat(4, minmax(0, 1fr));
+  gap: 0 1.25rem;
+  align-items: end;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.glance th,
+.glance td {
+  padding: 0;
+  font-weight: 400;
+  text-align: left;
+}
+
+.glance thead th {
+  font-size: 0.85rem;
+  line-height: 1.25;
+}
+
+.glance thead .metric-value {
+  text-align: left;
+}
+
+.glance td {
+  font-variant-numeric: tabular-nums;
+}
+
+.glance .is-focal th,
+.glance .is-focal td {
+  font-weight: 700;
+}
+
+.glance-track {
+  display: block;
+  height: 0.5rem;
+  margin-top: 0.15rem;
+}
+
+.glance-track span {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  border-radius: 0 3px 3px 0;
+  background: color-mix(in srgb, var(--text-primary) 30%, transparent);
+}
+
+.glance .is-focal .glance-track span {
+  background: var(--series-1);
+}
+
 /* A choice of what a chart shows: rounded buttons, the chosen one inked. */
 .choice-buttons {
   display: flex;
@@ -2287,5 +2425,28 @@ html:has(.chooser[open]) {
     grid-template-columns: minmax(0, 8.5rem) minmax(0, 1fr) 4.4rem;
     gap: 0.6rem;
     font-size: 0.9rem;
+  }
+
+  /* A town's name takes a row of its own, above its numbers. */
+  .glance tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.15rem 0.75rem;
+    font-size: 0.9rem;
+  }
+
+  .glance tbody th {
+    grid-column: 1 / -1;
+  }
+
+  .glance thead th:first-child {
+    display: none;
+  }
+
+  .glance thead th {
+    font-size: 0.8rem;
+  }
+
+  .town-shapes ul {
+    gap: 1rem;
   }
 }

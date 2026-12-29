@@ -80,6 +80,9 @@ function boundsOf(points: Position[]): TownShape['bounds'] {
   return [Math.min(...horizontal), Math.min(...vertical), Math.max(...horizontal), Math.max(...vertical)];
 }
 
+/** The length of a degree of latitude at New Jersey's latitude, in miles. */
+const MILES_PER_DEGREE = 69;
+
 export function buildTownMap(json: unknown, municipalities: Municipality[]): TownMap {
   const boundaries = boundariesSchema.parse(json);
   const countyByCode = new Map(municipalities.map(({ stateCode, county }) => [stateCode, county]));
@@ -145,6 +148,7 @@ export function buildTownMap(json: unknown, municipalities: Municipality[]): Tow
   return {
     width: Math.ceil((right - left) * scale),
     height: MAP_HEIGHT,
+    unitsPerMile: scale / MILES_PER_DEGREE,
     shapes: shapes.sort((first, second) => first.stateCode.localeCompare(second.stateCode)),
     countyBorders: countyBorders.coordinates.map((line) => linePath(line, false)).join(''),
   };
