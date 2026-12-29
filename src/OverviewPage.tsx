@@ -1,6 +1,7 @@
 /**
- * The overview page for a town, which the site opens on. It starts from what a resident sees, the property tax
- * bill, and answers three questions in order:
+ * The overview page for a town, which the site opens on. It introduces the town and those it is compared with (see
+ * `TownsAtAGlance`). It then starts from what a resident sees, the property tax bill, and answers three questions in
+ * order:
  *
  * 1. Where does my property tax go? The reader's own bill, split among the bodies on it (see `TaxBill`).
  * 2. Who else pays for those services? All of the money those bodies spend, as stacked bars for the compared towns
@@ -22,6 +23,7 @@ import type { TownFacts } from './data/townFacts.ts';
 import { MetricValue } from './metrics/MetricValue.tsx';
 import { TaxBill } from './sections/TaxBill.tsx';
 import { TownGap } from './sections/TownGap.tsx';
+import { TownsAtAGlance } from './sections/TownsAtAGlance.tsx';
 import { WhoPays } from './sections/WhoPays.tsx';
 
 /** What a link to another page about the town needs. */
@@ -46,6 +48,7 @@ export function OverviewPage({ facts, numbersLink, onChooseTowns }: OverviewPage
         other towns are different.
       </p>
 
+      <TownsAtAGlance facts={facts} />
       <TaxBill facts={facts} />
       <WhoPays facts={facts} />
       <TownGap facts={facts} onChooseTowns={onChooseTowns} />
