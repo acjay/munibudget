@@ -1272,12 +1272,15 @@ export function costFigureProvenance(
 /** The share of residents in group quarters above which a cost for each household needs a caveat. */
 const MANY_IN_GROUP_QUARTERS = 0.1;
 
-/** A caveat for a cost for each household in a town where many residents live in none, or undefined for other towns. */
-export function groupQuartersCaveat(town: TownFacts): string | undefined {
-  const share = groupQuartersShare(town);
+/** Whether so many of a town's residents live in group quarters that its cost for each household looks high. */
+export function hasManyInGroupQuarters(town: TownFacts): boolean {
+  return groupQuartersShare(town) > MANY_IN_GROUP_QUARTERS;
+}
 
-  return share > MANY_IN_GROUP_QUARTERS
-    ? `About ${formatPercent(share)} of its residents live in places such as dormitories and nursing homes, which are not households, so its cost per household looks high.`
+/** A caveat for a cost for each household in a town where many residents live in none, or undefined for other towns. */
+function groupQuartersCaveat(town: TownFacts): string | undefined {
+  return hasManyInGroupQuarters(town)
+    ? `About ${formatPercent(groupQuartersShare(town))} of its residents live in places such as dormitories and nursing homes, which are not households, so its cost per household looks high.`
     : undefined;
 }
 

@@ -621,6 +621,25 @@ h3.subsection {
   font-size: 0.95rem;
 }
 
+/* A notice that the reader should see before the figures below it. */
+.notice {
+  max-width: 44rem;
+  margin: 0.9rem 0;
+  padding: 0.7rem 0.9rem;
+  border-left: 4px solid var(--series-4);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--series-4) 14%, var(--surface));
+  font-size: 0.95rem;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice p + p {
+  margin-top: 0.25rem;
+}
+
 .note-list {
   max-width: 44rem;
   margin: 0.75rem 0 0;

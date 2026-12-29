@@ -25,9 +25,10 @@ import { StackedBars, type OpenPart, type StackedPart } from '../charts/StackedB
 import type { TownFacts } from '../data/townFacts.ts';
 import { totalMetricId, type CostMeasure } from '../metrics/costMetrics.ts';
 import { useMetrics } from '../metrics/metricContext.ts';
-import { groupQuartersCaveat, readMetric, type NumberMetricId } from '../metrics/metrics.ts';
+import { hasManyInGroupQuarters, readMetric, type NumberMetricId } from '../metrics/metrics.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
 import { TownLink } from '../metrics/TownLink.tsx';
+import { HouseholdNotice } from './HouseholdNotice.tsx';
 import { ChoiceButtons, type Choice } from './ChoiceButtons.tsx';
 import { CostDetails } from './CostDetails.tsx';
 import { SourceLine } from './notes.tsx';
@@ -250,17 +251,18 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
   const openTown = towns.find((town) => town.key === openPart?.row);
   const openedPart = parts.find((part) => part.key === openPart?.part);
 
-  // What makes some towns' costs per student or per household hard to compare.
-  const caveats = towns.flatMap((town) => {
-    const caveat =
-      basis === 'student'
-        ? readMetric('schoolSpendingPerStudent', town)?.caveat
-        : basis === 'household'
-          ? groupQuartersCaveat(town)
-          : undefined;
+  // How the costs per student of some towns differ from the others.
+  const studentCaveats =
+    basis === 'student'
+      ? towns.flatMap((town) => {
+          const caveat = readMetric('schoolSpendingPerStudent', town)?.caveat;
 
-    return caveat ? [{ town, caveat }] : [];
-  });
+          return caveat ? [{ town, caveat }] : [];
+        })
+      : [];
+
+  // The towns whose costs per household look high. Shares are the same whatever the cost is divided by.
+  const unusualTowns = basis === 'household' ? towns.filter(hasManyInGroupQuarters) : [];
 
   /** Changes what the bars show, which leaves the open part behind. */
   function changeScope(newScope: ServiceScope): void {
@@ -291,6 +293,7 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
           onChoose={setMeasure}
         />
       </div>
+      <div aria-live="polite">{unusualTowns.length > 0 && <HouseholdNotice towns={unusualTowns} />}</div>
       <p className="note stacked-hint">
         Tap a part of any bar to see what is in it, or an underlined number to compare towns and see where it comes
         from.
@@ -325,9 +328,9 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
         {towns.some((town) => isMinimumCost(town, scope)) &&
           ' A town marked “at least” counts only property tax for a budget that is not collected, so its real total is higher.'}
       </p>
-      {caveats.length > 0 && (
+      {studentCaveats.length > 0 && (
         <ul className="note-list">
-          {caveats.map(({ town, caveat }) => (
+          {studentCaveats.map(({ town, caveat }) => (
             <li key={town.key}>
               {town.place}: {caveat}
             </li>
