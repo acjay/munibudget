@@ -193,7 +193,7 @@ function totalLevyPart(town: TownFacts): BreakdownPart {
     town,
     'All property tax on the general bill',
     town.levy.total,
-    'For the schools, the town, the county and the library. Special districts’ taxes are not in it.',
+    'For the schools, the town, the county, and the library. Special districts’ taxes are not in it.',
   );
 }
 
@@ -207,7 +207,7 @@ function linesNote({ largestLines }: BudgetCategoryTotal<string>): string | unde
 /** What the town pays for schools: its budget, or its school tax if the budget is not collected. */
 function schoolsPart(town: TownFacts): BreakdownPart {
   return town.schools
-    ? metricPart('schoolBudgetTotal', town, 'The budget from all its funding: property tax, state aid and the rest.')
+    ? metricPart('schoolBudgetTotal', town, 'The budget from all its funding: property tax, state aid, and the rest.')
     : levyPart(town, 'School property tax', town.levy.schools, 'Its whole school budget is not collected yet.');
 }
 
@@ -217,7 +217,7 @@ function townPart(town: TownFacts): BreakdownPart {
     ? metricPart(
         'townBudgetTotal',
         town,
-        'The budget from all its funding: property tax, fees, state aid and the rest.',
+        'The budget from all its funding: property tax, fees, state aid, and the rest.',
       )
     : levyPart(
         town,
@@ -293,7 +293,7 @@ function schoolBudgetBreakdown(town: TownFacts): Breakdown | null {
         part('Property tax', propertyTax, 'For the school year, so it can differ from the tax for the calendar year.'),
         part(SOURCE_LABELS.stateAid.name, stateAid),
         part(SOURCE_LABELS.surplus.name, reserves, SOURCE_LABELS.surplus.description),
-        part('Other revenue', other, 'The rest of the total: grants, fees and state aid for debt payments.'),
+        part('Other revenue', other, 'The rest of the total: grants, fees, and state aid for debt payments.'),
       ],
       true,
     );

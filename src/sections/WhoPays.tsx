@@ -63,18 +63,18 @@ const PAYER_PARTS: Record<Payer, Omit<StackedPart, 'key'>> = {
   homes: {
     name: 'Homes and apartments',
     color: 'var(--series-1)',
-    description: 'Property tax on houses, condominiums and apartment buildings.',
+    description: 'Property tax on houses, condominiums, and apartment buildings.',
   },
   businesses: {
     name: 'Businesses and land',
     color: 'var(--series-2)',
-    description: 'Property tax on commercial and industrial property, vacant land and farms.',
+    description: 'Property tax on commercial and industrial property, vacant land, and farms.',
   },
   stateAid: { name: 'State aid', color: 'var(--series-3)', description: 'Formula aid to the schools and the town.' },
   other: {
-    name: 'Fees, savings, grants and the rest',
+    name: 'Fees, savings, grants, and the rest',
     color: 'var(--series-4)',
-    description: 'Fees and permits, money left from past years, grants, payments in lieu of taxes and other revenue.',
+    description: 'Fees and permits, money left from past years, grants, payments in lieu of taxes, and other revenue.',
   },
 };
 
@@ -148,7 +148,9 @@ function Answer({ facts, scope }: { facts: TownFacts; scope: ServiceScope }): Re
           {isMinimum ? (
             minimumNote
           ) : (
-            <>{homesShare('residentialShareOfSpending')} The rest comes from businesses, the state, fees and savings.</>
+            <>
+              {homesShare('residentialShareOfSpending')} The rest comes from businesses, the state, fees, and savings.
+            </>
           )}
         </p>
       );
@@ -194,7 +196,7 @@ const SCOPE_NOTES: Record<ServiceScope, string> = {
     'This counts the school district’s whole budget, or the town’s share of it if several towns share a district. A town whose older students go to a regional district counts both.',
   town: 'This counts the town’s whole budget, with its library, whoever pays for it.',
   county:
-    'This counts only the property tax that the town pays the county, because the county’s whole budget is not collected yet. The county also has state aid, fees and other revenue.',
+    'This counts only the property tax that the town pays the county, because the county’s whole budget is not collected yet. The county also has state aid, fees, and other revenue.',
 };
 
 const STUDENT_NOTE =

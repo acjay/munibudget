@@ -295,7 +295,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
       </h2>
       <p className="lede">
         That is what the schools, the town
-        {districts.length > 0 ? ', the county and special districts' : ' and the county'} spend on {facts.place},
+        {districts.length > 0 ? ', the county, and special districts' : ', and the county'} spend on {facts.place},
         divided by its <MetricValue id="population" /> residents. Property tax pays{' '}
         <MetricValue id="propertyTaxPerResident" /> of it, and property tax on homes and apartments alone pays{' '}
         <strong>
@@ -546,7 +546,7 @@ export function PerResident({ facts }: PerResidentProps): ReactElement {
           {openBody === 'county' && (
             <>
               <p className="note">
-                What the county spends this on (roads, parks, courts, social services and more) is not collected yet.
+                What the county spends this on (roads, parks, courts, social services, and more) is not collected yet.
                 The county also has other revenue, which is not counted here.
                 {facts.levy.countyStateAid > 0 &&
                   ` State aid pays another ${formatMoneyCompact(facts.levy.countyStateAid)} of ${facts.place}’s share of the county’s tax, so the town’s property owners do not.`}

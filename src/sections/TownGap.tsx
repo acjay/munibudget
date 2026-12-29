@@ -57,9 +57,9 @@ const FACTOR_TEXTS: Record<GapFactor, FactorText> = {
     metric: 'flowSource:nonResidential',
   },
   other: {
-    name: 'Fees, savings, grants and the rest',
-    whenHigher: '{place} brings in more from fees, savings, grants and the rest',
-    whenLower: '{place} brings in less from fees, savings, grants and the rest',
+    name: 'Fees, savings, grants, and the rest',
+    whenHigher: '{place} brings in more from fees, savings, grants, and the rest',
+    whenLower: '{place} brings in less from fees, savings, grants, and the rest',
   },
   schools: {
     name: 'School spending',
