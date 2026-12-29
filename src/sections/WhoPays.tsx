@@ -2,7 +2,8 @@
  * The overview's section on what local services cost and who pays for them, as a stacked bar for the focal town and each
  * compared town. The reader chooses the services: all of them, or only the schools', the town's or the county's. Then
  * they choose whether the bars show who pays or what it pays for, and the measure: dollars for each resident or household,
- * dollars for each student for the schools, or shares. Any part of a bar can be opened to see what is in it (see `CostDetails`).
+ * dollars for each student for the schools, or shares. Any part of a bar can be opened to see what is in it (see `CostDetails`). The page's address
+ * keeps the choices (see `costView.ts`).
  */
 
 import { useState, type ReactElement, type ReactNode } from 'react';
@@ -22,6 +23,7 @@ import {
 } from '../budget/serviceCosts.ts';
 import { PAYERS, type Payer } from '../budget/townComparison.ts';
 import { StackedBars, type OpenPart, type StackedPart } from '../charts/StackedBars.tsx';
+import type { CostSplit, CostView } from '../costView.ts';
 import type { TownFacts } from '../data/townFacts.ts';
 import { totalMetricId, type CostMeasure } from '../metrics/costMetrics.ts';
 import { useMetrics } from '../metrics/metricContext.ts';
@@ -40,10 +42,7 @@ const SCOPE_CHOICES: Choice<ServiceScope>[] = [
   { value: 'county', name: 'County' },
 ];
 
-/** What the bars split the cost by. */
-type Split = 'payer' | 'use';
-
-const SPLIT_CHOICES: Choice<Split>[] = [
+const SPLIT_CHOICES: Choice<CostSplit>[] = [
   { value: 'payer', name: 'Who pays' },
   { value: 'use', name: 'What it pays for' },
 ];
@@ -184,13 +183,15 @@ const HOUSEHOLD_NOTE =
 
 type WhoPaysProps = {
   facts: TownFacts;
+
+  /** What the reader chose to see. */
+  view: CostView;
+  onChangeView: (view: CostView) => void;
 };
 
-export function WhoPays({ facts }: WhoPaysProps): ReactElement {
+export function WhoPays({ facts, view, onChangeView }: WhoPaysProps): ReactElement {
   const { compared } = useMetrics();
-  const [scope, setScope] = useState<ServiceScope>('all');
-  const [split, setSplit] = useState<Split>('payer');
-  const [measure, setMeasure] = useState<CostMeasure>('resident');
+  const { scope, split, measure } = view;
   const [openPart, setOpenPart] = useState<OpenPart | null>(null);
   const towns = [facts, ...compared];
 
@@ -266,13 +267,13 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
 
   /** Changes what the bars show, which leaves the open part behind. */
   function changeScope(newScope: ServiceScope): void {
-    setScope(newScope);
+    onChangeView({ ...view, scope: newScope });
     setOpenPart(null);
   }
 
   /** Changes what the bars are split by, which leaves the open part behind. */
-  function changeSplit(newSplit: Split): void {
-    setSplit(newSplit);
+  function changeSplit(newSplit: CostSplit): void {
+    onChangeView({ ...view, split: newSplit });
     setOpenPart(null);
   }
 
@@ -290,7 +291,7 @@ export function WhoPays({ facts }: WhoPaysProps): ReactElement {
           label="Measure in"
           choices={measureChoices}
           chosen={shouldShowShares ? 'share' : basis}
-          onChoose={setMeasure}
+          onChoose={(newMeasure) => onChangeView({ ...view, measure: newMeasure })}
         />
       </div>
       <div aria-live="polite">{unusualTowns.length > 0 && <HouseholdNotice towns={unusualTowns} />}</div>
