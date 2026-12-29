@@ -1,10 +1,11 @@
 /**
  * The overview's first section: a year's property tax bill, split among the schools, the town, the county and the
- * library. It starts at the average home's bill, and the reader can type their own. The bill stays in the page: it
- * is not saved, or put in the address.
+ * library. It shows the average home's bill. A small button beside the amount lets the reader type their own, which
+ * changes only this section, and stays in the page: it is not saved, or put in the address.
  */
 
-import { useId, useState, type ChangeEvent, type ReactElement } from 'react';
+import { useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactElement } from 'react';
+import { flushSync } from 'react-dom';
 
 import { colorOfBody, formatMoney, formatPercent, LEVY_BODY_LABELS, LEVY_BODY_ORDER } from '../budget/labels.ts';
 import { specialDistrictsLevy } from '../budget/townFigures.ts';
@@ -12,7 +13,7 @@ import type { TownFacts } from '../data/townFacts.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
 import { SourceLine } from './notes.tsx';
 
-/** The bill to start from in a town that has no average, in dollars: a round amount, not a figure about the town. */
+/** The bill to show for a town that has no average, in dollars: a round amount, not a figure about the town. */
 const EXAMPLE_BILL = 10_000;
 
 /** The largest bill that the box accepts, in dollars, so that the results fit the page. */
@@ -34,7 +35,14 @@ export function TaxBill({ facts }: TaxBillProps): ReactElement {
   const inputId = useId();
   const levy = facts.levy;
   const averageBill = facts.typicalHome.averageBill;
-  const [bill, setBill] = useState(Math.round(averageBill?.value ?? EXAMPLE_BILL));
+  const inputRef = useRef<HTMLInputElement>(null);
+  const editButtonRef = useRef<HTMLButtonElement>(null);
+
+  // The bill that the reader typed, or null to show the average one.
+  const [ownBill, setOwnBill] = useState<number | null>(null);
+  const [isEditing, setIsEditing] = useState(false);
+  const startingBill = Math.round(averageBill?.value ?? EXAMPLE_BILL);
+  const bill = ownBill ?? startingBill;
 
   // A body that levies nothing on the town, such as a library in a town without one, is not on its bill.
   const bodies = LEVY_BODY_ORDER.filter((body) => levy[body] > 0);
@@ -44,7 +52,27 @@ export function TaxBill({ facts }: TaxBillProps): ReactElement {
   function handleBillChange(event: ChangeEvent<HTMLInputElement>): void {
     // Cents are dropped, so that typing "13,204.50" does not become a bill a hundred times as large.
     const digits = event.target.value.split('.')[0].replace(/[^0-9]/g, '');
-    setBill(Math.min(Number(digits), LARGEST_BILL));
+    setOwnBill(Math.min(Number(digits), LARGEST_BILL));
+  }
+
+  /** Shows the box, with the amount selected so that typing replaces it. */
+  function startEditing(): void {
+    flushSync(() => setIsEditing(true));
+    inputRef.current?.select();
+  }
+
+  /** Hides the box and returns keyboard focus to the button that showed it. An empty bill goes back to the average. */
+  function stopEditing(newBill: number | null): void {
+    flushSync(() => {
+      setOwnBill(newBill || null);
+      setIsEditing(false);
+    });
+    editButtonRef.current?.focus();
+  }
+
+  function handleSubmit(event: FormEvent): void {
+    event.preventDefault();
+    stopEditing(ownBill);
   }
 
   return (
@@ -60,19 +88,58 @@ export function TaxBill({ facts }: TaxBillProps): ReactElement {
         .
       </p>
 
-      <label className="bill-label" htmlFor={inputId}>
-        A year’s property tax bill
-      </label>
-      <div className="calculator-input bill-input">
-        <span aria-hidden="true">$</span>
-        <input
-          id={inputId}
-          inputMode="numeric"
-          autoComplete="off"
-          value={bill.toLocaleString('en-US')}
-          onChange={handleBillChange}
-        />
-      </div>
+      {isEditing ? (
+        <form onSubmit={handleSubmit}>
+          <label className="bill-label" htmlFor={inputId}>
+            Your property tax bill for a year
+          </label>
+          <div className="bill-amount">
+            <div className="calculator-input bill-input">
+              <span aria-hidden="true">$</span>
+              <input
+                id={inputId}
+                ref={inputRef}
+                inputMode="numeric"
+                autoComplete="off"
+                value={bill.toLocaleString('en-US')}
+                onChange={handleBillChange}
+              />
+            </div>
+            <button type="submit" className="small-button">
+              Done
+            </button>
+          </div>
+        </form>
+      ) : (
+        <>
+          <p className="bill-label">
+            {ownBill !== null
+              ? 'Your bill'
+              : averageBill
+                ? `The average home’s bill in ${averageBill.year}`
+                : 'An example bill'}
+          </p>
+          <div className="bill-amount">
+            <span className="bill-total">
+              {ownBill === null && averageBill ? <MetricValue id="averageHomeBill" /> : formatMoney(bill)}
+            </span>
+            <button
+              type="button"
+              ref={editButtonRef}
+              className="small-button"
+              aria-label="Edit the bill, to enter your own"
+              onClick={startEditing}
+            >
+              Edit
+            </button>
+            {ownBill !== null && (
+              <button type="button" className="small-button" onClick={() => stopEditing(null)}>
+                {averageBill ? 'Use average' : 'Use example'}
+              </button>
+            )}
+          </div>
+        </>
+      )}
 
       <div className="stacked-bar bill-bar" aria-hidden="true">
         {bodies.map((body) => (
@@ -93,14 +160,8 @@ export function TaxBill({ facts }: TaxBillProps): ReactElement {
       </ul>
 
       <p className="note">
-        {averageBill ? (
-          <>
-            Starts at the average home’s bill for {averageBill.year}, <MetricValue id="averageHomeBill" />, split as the
-            town’s {levy.year} taxes were. Type your own to see where it goes.
-          </>
-        ) : (
-          `Starts at a round amount, because ${facts.place} has no average bill, split as the town’s ${levy.year} taxes were. Type your own to see where it goes.`
-        )}{' '}
+        Split as the town’s {levy.year} taxes were.{' '}
+        {!averageBill && `The amount is only an example, because ${facts.place} has no average bill. `}
         If you rent, your landlord pays this bill, and some of it reaches you in your rent.
       </p>
       {specialDistrictsLevy(facts) > 0 && (

@@ -1981,11 +1981,42 @@ html:has(.chooser[open]) {
   overflow-x: auto;
 }
 
-/* The tax bill: a box to type it in, its bar, and what each body gets. */
+/* The tax bill: its amount, its bar, and what each body gets. */
 .bill-label {
   display: block;
-  margin-bottom: 0.3rem;
+  margin: 0 0 0.3rem;
   font-weight: 600;
+}
+
+/* The bill's amount, or the box to type it in, with its buttons. Its height stays the same for both. */
+.bill-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 3.4rem;
+}
+
+.bill-total {
+  font-size: 2.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.small-button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--text-secondary);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.small-button:hover {
+  border-color: var(--text-primary);
 }
 
 .bill-input {
@@ -1994,7 +2025,7 @@ html:has(.chooser[open]) {
 }
 
 .bill-bar {
-  margin-top: 1rem;
+  margin-top: 0.6rem;
 }
 
 .bill-parts {
@@ -2096,6 +2127,7 @@ html:has(.chooser[open]) {
 }
 
 .view-tabs a:focus-visible,
+.small-button:focus-visible,
 .choice-buttons button:focus-visible,
 .numbers-link:focus-visible,
 .metric-compare-link:focus-visible {
