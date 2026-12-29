@@ -1935,7 +1935,8 @@ html:has(.chooser[open]) {
 .stacked,
 .stacked-rows,
 .stacked-values,
-.bill-parts {
+.bill-parts,
+.gap-steps {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -2047,6 +2048,59 @@ html:has(.chooser[open]) {
   line-height: 1.25;
 }
 
+/* The steps between two towns: what differs, a bar from the middle line, and what it adds or takes off. */
+.gap-step {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 1fr) 5rem;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--hairline);
+}
+
+.gap-step .metric-value {
+  text-align: left;
+}
+
+.gap-step-amounts {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.gap-step-effect {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.gap-track {
+  position: relative;
+  height: 1.25rem;
+  background: linear-gradient(var(--text-secondary), var(--text-secondary)) 50% / 1px 100% no-repeat;
+}
+
+.gap-bar {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  border-radius: 2px;
+}
+
+.gap-bar.is-more {
+  left: 50%;
+  background: var(--series-2);
+}
+
+.gap-bar.is-less {
+  right: 50%;
+  background: var(--series-1);
+}
+
+.gap-sum {
+  border-top: 2px solid var(--text-primary);
+  font-weight: 700;
+}
+
 /* The link at the end of the overview to the page with every figure. */
 .numbers-link {
   display: block;
@@ -2079,4 +2133,16 @@ html:has(.chooser[open]) {
 .metric-compare-link:focus-visible {
   outline: 2px solid var(--series-1);
   outline-offset: 2px;
+}
+
+@media (max-width: 40rem) {
+  .gap-step {
+    grid-template-columns: minmax(0, 9.5rem) minmax(0, 1fr) 4rem;
+    gap: 0.5rem;
+    font-size: 0.95rem;
+  }
+
+  .gap-step-amounts {
+    font-size: 0.8rem;
+  }
 }

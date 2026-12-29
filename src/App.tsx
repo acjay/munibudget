@@ -405,7 +405,7 @@ function App(): ReactElement {
         {/* Each town's page starts fresh, so a switch shows nothing left over from the last town. */}
         <div key={facts.key}>
           {view === 'overview' ? (
-            <OverviewPage facts={facts} numbersLink={linkTo('numbers')} />
+            <OverviewPage facts={facts} numbersLink={linkTo('numbers')} onChooseTowns={() => setIsChooserOpen(true)} />
           ) : (
             <NumbersPage facts={facts} />
           )}
