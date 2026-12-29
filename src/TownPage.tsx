@@ -32,6 +32,7 @@ import { NAME_LIST_FORMAT } from './nameList.ts';
 import { NumbersPage } from './NumbersPage.tsx';
 import { OverviewPage } from './OverviewPage.tsx';
 import type { PageLink } from './pageLink.ts';
+import { SiteFooter } from './sections/SiteFooter.tsx';
 import { SiteName } from './sections/SiteName.tsx';
 import { TownChooser } from './sections/TownChooser.tsx';
 import { townAddressOf, type TownAddress, type TownView } from './siteAddress.ts';
@@ -308,6 +309,8 @@ export function TownPage({ address, homeLink, onSelect, onChangeCostView, onVisi
             <NumbersPage facts={facts} />
           )}
         </div>
+
+        <SiteFooter />
       </main>
       <MetricDrawer />
       {isChooserOpen && (
