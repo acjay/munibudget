@@ -69,7 +69,7 @@ h1 {
 
 h2 {
   margin: 0 0 0.75rem;
-  font-size: 1.35rem;
+  font-size: 1.5rem;
 }
 
 h3 {
@@ -1840,4 +1840,160 @@ html:has(.chooser[open]) {
 .population-year {
   top: calc(100% + 0.3rem);
   color: var(--text-secondary);
+}
+
+/* The tabs for the two pages about a town, under its name. */
+.view-tabs {
+  display: flex;
+  gap: 1.5rem;
+  margin: 0.75rem 0 1rem;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.view-tabs a {
+  margin-bottom: -1px;
+  padding: 0.6rem 0;
+  border-bottom: 3px solid transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.view-tabs a:hover {
+  color: var(--text-primary);
+}
+
+.view-tabs a[aria-current='page'] {
+  border-color: var(--series-1);
+  color: var(--text-primary);
+}
+
+/* A section's answer to the question in its heading. */
+.answer {
+  max-width: 44rem;
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+/* A bar split into parts, with a gap of the surface between them. */
+.stacked-bar {
+  display: flex;
+  gap: 2px;
+  height: 36px;
+}
+
+.stacked-bar span {
+  flex-basis: 0;
+  min-width: 0;
+  border-radius: 2px;
+}
+
+.stacked-bar span:hover {
+  filter: brightness(1.12);
+}
+
+.bill-parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The tax bill: its amount, its bar, and what each body gets. */
+.bill-label {
+  display: block;
+  margin: 0 0 0.3rem;
+  font-weight: 600;
+}
+
+/* The bill's amount, or the box to type it in, with its buttons. Its height stays the same for both. */
+.bill-amount {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  min-height: 3.4rem;
+}
+
+.bill-total {
+  font-size: 2.25rem;
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.small-button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.8rem;
+  border: 1px solid var(--text-secondary);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.small-button:hover {
+  border-color: var(--text-primary);
+}
+
+.bill-input {
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.bill-bar {
+  margin-top: 0.6rem;
+}
+
+.bill-parts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.75rem;
+  margin: 0.9rem 0 1rem;
+}
+
+.bill-part-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bill-part-amount {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 650;
+  line-height: 1.25;
+}
+
+/* The link at the end of the overview to the page with every figure. */
+.numbers-link {
+  display: block;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 2px solid var(--series-1);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--series-1) 8%, var(--surface));
+  color: inherit;
+  text-decoration: none;
+}
+
+.numbers-link strong {
+  display: block;
+  font-size: 1.25rem;
+}
+
+.numbers-link strong::after {
+  content: '\a0→' / '';
+}
+
+.numbers-link:hover strong {
+  text-decoration: underline;
+}
+
+.view-tabs a:focus-visible,
+.small-button:focus-visible,
+.numbers-link:focus-visible,
+.metric-compare-link:focus-visible {
+  outline: 2px solid var(--series-1);
+  outline-offset: 2px;
 }

@@ -1,35 +1,32 @@
 /**
- * The page for one town's finances, with a header for choosing the town and those it is compared with. It is built to be
- * relatable: it leads with the town's budget seen from a single resident, then shows the rest. In
- * order:
+ * The site for one town's finances: a header for choosing the town and those it is compared with, and two pages about
+ * the chosen town, each with its own tab:
  *
- * 1. The opening: the town's type, county, population, land area and density, then the combined budget of
- *    its schools, its town government and its share of the county and any special districts, and
- *    each of them.
- * 2. What they all spend for each resident: a flow from where the money comes from to the schools,
- *    the town, the county and any special districts that residents pay for, with a card for each that opens to show what it spends on.
- * 3. Residential property taxes: the shares paid on homes and on apartment buildings, next to where
- *    residents live.
- * 4. Where the property tax goes: the schools, the town, the county and the library.
- * 5. Measures for comparing towns: tax base per resident, and debt.
- * 6. What a new cost would come to on the average home's bill.
- * 7. Notes on what is missing, out of date or unusual in the town's data.
- * 8. Where the figures came from.
+ * - The overview (see `OverviewPage`), which the site opens on. It starts from the property tax bill, for a reader who
+ *   is new to the subject.
+ * - The numbers (see `NumbersPage`), with every figure the site has for the town.
  *
  * The chosen town is the focal town. The header's button opens the town chooser (see `TownChooser`),
  * for changing the focal town and choosing up to ten towns to compare it with. Everything underlined on the page can be tapped: it opens a drawer at the bottom
  * of the screen with what the number means, and the compared towns' values (see `MetricDrawer`).
  *
- * The focal town and the compared towns are kept in the address (`?town=metuchen&compare=edison,woodbridge`),
- * so a link opens the same view.
+ * The focal town, the compared towns and the page are kept in the address
+ * (`?town=metuchen&compare=edison,woodbridge&view=numbers`), so a link opens the same view.
  */
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactElement } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactElement,
+} from 'react';
 import { z } from 'zod';
 
-import { formatMoneyCompact, formatPercent } from './budget/labels.ts';
-import { isMissingBudget, schoolDistrictsOf, specialDistrictsLevy } from './budget/townFigures.ts';
-import { type SchoolBudget, type SpecialDistrictKind, type TownFacts } from './data/townFacts.ts';
+import type { TownFacts } from './data/townFacts.ts';
 import { nearestTowns } from './data/nearestTowns.ts';
 import { TOWNS } from './data/towns.ts';
 import {
@@ -39,16 +36,11 @@ import {
   type MetricState,
 } from './metrics/metricContext.ts';
 import { MetricDrawer } from './metrics/MetricDrawer.tsx';
-import { MetricValue } from './metrics/MetricValue.tsx';
 import type { MetricId, NumberMetricId } from './metrics/metrics.ts';
-import { CostCalculator } from './sections/CostCalculator.tsx';
-import { DataNotes } from './sections/DataNotes.tsx';
-import { Measures } from './sections/Measures.tsx';
-import { PerResident } from './sections/PerResident.tsx';
-import { PropertyTax } from './sections/PropertyTax.tsx';
-import { ResidentialTaxes } from './sections/ResidentialTaxes.tsx';
-import { Residents } from './sections/Residents.tsx';
-import { Sources } from './sections/Sources.tsx';
+import { isModifiedClick } from './isModifiedClick.ts';
+import { NAME_LIST_FORMAT } from './nameList.ts';
+import { NumbersPage } from './NumbersPage.tsx';
+import { OverviewPage, type ViewLink } from './OverviewPage.tsx';
 import { TownChooser } from './sections/TownChooser.tsx';
 
 /** The town the page opens on when the address names none. */
@@ -59,6 +51,17 @@ const TOWN_PARAMETER = 'town';
 
 /** The query parameter that names the compared towns, separated by commas. */
 const COMPARE_PARAMETER = 'compare';
+
+/** The query parameter that names the page about the town. */
+const VIEW_PARAMETER = 'view';
+
+/** The pages about a town. The address names only the numbers page, since the overview is what the site opens on. */
+type TownView = 'overview' | 'numbers';
+
+/** The page the address names: the overview, unless it asks for the numbers. */
+function viewFromAddress(): TownView {
+  return new URLSearchParams(window.location.search).get(VIEW_PARAMETER) === 'numbers' ? 'numbers' : 'overview';
+}
 
 /** The compare parameter, read as a list of town keys. */
 const compareParameterSchema = z
@@ -95,11 +98,16 @@ function townFromAddress(): TownFacts {
   return TOWNS.find((town) => town.key === key) ?? TOWNS.find((town) => town.key === DEFAULT_TOWN_KEY) ?? TOWNS[0];
 }
 
-/** The page's address for a focal town and the towns it is compared with. */
-function addressOf(focalKey: string, comparedKeys: string[]): string {
+/** The address of a page about a focal town, with the towns it is compared with. */
+function addressOf(focalKey: string, comparedKeys: string[], view: TownView): string {
   const url = new URL(window.location.href);
   url.searchParams.set(TOWN_PARAMETER, focalKey);
   url.searchParams.set(COMPARE_PARAMETER, comparedKeys.join(','));
+  if (view === 'overview') {
+    url.searchParams.delete(VIEW_PARAMETER);
+  } else {
+    url.searchParams.set(VIEW_PARAMETER, view);
+  }
 
   return url.href;
 }
@@ -161,93 +169,13 @@ function positionOfMetric(trigger: Element | null, last: MetricPosition | null):
   };
 }
 
-/** What each kind of special district's tax is for, as the opening says it. */
-const DISTRICT_TAX_PHRASES: Record<SpecialDistrictKind, { one: string; several: string }> = {
-  fire: { one: 'a fire district tax', several: 'fire district taxes' },
-  garbage: { one: 'a garbage district tax', several: 'garbage district taxes' },
-  water: { one: 'a water district tax', several: 'water district taxes' },
-  other: { one: 'a special district tax', several: 'special district taxes' },
-  improvement: { one: 'a business improvement district tax', several: 'business improvement district taxes' },
-};
-
-/** A town's special district taxes by kind, e.g. "fire district taxes". */
-function districtPhrase(facts: TownFacts): string {
-  const kinds = [...new Set(facts.levy.districts.map((district) => district.kind))];
-
-  const phrases = kinds.map((kind) => {
-    const count = facts.levy.districts.filter((district) => district.kind === kind).length;
-
-    return count === 1 ? DISTRICT_TAX_PHRASES[kind].one : DISTRICT_TAX_PHRASES[kind].several;
-  });
-
-  return NAME_LIST_FORMAT.format(phrases);
-}
-
-/** What the opening counts of a school district's budget, e.g. "Metuchen’s share (30%) of the budget of …". */
-function countedBudgetPhrase(place: string, { district, townShare }: SchoolBudget): string {
-  return townShare
-    ? `${place}’s share (${formatPercent(townShare.value)}) of the budget of ${district}, which it shares with other towns`
-    : `the budget of ${district}`;
-}
-
-/** What the opening says a town's schools cost: its districts' budgets, the town's share of them, or its school tax. */
-function SchoolsOpening({ facts }: { facts: TownFacts }): ReactElement {
-  const schools = facts.schools;
-  if (!schools) {
-    return (
-      <>
-        {formatMoneyCompact(facts.levy.schools)} in property tax for {facts.levy.year}; the whole school budget is not
-        collected yet
-      </>
-    );
-  }
-
-  return (
-    <>
-      <MetricValue id="schoolBudgetTotal" />,{' '}
-      {schools.townShare || facts.regionalSchools
-        ? `${NAME_LIST_FORMAT.format(schoolDistrictsOf(facts).map((district) => countedBudgetPhrase(facts.place, district)))}, for `
-        : 'the school district’s budget for '}
-      {schools.schoolYear}
-      {schools.lastGrade === null &&
-        '. The district runs no schools, and pays other districts to teach the town’s students'}
-    </>
-  );
-}
-
-/**
- * What the opening's total adds up, up to its amount, e.g. "The full budgets of its schools and town government, plus
- * its property tax for the county, come to". It names the bodies whose whole budgets count apart from those
- * for which only property tax does, because the total is not all of the funding that every body receives.
- */
-function scopeOfTotal(facts: TownFacts): string {
-  const budgets = [facts.schools && 'schools', facts.budget && 'town government'].filter((body) => body !== null);
-  const taxes = [
-    !facts.schools && 'schools',
-    !facts.budget && 'town government',
-    'county',
-    specialDistrictsLevy(facts) > 0 && 'special districts',
-  ].filter((body) => body !== false);
-  const tax = `property tax for the ${NAME_LIST_FORMAT.format(taxes)}`;
-  if (budgets.length === 0) {
-    return `Its ${tax} comes to`;
-  }
-
-  // A district that several towns share counts only the town's part of its budget.
-  const isWholeBudget = schoolDistrictsOf(facts).every((district) => district.townShare === null);
-
-  return `The ${isWholeBudget ? 'full ' : ''}${budgets.length > 1 ? 'budgets' : 'budget'} of its ${NAME_LIST_FORMAT.format(budgets)}, plus its ${tax}, ${budgets.length > 1 ? 'come' : 'comes'} to`;
-}
-
 /** The most compared towns that the line under the town's name lists. With more, it gives their number. */
 const MOST_NAMES_IN_HINT = 5;
-
-/** Joins names into a phrase, e.g. "Edison, Highland Park and Woodbridge". */
-const NAME_LIST_FORMAT = new Intl.ListFormat('en-GB', { type: 'conjunction' });
 
 function App(): ReactElement {
   const [facts, setFacts] = useState(townFromAddress);
   const [comparedKeys, setComparedKeys] = useState(() => comparedFromAddress(townFromAddress()));
+  const [view, setView] = useState(viewFromAddress);
   const [selectedMetric, setSelectedMetric] = useState<MetricId | null>(null);
 
   // The figures that the reader opened in the drawer, each from the breakdown of the one before.
@@ -265,16 +193,17 @@ function App(): ReactElement {
 
   // Keep the address in step with the chosen towns, so the page can be linked to and reloaded.
   useEffect(() => {
-    window.history.replaceState(null, '', addressOf(facts.key, comparedKeys));
-    document.title = `${facts.place}: munibudget`;
-  }, [facts, comparedKeys]);
+    window.history.replaceState(null, '', addressOf(facts.key, comparedKeys, view));
+    document.title = `${facts.place}${view === 'numbers' ? ' in numbers' : ''}: munibudget`;
+  }, [facts, comparedKeys, view]);
 
-  // Back and Forward move between the towns that links in the drawer led to.
+  // Back and Forward move between the towns and pages that links led to.
   useEffect(() => {
     function handlePopState(): void {
       const town = townFromAddress();
       setFacts(town);
       setComparedKeys(comparedFromAddress(town));
+      setView(viewFromAddress());
     }
 
     window.addEventListener('popstate', handlePopState);
@@ -293,6 +222,31 @@ function App(): ReactElement {
     const isDefaultComparison = [...comparedKeys].sort().join() === defaultCompared(facts).sort().join();
     setComparedKeys(isDefaultComparison ? defaultCompared(town) : swapped(comparedKeys, town.key, facts.key));
     setFacts(town);
+  }
+
+  /** Switches to a page about the same town, from its top, unless the click on its link asked for a new tab. */
+  function handleViewClick(event: MouseEvent<HTMLAnchorElement>, newView: TownView): void {
+    if (isModifiedClick(event)) {
+      return;
+    }
+
+    event.preventDefault();
+    if (newView !== view) {
+      window.history.pushState(null, '', addressOf(facts.key, comparedKeys, newView));
+      setSelectedMetric(null);
+      setOpenedParts([]);
+      setView(newView);
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  /** The address and click handler of a link to a page about the town. */
+  function linkTo(linkedView: TownView): ViewLink {
+    return {
+      href: addressOf(facts.key, comparedKeys, linkedView),
+      onClick: (event) => handleViewClick(event, linkedView),
+    };
   }
 
   function toggleCompared(key: string): void {
@@ -355,8 +309,8 @@ function App(): ReactElement {
   const closePart = useCallback((): void => setOpenedParts((opened) => opened.slice(0, -1)), []);
 
   const addressOfCompared = useCallback(
-    (town: TownFacts): string => addressOf(town.key, swapped(comparedKeys, town.key, facts.key)),
-    [comparedKeys, facts],
+    (town: TownFacts): string => addressOf(town.key, swapped(comparedKeys, town.key, facts.key), view),
+    [comparedKeys, facts, view],
   );
 
   // The same towns stay in the comparison, even if it is the default one, so the reader does not lose the
@@ -407,8 +361,6 @@ function App(): ReactElement {
     ],
   );
 
-  const hasDistricts = specialDistrictsLevy(facts) > 0;
-
   return (
     <MetricContext.Provider value={metricState}>
       <main className="viz-root">
@@ -430,6 +382,14 @@ function App(): ReactElement {
             </button>
           </div>
           <h1>{facts.place}</h1>
+          <nav className="view-tabs" aria-label={`Pages about ${facts.place}`}>
+            <a {...linkTo('overview')} aria-current={view === 'overview' ? 'page' : undefined}>
+              Overview
+            </a>
+            <a {...linkTo('numbers')} aria-current={view === 'numbers' ? 'page' : undefined}>
+              All the numbers
+            </a>
+          </nav>
           <p className="page-hint">
             Tap anything underlined to see what it means
             {compared.length > 0 &&
@@ -440,75 +400,15 @@ function App(): ReactElement {
               }`}
             .
           </p>
-          <p className="lede opening">
-            {facts.place} is a <MetricValue id="municipalityType">{facts.kind}</MetricValue> in{' '}
-            <MetricValue id="county" />, with <MetricValue id="population" /> residents. It covers{' '}
-            <MetricValue id="landArea" />, with <MetricValue id="populationDensity" /> residents per square mile.
-          </p>
-          <p className="lede opening">
-            {scopeOfTotal(facts)} {isMissingBudget(facts) ? 'at least ' : ''}
-            <strong>
-              <MetricValue id="combinedBudgetTotal" />
-            </strong>{' '}
-            a year:
-          </p>
-          <ul className="lede opening opening-budgets">
-            <li>
-              <strong>Schools:</strong> <SchoolsOpening facts={facts} />
-            </li>
-            <li>
-              <strong>Town:</strong>{' '}
-              {facts.budget ? (
-                <>
-                  <MetricValue id="townBudgetTotal" />, the town’s budget for {facts.budget.year}
-                  {facts.budget.introducedNote && ', as introduced rather than as adopted'}
-                </>
-              ) : (
-                `${formatMoneyCompact(facts.levy.town + facts.levy.library)} in property tax for ${facts.levy.year}; the town’s whole budget is not collected yet`
-              )}
-            </li>
-            <li>
-              <strong>County:</strong> <MetricValue id="countyLevyTotal" />, {facts.place}’s share of {facts.county}{' '}
-              County’s property tax in {facts.levy.year}
-              {facts.levy.countyStateAid > 0 && ', after state aid that pays part of it'}, not the county’s whole budget
-            </li>
-            {hasDistricts && (
-              <li>
-                <strong>Special districts:</strong> <MetricValue id="specialDistrictsTotal" />, {districtPhrase(facts)}{' '}
-                in {facts.levy.year}
-              </li>
-            )}
-          </ul>
-          <p className="lede opening">Here is what all of that looks like from the perspective of a single resident.</p>
         </header>
 
-        {/* Each town's sections start fresh, so a switch shows nothing left over from the last town. */}
+        {/* Each town's page starts fresh, so a switch shows nothing left over from the last town. */}
         <div key={facts.key}>
-          <PerResident facts={facts} />
-          <ResidentialTaxes facts={facts} />
-          <PropertyTax facts={facts} />
-          <Measures facts={facts} />
-          <Residents facts={facts} />
-
-          <section>
-            <h2>What would it cost me?</h2>
-            {facts.typicalHome.shareOfLevy === null ? (
-              <p className="note">
-                {facts.typicalHome.note} So this page cannot work out what a new cost would come to on one.
-              </p>
-            ) : (
-              <>
-                <p className="lede">
-                  Enter what something would cost the town each year, such as staffing the park restrooms, to see what
-                  it comes to on the average home’s bill.
-                </p>
-                <CostCalculator averageHomeShare={facts.typicalHome.shareOfLevy} year={facts.typicalHome.year} />
-              </>
-            )}
-          </section>
-
-          <DataNotes facts={facts} />
-          <Sources facts={facts} />
+          {view === 'overview' ? (
+            <OverviewPage facts={facts} numbersLink={linkTo('numbers')} />
+          ) : (
+            <NumbersPage facts={facts} />
+          )}
         </div>
       </main>
       <MetricDrawer />
