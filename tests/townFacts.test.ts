@@ -92,10 +92,9 @@ describe('the site’s town data', () => {
     expect(metuchen.budget?.introducedNote).toBeNull();
   });
 
-  it('falls back to the nearest year with a budget, and leaves out towns with none', () => {
+  it('falls back to the nearest year with a budget', () => {
     expect(metuchen.budget?.year).toBe(2025);
     expect(townWithKey('piscataway').budget?.year).toBe(2026);
-    expect(townWithKey('woodbridge').budget).toBeNull();
   });
 
   it('tells the kinds of special districts from their names', () => {
@@ -232,11 +231,11 @@ describe('the main flow, of all local spending', () => {
   });
 
   it('shows a town without a budget by its property tax alone', () => {
-    const woodbridge = townWithKey('woodbridge');
-    const woodbridgeGraph = buildLocalFlow(woodbridge);
+    // Made from Metuchen, because a real town without a budget can get one with any update of the data.
+    const flow = buildLocalFlow({ ...metuchen, budget: null });
 
-    expect(bodyPerResident(woodbridgeGraph, 'town')).toBeCloseTo(
-      (woodbridge.levy.town + woodbridge.levy.library) / woodbridge.population.value,
+    expect(bodyPerResident(flow, 'town')).toBeCloseTo(
+      (metuchen.levy.town + metuchen.levy.library) / metuchen.population.value,
     );
   });
 });
