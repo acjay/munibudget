@@ -2,12 +2,16 @@
  * The panel that opens below a town's stacked bar when the reader chooses one of its parts: what the part is made of, as
  * a list of bars, largest first. A line on each bar marks the average of the other towns shown, so that a reader can see
  * at once what is unusual. Each amount opens the drawer, which compares every town and says where the amount comes from.
+ *
+ * The name of anything that a collected budget lists line by line is a button, which opens those lines below it (see
+ * `LineItems`). Several can be open at a time, so that a reader can compare them.
  */
 
-import type { ReactElement } from 'react';
+import { useId, useState, type ReactElement, type ReactNode } from 'react';
 
 import { formatMoney, formatPercent } from '../budget/labels.ts';
 import type { CostDetail } from '../budget/costDetails.ts';
+import { lineSourcesOf } from '../budget/lineItems.ts';
 import {
   areDetailsComparable,
   hasSchoolBudgets,
@@ -21,8 +25,10 @@ import {
 } from '../budget/serviceCosts.ts';
 import { passedToSchoolsShare } from '../budget/townFigures.ts';
 import type { TownFacts } from '../data/townFacts.ts';
+import { useBudgetLines } from '../data/useBudgetLines.ts';
 import { costMetricId, type CostMeasure } from '../metrics/costMetrics.ts';
 import { MetricValue } from '../metrics/MetricValue.tsx';
+import { LineItems } from './LineItems.tsx';
 
 /** A town's details for a part, and the total that shares are of. */
 type TownDetails = { place: string; details: CostDetail[]; total: number };
@@ -59,6 +65,47 @@ const SHARE_NOTES: Record<ServiceScope, string> = {
   county: 'Shares of the county’s property tax',
 };
 
+type DetailRowProps = {
+  name: string;
+
+  /** The bar, the amounts, and the description, which go beside and below the name. */
+  children: ReactNode;
+
+  /** The lines to show when the row is open, or null if no budget lists any, so that the row cannot be opened. */
+  lines: ReactNode;
+};
+
+/** One detail of the part. If it has lines, its name is a button that shows and hides them. */
+function DetailRow({ name, children, lines }: DetailRowProps): ReactElement {
+  const [isOpen, setIsOpen] = useState(false);
+  const linesId = useId();
+
+  return (
+    <li>
+      {lines === null ? (
+        <span>{name}</span>
+      ) : (
+        <button
+          type="button"
+          className="cost-detail-name"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? linesId : undefined}
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          {name}
+          <span className="visually-hidden">, lines in the budget</span>
+        </button>
+      )}
+      {children}
+      {isOpen && (
+        <div id={linesId} className="line-items">
+          {lines}
+        </div>
+      )}
+    </li>
+  );
+}
+
 type CostDetailsProps = {
   facts: TownFacts;
   scope: ServiceScope;
@@ -88,6 +135,7 @@ export function CostDetails({
 }: CostDetailsProps): ReactElement {
   const details = serviceDetails(facts, scope, basis, part) ?? [];
   const total = serviceCost(facts, scope, basis)?.total ?? 0;
+  const budgetLines = useBudgetLines(facts.key);
 
   /** Whether a town's details can be compared, in the measure shown: shares also need the whole cost that they are of. */
   const isComparable = (town: TownFacts): boolean =>
@@ -126,6 +174,7 @@ export function CostDetails({
     ...detail,
     value: measured(detail.amount, total),
     average: averageOf(detail.key),
+    lineSources: lineSourcesOf(facts, { scope, basis, part, detail: detail.key }),
   }));
   const scaleMax = Math.max(...rows.flatMap((row) => [Math.abs(row.value), Math.abs(row.average ?? 0)]));
 
@@ -138,8 +187,21 @@ export function CostDetails({
       {note && <p className="note">{note}</p>}
       <ul>
         {rows.map((row) => (
-          <li key={row.key}>
-            <span>{row.name}</span>
+          <DetailRow
+            key={row.key}
+            name={row.name}
+            lines={
+              row.lineSources.length > 0 ? (
+                <LineItems
+                  facts={facts}
+                  sources={row.lineSources}
+                  state={budgetLines}
+                  basis={basis}
+                  shareOf={shouldShowShares ? total : null}
+                />
+              ) : null
+            }
+          >
             <span className="cost-detail-track" aria-hidden="true">
               <span className="cost-detail-bar" style={{ width: `${(Math.abs(row.value) / scaleMax) * 100}%` }} />
               {row.average !== null && (
@@ -160,7 +222,7 @@ export function CostDetails({
               )}
             </span>
             {rows.length <= MAX_DESCRIBED_DETAILS && <span className="cost-detail-description">{row.description}</span>}
-          </li>
+          </DetailRow>
         ))}
       </ul>
       {rows.length > 0 && comparable.length > 0 && (

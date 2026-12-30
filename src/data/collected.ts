@@ -2,8 +2,8 @@
  * The reader for a town's file from the data repository's `data/munibudget/` folder: the town's figures,
  * each section with its own year, and its budget line by line.
  *
- * `townFactsFromCollected` checks such a file against the schema below, which names only the fields
- * the site uses, and turns it into the site's `TownFacts`. It throws a Zod error naming the field when
+ * `townFromCollected` checks such a file against the schema below, which names only the fields
+ * the site uses, and turns it into the site's `TownFacts` and `TownBudgetLines`. It throws a Zod error naming the field when
  * the file does not match, and an `Error` when the town lacks a figure the site cannot do without, such
  * as the levy for the year of its average tax bill.
  *
@@ -32,13 +32,19 @@ import {
   type MunicipalBudget,
   type RevenueCategory,
   type SourcedFigure,
-  type SchoolBudget,
   type SpecialDistrictKind,
   type TownFacts,
 } from './townFacts.ts';
+import {
+  DOLLAR_TOLERANCE,
+  linesAddingUpTo,
+  type BudgetLine,
+  type MunicipalBudgetLines,
+  type TownBudgetLines,
+} from './budgetLines.ts';
 import { readDemographics } from './demographics.ts';
 import type { SourceId } from './sources.ts';
-import { schoolBudgetFrom, schoolDistrictSchema } from './schoolBudget.ts';
+import { schoolBudgetFrom, schoolDistrictSchema, type SchoolsRead } from './schoolBudget.ts';
 import type { ReportUnknown } from './unknownItems.ts';
 
 /** The number of percentage points in a whole, to turn percentages into fractions. */
@@ -309,13 +315,19 @@ function budgetYearOf(side: BudgetSide, year: string): BudgetYear | null {
   return candidate;
 }
 
-/** A budget side's lines summed by category, largest first, each with its largest lines named. */
-function categoryTotals<Category extends string>(
+/** A line of a budget. Its label is null if the document's text did not give one. */
+type ReadLine = { label: string | null; amount: number };
+
+/** What to call a line whose label is missing. */
+const MISSING_LABEL = 'A line whose label could not be read';
+
+/** A budget side's lines by category. Throws if one is in a category that the site does not know. */
+function linesByCategoryOf<Category extends string>(
   budgetYear: BudgetYear,
   allowedCategories: Set<string>,
   townName: string,
-): BudgetCategoryTotal<Category>[] {
-  const linesByCategory = new Map<string, { label: string | null; amount: number }[]>();
+): Map<Category, ReadLine[]> {
+  const linesByCategory = new Map<Category, ReadLine[]>();
   for (const line of budgetYear.lines ?? []) {
     if (!allowedCategories.has(line.category)) {
       throw new Error(
@@ -323,14 +335,22 @@ function categoryTotals<Category extends string>(
       );
     }
 
-    const lines = linesByCategory.get(line.category) ?? [];
+    const category = line.category as Category;
+    const lines = linesByCategory.get(category) ?? [];
     lines.push({ label: line.label_in_source, amount: line.amount });
-    linesByCategory.set(line.category, lines);
+    linesByCategory.set(category, lines);
   }
 
+  return linesByCategory;
+}
+
+/** The total of each category's lines, largest first, each with its largest lines named. */
+function categoryTotals<Category extends string>(
+  linesByCategory: Map<Category, ReadLine[]>,
+): BudgetCategoryTotal<Category>[] {
   return [...linesByCategory.entries()]
     .map(([category, lines]) => ({
-      category: category as Category,
+      category,
       amount: lines.reduce((total, line) => total + line.amount, 0),
       largestLines: lines
         .filter((line): line is { label: string; amount: number } => line.label !== null && line.amount > 0)
@@ -340,11 +360,24 @@ function categoryTotals<Category extends string>(
     .sort((first, second) => second.amount - first.amount);
 }
 
+/** Every line of each category, for the page to list, with one more where they do not add up to the category's total. */
+function listedLines<Category extends string>(
+  totals: BudgetCategoryTotal<Category>[],
+  linesByCategory: Map<Category, ReadLine[]>,
+): Partial<Record<Category, BudgetLine[]>> {
+  return Object.fromEntries(
+    totals.map(({ category, amount }) => [
+      category,
+      linesAddingUpTo(
+        amount,
+        (linesByCategory.get(category) ?? []).map((line) => ({ ...line, label: line.label ?? MISSING_LABEL })),
+      ),
+    ]),
+  ) as Partial<Record<Category, BudgetLine[]>>;
+}
+
 /** What to call the part of a budget's printed total that none of its revenue lines gives. */
 const UNLISTED_REVENUE_LABEL = 'Revenue that the budget counts but does not list';
-
-/** How far a budget's revenue lines may be from its printed total and still agree, in dollars. */
-const DOLLAR_TOLERANCE = 1;
 
 /**
  * A budget's revenues with any that its printed total counts but its lines leave out, as other revenue. Without
@@ -380,8 +413,11 @@ function introducedNoteOf(revenues: BudgetYear, appropriations: BudgetYear): str
   return introduced ? (introduced.stage_note ?? DEFAULT_INTRODUCED_NOTE) : null;
 }
 
+/** A town's budget, and every line of it. */
+type BudgetRead = { budget: MunicipalBudget; lines: MunicipalBudgetLines };
+
 /** The town's budget for the preferred year, or the nearest year with lines on both sides; null if none. */
-function budgetOf(municipality: Municipality, context: CollectedContext): MunicipalBudget | null {
+function budgetOf(municipality: Municipality, context: CollectedContext): BudgetRead | null {
   for (const year of BUDGET_YEARS_BY_PREFERENCE) {
     const revenues = budgetYearOf(municipality.budget_revenues, year);
     const appropriations = budgetYearOf(municipality.budget_appropriations, year);
@@ -389,21 +425,28 @@ function budgetOf(municipality: Municipality, context: CollectedContext): Munici
       continue;
     }
 
-    const listedRevenues = categoryTotals<RevenueCategory>(revenues, REVENUE_CATEGORIES, municipality.town.name);
+    const townName = municipality.town.name;
+    const revenueLines = linesByCategoryOf<RevenueCategory>(revenues, REVENUE_CATEGORIES, townName);
+    const spendingLines = linesByCategoryOf<AppropriationCategory>(appropriations, APPROPRIATION_CATEGORIES, townName);
+    const listedRevenues = categoryTotals(revenueLines);
     const listedTotal = listedRevenues.reduce((sum, line) => sum + line.amount, 0);
     const total = revenues.printed_totals?.[TOTAL_REVENUES_CODE] ?? listedTotal;
 
-    return {
+    const budget: MunicipalBudget = {
       year: revenues.year,
       introducedNote: introducedNoteOf(revenues, appropriations),
-      sources: [sourceOfPath(revenues.source ?? municipality.budget_revenues.source, context, municipality.town.name)],
+      sources: [sourceOfPath(revenues.source ?? municipality.budget_revenues.source, context, townName)],
       total,
       revenues: withUnlistedRevenue(listedRevenues, total - listedTotal),
-      appropriations: categoryTotals<AppropriationCategory>(
-        appropriations,
-        APPROPRIATION_CATEGORIES,
-        municipality.town.name,
-      ),
+      appropriations: categoryTotals(spendingLines),
+    };
+
+    return {
+      budget,
+      lines: {
+        revenues: listedLines(budget.revenues, revenueLines),
+        spending: listedLines(budget.appropriations, spendingLines),
+      },
     };
   }
 
@@ -607,8 +650,11 @@ function incomeOf(municipality: Municipality, table: 'B19013' | 'B19113' | 'B193
   };
 }
 
+/** What a town's file gives: its facts, and every line of its budgets. */
+export type TownRead = { facts: TownFacts; lines: TownBudgetLines };
+
 /** One town's entry, in the site's names and units. */
-function toTownFacts(municipality: Municipality, context: CollectedContext): TownFacts {
+function toTown(municipality: Municipality, context: CollectedContext): TownRead {
   const { place: shortPlace, kind } = splitName(municipality.town.name);
   const place = context.placeByCode.get(municipality.town.dlgs_code) ?? shortPlace;
   const population = municipality.site_opening.population;
@@ -637,7 +683,7 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
   }
 
   /** The site's budget for one of the file's school districts, or null if the file does not have it. */
-  function schoolsFrom(district: Municipality['school_district']): SchoolBudget | null {
+  function schoolsFrom(district: Municipality['school_district']): SchoolsRead | null {
     return district
       ? schoolBudgetFrom(
           district,
@@ -659,8 +705,11 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
 
   const countyStateAid = figures.state_aid_for_county_general?.value ?? 0;
   const countyTaxes = countyTaxesOf(figures);
+  const budget = budgetOf(municipality, context);
+  const schools = schoolsFrom(municipality.school_district);
+  const regionalSchools = schoolsFrom(municipality.regional_school_district);
 
-  return {
+  const facts: TownFacts = {
     key: keyOf(place),
     stateCode: municipality.town.dlgs_code,
     place,
@@ -675,9 +724,9 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
     },
     location: context.locationByCode.get(municipality.town.dlgs_code) ?? null,
     landArea: landAreaOf(municipality, context),
-    budget: budgetOf(municipality, context),
-    schools: schoolsFrom(municipality.school_district),
-    regionalSchools: schoolsFrom(municipality.regional_school_district),
+    budget: budget?.budget ?? null,
+    schools: schools?.budget ?? null,
+    regionalSchools: regionalSchools?.budget ?? null,
     levy: {
       year: levy.year,
       sources: [abstractOfRatables(levy.year, municipality.town.county)],
@@ -755,13 +804,22 @@ function toTownFacts(municipality: Municipality, context: CollectedContext): Tow
       : null,
     dataNotes: municipality.data_notes,
   };
+
+  return {
+    facts,
+    lines: {
+      town: budget?.lines ?? null,
+      schools: schools?.lines ?? null,
+      regionalSchools: regionalSchools?.lines ?? null,
+    },
+  };
 }
 
 /**
- * Reads a town's file and returns the town's facts. Takes the file's parsed JSON, and what the figures
+ * Reads a town's file and returns the town's facts, and the lines of its budgets. Takes the file's parsed JSON, and what the figures
  * need from outside it. Throws a Zod error naming each field that is missing or of the wrong type, or an
  * `Error` for a town that lacks a figure or a source the site needs.
  */
-export function townFactsFromCollected(json: unknown, context: CollectedContext): TownFacts {
-  return toTownFacts(municipalitySchema.parse(json), context);
+export function townFromCollected(json: unknown, context: CollectedContext): TownRead {
+  return toTown(municipalitySchema.parse(json), context);
 }

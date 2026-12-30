@@ -236,8 +236,8 @@ describe('a town whose file has an error', () => {
 
   it('is reported with the changes, and more strongly if the site shows it now', () => {
     const rest = { municipalities: [], sources: [] };
-    const before = { data: { towns: readWith({}).towns, ...rest }, leftOut: [], unknown: [] };
-    const without = { data: { towns: read.towns, ...rest }, leftOut: [], unknown: [] };
+    const before = { data: { towns: readWith({}).towns, ...rest }, budgetLines: {}, leftOut: [], unknown: [] };
+    const without = { data: { towns: read.towns, ...rest }, budgetLines: {}, leftOut: [], unknown: [] };
     const after = { ...without, leftOut: read.leftOut };
 
     expect(hasChanges(without, after)).toBe(true);
