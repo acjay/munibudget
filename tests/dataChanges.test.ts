@@ -44,6 +44,24 @@ describe('describeChanges', () => {
     );
   });
 
+  it('names a new town, without listing its figures among the changes', () => {
+    const withoutEdison = { ...before, data: { ...data, towns: towns.filter((town) => town.key !== 'edison') } };
+    const description = describeChanges(withoutEdison, before);
+
+    expect(hasChanges(withoutEdison, before)).toBe(true);
+    expect(description).toContain('1 town added, 0 towns removed, and figures that change for 0 of the');
+    expect(description).toMatch(/### New towns \(1\)\n\n- \*\*Middlesex[^\n]*Edison/);
+    expect(description).toContain('| Towns | New entries | *none* | 1 |');
+    expect(description).not.toContain('| Edison |');
+    expect(description).not.toContain('edison ›');
+  });
+
+  it('names a town that is removed', () => {
+    const withoutEdison = { ...before, data: { ...data, towns: towns.filter((town) => town.key !== 'edison') } };
+
+    expect(describeChanges(before, withoutEdison)).toMatch(/### Towns removed \(1\)\n\n- \*\*Middlesex[^\n]*Edison/);
+  });
+
   it('fits in a pull request even when nearly everything changes, and says how much it left out', () => {
     const renamed = municipalities.map((municipality) => ({
       ...municipality,
@@ -83,6 +101,30 @@ describe('describeChanges', () => {
 
     // Outside code formatting, no "#" is followed by a digit.
     expect(description.replaceAll(/`[^`\n]*`/g, '')).not.toMatch(/#\d/);
+  });
+});
+
+describe('the warnings of describeChanges', () => {
+  const unknown = [{ name: 'Metuchen Borough', item: { kind: 'special district' as const, name: 'Lake District' } }];
+  const leftOut = [{ name: 'Atlantis Township', stateCode: null, reason: 'A long reason' }];
+
+  it('only name what was already so before the new data', () => {
+    const known = { ...before, unknown, leftOut };
+    const description = describeChanges(known, known);
+
+    expect(description).not.toContain('⚠️');
+    expect(description).toContain('Already so before this data: Atlantis Township.');
+    expect(description).toContain('Already so before this data: Metuchen Borough.');
+    expect(description).not.toContain('A long reason');
+  });
+
+  it('explain what is new, and name the rest', () => {
+    const added = { name: 'Edison Township', item: { kind: 'special district' as const, name: 'Hill District' } };
+    const description = describeChanges({ ...before, unknown }, { ...before, unknown: [...unknown, added] });
+
+    expect(description).toContain('- **Edison Township:** the special district `Hill District`');
+    expect(description).toContain('Already so before this data: Metuchen Borough.');
+    expect(description).not.toContain('Lake District');
   });
 });
 
