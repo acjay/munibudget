@@ -2,7 +2,8 @@
  * The overview's section on what local services cost and who pays for them, as a stacked bar for the focal town and each
  * compared town. The reader chooses the services: all of them, or only the schools', the town's or the county's. Then
  * they choose whether the bars show who pays or what it pays for, and the measure: dollars for each resident or household,
- * dollars for each student for the schools, or shares. Any part of a bar can be opened to see what is in it (see `CostDetails`). The page's address
+ * dollars for each student for the schools, or shares. Any part of a bar can be opened to see what is in it, down to the
+ * lines of the budgets (see `CostDetails`). The page's address
  * keeps the choices (see `costView.ts`).
  */
 
@@ -296,8 +297,8 @@ export function WhoPays({ facts, view, onChangeView }: WhoPaysProps): ReactEleme
       </div>
       <div aria-live="polite">{unusualTowns.length > 0 && <HouseholdNotice towns={unusualTowns} />}</div>
       <p className="note stacked-hint">
-        Tap a part of any bar to see what is in it, or an underlined number to compare towns and see where it comes
-        from.
+        Tap a part of any bar to see what is in it, then a category’s name for its lines in the budget. Tap an
+        underlined number to compare towns and see where it comes from.
       </p>
       <StackedBars
         label={`${split === 'payer' ? 'Who pays' : 'What it pays for'}: ${SCOPE_CHOICES.find(({ value }) => value === scope)?.name}, for each ${basis}`}
@@ -311,6 +312,7 @@ export function WhoPays({ facts, view, onChangeView }: WhoPaysProps): ReactEleme
           openTown &&
           openedPart && (
             <CostDetails
+              key={`${openTown.key} ${openedPart.key}`}
               facts={openTown}
               scope={scope}
               basis={basis}

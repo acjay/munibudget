@@ -12,7 +12,7 @@ import townsJson from '../src/data/towns.json';
 
 const towns = parseTowns(townsJson);
 const data = { towns, municipalities, sources: [...parseSources(sourcesJson).values()] };
-const before: SiteDataBuild = { data, leftOut: [], unknown: [] };
+const before: SiteDataBuild = { data, budgetLines: {}, leftOut: [], unknown: [] };
 
 /** The data with Metuchen's population changed. */
 function withPopulation(population: number): SiteDataBuild {
@@ -20,7 +20,7 @@ function withPopulation(population: number): SiteDataBuild {
     town.key === 'metuchen' ? { ...town, population: { ...town.population, value: population } } : town,
   );
 
-  return { data: { ...data, towns: changed }, leftOut: [], unknown: [] };
+  return { data: { ...data, towns: changed }, budgetLines: {}, leftOut: [], unknown: [] };
 }
 
 describe('describeChanges', () => {

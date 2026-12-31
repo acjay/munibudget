@@ -400,7 +400,7 @@ const censusIncomeSchema = z.object({
   sources: sourceIdsSchema,
 });
 
-const revenueCategorySchema = z.enum([
+export const revenueCategorySchema = z.enum([
   'propertyTax',
   'surplus',
   'localRevenues',
@@ -410,7 +410,7 @@ const revenueCategorySchema = z.enum([
   'otherRevenue',
 ]);
 
-const appropriationCategorySchema = z.enum([
+export const appropriationCategorySchema = z.enum([
   'police',
   'fireAndEms',
   'publicWorks',
@@ -427,7 +427,7 @@ const appropriationCategorySchema = z.enum([
   'other',
 ]);
 
-const schoolSpendingCategorySchema = z.enum([
+export const schoolSpendingCategorySchema = z.enum([
   'instruction',
   'specialEducation',
   'tuition',

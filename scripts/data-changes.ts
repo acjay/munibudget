@@ -182,10 +182,20 @@ function table(changes: Change[]): string {
   return left === 0 ? lines : `${lines}\n\n…and ${left} more, which do not fit here.`;
 }
 
+/** The towns in both versions whose budgets have a line that is new, gone, renamed, or of another amount. */
+function townsWithChangedLines(before: SiteDataBuild, after: SiteDataBuild): TownFacts[] {
+  return after.data.towns.filter(({ key }) => {
+    const old = before.budgetLines[key];
+
+    return old !== undefined && JSON.stringify(old) !== JSON.stringify(after.budgetLines[key]);
+  });
+}
+
 /** Whether anything at all differs between two versions of the site's data. */
 export function hasChanges(before: SiteDataBuild, after: SiteDataBuild): boolean {
   return (
     allChangedValues(before.data, after.data).length > 0 ||
+    townsWithChangedLines(before, after).length > 0 ||
     changedValues('Left out', before.leftOut, after.leftOut).length > 0 ||
     changedValues('Unknown', before.unknown, after.unknown).length > 0
   );
@@ -323,6 +333,7 @@ export function describeChanges(before: SiteDataBuild, after: SiteDataBuild): st
     ...unknownWarning(before.unknown, after.unknown),
     ...townList('Towns removed', removed),
     ...townList('New towns', added),
+    ...townList('Towns with changes to their budgets’ lines', townsWithChangedLines(before, after)),
     '### Figures that change for towns already on the site',
     table(figures),
     `<details><summary>Every value that changes in the site’s data (${values.length})</summary>`,

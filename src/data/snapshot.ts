@@ -13,7 +13,8 @@
 import { csvParse } from 'd3-dsv';
 import { z } from 'zod';
 
-import { splitName, townFactsFromCollected, type CollectedContext } from './collected.ts';
+import { splitName, townFromCollected, type CollectedContext } from './collected.ts';
+import type { TownBudgetLines } from './budgetLines.ts';
 import type { Municipality } from './municipalityDirectory.ts';
 import { sourceCopySchema, sourceIdSchema, type Source, type SourceCopy, type SourceId } from './sources.ts';
 import type { TownFacts } from './townFacts.ts';
@@ -74,8 +75,16 @@ export type TownLeftOut = { name: string; stateCode: string | null; reason: stri
 /** Something in a town's file that the site counts as "other", because its code does not know it. */
 export type UnknownInTown = { name: string; item: UnknownItem };
 
-/** The towns whose files the site can use, sorted by name, those it leaves out, and what it does not know in the rest. */
-export type TownsRead = { towns: TownFacts[]; leftOut: TownLeftOut[]; unknown: UnknownInTown[] };
+/**
+ * The towns whose files the site can use, sorted by name, with the lines of their budgets by the town's key, those it
+ * leaves out, and what it does not know in the rest.
+ */
+export type TownsRead = {
+  towns: TownFacts[];
+  budgetLines: Record<string, TownBudgetLines>;
+  leftOut: TownLeftOut[];
+  unknown: UnknownInTown[];
+};
 
 /** What identifies a town in its file, read on its own because the rest of the file may have an error. */
 const namedTownSchema = z.object({ town: z.object({ name: z.string(), dlgs_code: z.string(), county: z.string() }) });
@@ -171,18 +180,20 @@ export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFa
   };
 
   const towns: TownFacts[] = [];
+  const budgetLines: TownsRead['budgetLines'] = {};
   const leftOut: TownLeftOut[] = [];
   const unknown: UnknownInTown[] = [];
   for (const json of files.towns) {
     const items: UnknownItem[] = [];
     try {
-      const town = townFactsFromCollected(json, { ...context, reportUnknown: (item) => items.push(item) });
+      const { facts: town, lines } = townFromCollected(json, { ...context, reportUnknown: (item) => items.push(item) });
       if (towns.some((other) => other.key === town.key)) {
         throw new Error(`Another town already has the key "${town.key}", which links to a town use.`);
       }
 
       checkTown(town);
       towns.push(town);
+      budgetLines[town.key] = lines;
       unknown.push(...items.map((item) => ({ name: nameOfTown(json), item })));
     } catch (error) {
       leftOut.push({
@@ -199,7 +210,12 @@ export function townsFromSnapshot(files: SnapshotFiles, checkTown: (town: TownFa
     );
   }
 
-  return { towns: towns.sort((first, second) => first.place.localeCompare(second.place)), leftOut, unknown };
+  return {
+    towns: towns.sort((first, second) => first.place.localeCompare(second.place)),
+    budgetLines,
+    leftOut,
+    unknown,
+  };
 }
 
 /** Every municipality in the state, sorted by county and name, from the table of municipalities. */

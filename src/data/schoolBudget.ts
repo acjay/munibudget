@@ -4,7 +4,7 @@
  * cost per pupil.
  *
  * `schoolDistrictSchema` names the fields the site uses. `schoolBudgetFrom` turns them into the site's
- * `SchoolBudget`, grouping the spending lines by their account codes.
+ * `SchoolBudget`, grouping the spending lines by their account codes, and gives every line of each group.
  *
  * ## How the budget is counted
  *
@@ -20,6 +20,13 @@
 
 import { z } from 'zod';
 
+import {
+  DOLLAR_TOLERANCE,
+  linesAddingUpTo,
+  type BudgetLine,
+  type SchoolBudgetLines,
+  type SchoolRevenueCategory,
+} from './budgetLines.ts';
 import type { SourceId } from './sources.ts';
 import type { ReportUnknown } from './unknownItems.ts';
 import {
@@ -28,9 +35,6 @@ import {
   type SchoolBudget,
   type SchoolSpendingCategory,
 } from './townFacts.ts';
-
-/** How far apart two dollar figures may be and still agree, allowing for rounding in the sources. */
-const DOLLAR_TOLERANCE = 1;
 
 /** How many of a category's lines the site keeps, to name in its tooltip. */
 const LARGEST_LINES_KEPT = 3;
@@ -96,6 +100,19 @@ const TOTAL_PREFIX = 'Total';
 const GRAND_TOTAL_WORDS = 'Grand Total';
 const DEDUCT_PREFIX = 'Deduct';
 
+/** How the accounts of the grants fund and the debt service fund start. */
+const GRANTS_ACCOUNT_PREFIX = '20-';
+const DEBT_ACCOUNT_PREFIX = '40-';
+
+/** The data repository's groups for revenue lines that are property tax, state aid, and money from past years. */
+const PROPERTY_TAX_GROUPS = ['local_tax_levy', 'debt_service_fund_local_tax_levy'];
+const STATE_AID_GROUP = 'state_aid';
+const RESERVES_GROUP = 'fund_balance_and_other_sources';
+
+/** Two lines of the debt service fund's revenue. When a budget has both, the first is the second's subtotal. */
+const MISCELLANEOUS_LABEL = 'Miscellaneous';
+const OTHER_MISCELLANEOUS_LABEL = 'Other Miscellaneous';
+
 /** The words that start many of the summary's line labels, which the site leaves off. */
 const UNDISTRIBUTED_PREFIX = 'Undistributed Expenditures';
 
@@ -103,6 +120,14 @@ const schoolLineSchema = z.object({
   description: z.string(),
   account: z.string().nullable(),
   amount_2025_26: z.number().nullable(),
+});
+
+const schoolRevenueLineSchema = z.object({
+  description: z.string(),
+  amount_2025_26: z.number().nullable(),
+
+  // The data repository's group for the line, or null for a total.
+  site_group: z.string().nullable(),
 });
 
 /** The grades a district teaches, written as "PK-12", with the last of them as a number. */
@@ -130,6 +155,7 @@ export const schoolDistrictSchema = z.object({
     state_aid: z.number(),
     fund_balance_and_other_sources: z.number(),
   }),
+  revenue_lines: z.array(schoolRevenueLineSchema),
   spending_lines: z.array(schoolLineSchema),
   enrollment: z.record(z.string(), z.object({ '2025-26_estimate': z.number().nullable().optional() })),
   cost_per_pupil_tges: z
@@ -179,10 +205,68 @@ function isOperatingItem(line: SchoolLine): boolean {
     !description.startsWith(TOTAL_PREFIX) &&
     !description.includes(GRAND_TOTAL_WORDS) &&
     !description.startsWith(DEDUCT_PREFIX) &&
-    !account.startsWith('20-') &&
-    !account.startsWith('40-')
+    !account.startsWith(GRANTS_ACCOUNT_PREFIX) &&
+    !account.startsWith(DEBT_ACCOUNT_PREFIX)
   );
 }
+
+/** The lines of the grants fund. Some of its money can be only in the fund's total. */
+function grantLines(lines: SchoolLine[]): BudgetLine[] {
+  return lines
+    .filter(
+      ({ account, description }) =>
+        account?.startsWith(GRANTS_ACCOUNT_PREFIX) &&
+        !description.trim().startsWith(TOTAL_PREFIX) &&
+        !description.trim().startsWith(DEDUCT_PREFIX),
+    )
+    .map((line) => ({ label: shortLabel(line.description), amount: line.amount_2025_26 ?? 0 }));
+}
+
+/** The lines of the debt service fund, whose payments the budget prints only as a total, "Total Regular Debt Service". */
+function debtLines(lines: SchoolLine[]): BudgetLine[] {
+  return lines
+    .filter(
+      (line) => line.account?.startsWith(DEBT_ACCOUNT_PREFIX) && !line.description.trim().startsWith(DEDUCT_PREFIX),
+    )
+    .map((line) => ({ label: line.description.trim(), amount: line.amount_2025_26 ?? 0 }));
+}
+
+/**
+ * The district's revenue lines other than property tax, by the site's category, with transfers between funds taken out.
+ *
+ * Property tax is left out because the page shows it by who pays it. The exception is a tax line that the district's
+ * levy total does not count, such as "Local Tax Levy-Premerger Debt" in Haddonfield. `SchoolBudget` then has it in the
+ * other revenue, so it is listed there.
+ */
+function revenueLinesOf(district: SchoolDistrict): Record<SchoolRevenueCategory, BudgetLine[]> {
+  const lines = district.revenue_lines.map((line) => ({
+    label: line.description.trim(),
+    group: line.site_group,
+    amount: line.amount_2025_26 ?? 0,
+  }));
+  const taxLines = lines.filter(({ group }) => group !== null && PROPERTY_TAX_GROUPS.includes(group));
+  const uncountedTax =
+    taxLines.reduce((sum, line) => sum + line.amount, 0) - district.revenues_general_fund.local_levy_total;
+  const hasSubtotal = lines.some(({ label }) => label === MISCELLANEOUS_LABEL);
+  const byCategory: Record<SchoolRevenueCategory, BudgetLine[]> = { stateAid: [], surplus: [], otherRevenue: [] };
+
+  for (const { label, group, amount } of lines) {
+    const isTotal = group === null || (hasSubtotal && label === OTHER_MISCELLANEOUS_LABEL);
+    const isCountedTax =
+      group !== null && PROPERTY_TAX_GROUPS.includes(group) && Math.abs(uncountedTax - amount) > DOLLAR_TOLERANCE;
+    if (isTotal || isCountedTax) {
+      continue;
+    }
+
+    const category = group === STATE_AID_GROUP ? 'stateAid' : group === RESERVES_GROUP ? 'surplus' : 'otherRevenue';
+    byCategory[category].push({ label, amount: label.startsWith(DEDUCT_PREFIX) ? -amount : amount });
+  }
+
+  return byCategory;
+}
+
+/** A district's spending by category, and every line of each category. */
+type SpendingRead = { totals: BudgetCategoryTotal<SchoolSpendingCategory>[]; lines: SchoolBudgetLines['spending'] };
 
 /**
  * The district's spending by category, largest first: the operating budget's items grouped by account,
@@ -190,11 +274,7 @@ function isOperatingItem(line: SchoolLine): boolean {
  * account that the site does not know as `other`, and reports it. Throws if the categories do not add up to the
  * printed total.
  */
-function spendingOf(
-  district: SchoolDistrict,
-  townName: string,
-  reportUnknown: ReportUnknown,
-): BudgetCategoryTotal<SchoolSpendingCategory>[] {
+function spendingOf(district: SchoolDistrict, townName: string, reportUnknown: ReportUnknown): SpendingRead {
   const lines = district.spending_lines;
   const linesByCategory = new Map<SchoolSpendingCategory, { label: string; amount: number }[]>();
 
@@ -242,7 +322,15 @@ function spendingOf(
     throw new Error(`${townName} schools: spending adds up to ${sum}, but the budget prints ${printedTotal}.`);
   }
 
-  return totals;
+  // The grants and debt funds are one line each above, so their own lines take its place.
+  const listed = new Map(linesByCategory).set('grantPrograms', grantLines(lines)).set('debtService', debtLines(lines));
+
+  return {
+    totals,
+    lines: Object.fromEntries(
+      totals.map(({ category, amount }) => [category, linesAddingUpTo(amount, listed.get(category) ?? [])]),
+    ),
+  };
 }
 
 /** The latest of the state's per-pupil amounts, which is the budgeted one for the school year. */
@@ -253,8 +341,11 @@ function costPerPupilOf(district: SchoolDistrict, sourceOfPath: SourceOfPath): S
   return table && latest ? { value: latest.value, sources: [sourceOfPath(table.file)] } : null;
 }
 
+/** A district's budget, and every line of it. */
+export type SchoolsRead = { budget: SchoolBudget; lines: SchoolBudgetLines };
+
 /**
- * The site's `SchoolBudget` for a collected school district. Takes the district's entry, the town's
+ * The site's `SchoolBudget` for a collected school district, and its lines. Takes the district's entry, the town's
  * name, for error messages, a function that gives the source of a file the entry cites, and one that is told of
  * each account the site does not know. Throws if the spending does not add up to the printed total, if the
  * revenues the site splits out add up to more than it, or if the district has no grades and no note that it
@@ -265,12 +356,12 @@ export function schoolBudgetFrom(
   townName: string,
   sourceOfPath: SourceOfPath,
   reportUnknown: ReportUnknown,
-): SchoolBudget {
+): SchoolsRead {
   if (district.grades === null && district.no_schools_note === undefined) {
     throw new Error(`${townName} schools: the district has no grades, and no note that it runs no schools.`);
   }
 
-  const spending = spendingOf(district, townName, reportUnknown);
+  const { totals: spending, lines: spendingLines } = spendingOf(district, townName, reportUnknown);
   const total = spending.reduce((sum, line) => sum + line.amount, 0);
   const generalFund = district.revenues_general_fund;
   const known = generalFund.local_levy_total + generalFund.state_aid + generalFund.fund_balance_and_other_sources;
@@ -278,7 +369,7 @@ export function schoolBudgetFrom(
     throw new Error(`${townName} schools: the levy, state aid and reserves add up to more than the budget.`);
   }
 
-  return {
+  const budget: SchoolBudget = {
     district: district.district,
     grades: district.grades?.label ?? null,
     lastGrade: district.grades?.last ?? null,
@@ -303,5 +394,19 @@ export function schoolBudgetFrom(
     // not its own, so there is no cost per student to work out from them.
     enrolled: district.grades === null ? null : district.enrollment['On Roll Subtotal']?.['2025-26_estimate'] || null,
     costPerPupil: costPerPupilOf(district, sourceOfPath),
+  };
+
+  const revenueLines = revenueLinesOf(district);
+
+  return {
+    budget,
+    lines: {
+      revenues: {
+        stateAid: linesAddingUpTo(budget.revenues.stateAid, revenueLines.stateAid),
+        surplus: linesAddingUpTo(budget.revenues.reserves, revenueLines.surplus),
+        otherRevenue: linesAddingUpTo(budget.revenues.other, revenueLines.otherRevenue),
+      },
+      spending: spendingLines,
+    },
   };
 }

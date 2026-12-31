@@ -21,6 +21,7 @@ import {
   type TownLeftOut,
   type UnknownInTown,
 } from '../src/data/snapshot.ts';
+import type { TownBudgetLines } from '../src/data/budgetLines.ts';
 import type { Municipality } from '../src/data/municipalityDirectory.ts';
 import type { Source } from '../src/data/sources.ts';
 import type { TownFacts } from '../src/data/townFacts.ts';
@@ -41,10 +42,15 @@ export type SiteData = {
 };
 
 /**
- * The site's data, the towns left out of it because their files have errors, and what the other towns' files
+ * The site's data, the lines of each town's budgets by the town's key, which have files of their own, the towns left out of it because their files have errors, and what the other towns' files
  * hold that the site counts as "other" because its code does not know it.
  */
-export type SiteDataBuild = { data: SiteData; leftOut: TownLeftOut[]; unknown: UnknownInTown[] };
+export type SiteDataBuild = {
+  data: SiteData;
+  budgetLines: Record<string, TownBudgetLines>;
+  leftOut: TownLeftOut[];
+  unknown: UnknownInTown[];
+};
 
 /** Where the data repository keeps the files the site uses. */
 const DATA_PATHS = {
@@ -108,7 +114,7 @@ export function buildSiteData(folder: string): SiteDataBuild {
     return describeSources(sourceIdsIn(cited));
   }
 
-  const { towns, leftOut, unknown } = townsFromSnapshot(files, sourcesOf);
+  const { towns, budgetLines, leftOut, unknown } = townsFromSnapshot(files, sourcesOf);
 
   return {
     data: {
@@ -116,6 +122,7 @@ export function buildSiteData(folder: string): SiteDataBuild {
       municipalities: directoryFromSnapshot(files.municipalitiesCsv),
       sources: sourcesOf([towns, MUNICIPALITY_LIST]),
     },
+    budgetLines,
     leftOut,
     unknown,
   };
