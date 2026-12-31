@@ -11,15 +11,18 @@
  */
 
 import { useEffect, useState, type MouseEvent, type ReactElement } from 'react';
+import { flushSync } from 'react-dom';
 
 import { DEFAULT_COST_VIEW } from './costView.ts';
 import { TOWNS } from './data/towns.ts';
+import { showDisclaimer } from './disclaimer.ts';
 import { HomePage } from './HomePage.tsx';
 import { isModifiedClick } from './isModifiedClick.ts';
 import type { PageLink } from './pageLink.ts';
 import { readRememberedTowns, rememberTowns } from './rememberedTowns.ts';
 import {
   ALWAYS_HOME_ADDRESS,
+  DISCLAIMER_ADDRESS,
   HOME_ADDRESS,
   isAlwaysHome,
   townAddressFrom,
@@ -100,6 +103,24 @@ function App(): ReactElement {
     };
   }
 
+  /** The link to the disclaimer. From a page about a town, it opens the home page first. */
+  const disclaimerLink: PageLink = {
+    href: DISCLAIMER_ADDRESS,
+    onClick: (event) => {
+      if (isModifiedClick(event)) {
+        return;
+      }
+
+      event.preventDefault();
+      if (state.page !== 'home') {
+        // Draw the home page now, so that the disclaimer is there to scroll to.
+        flushSync(() => goTo({ page: 'home', selection: state.selection }));
+      }
+
+      showDisclaimer();
+    },
+  };
+
   if (state.page === 'home') {
     const { selection } = state;
 
@@ -107,6 +128,7 @@ function App(): ReactElement {
       <HomePage
         selection={selection}
         townLink={selection && linkTo({ page: 'town', selection, view: 'overview', costView: DEFAULT_COST_VIEW })}
+        disclaimerLink={disclaimerLink}
         onView={(key) => {
           const town = TOWNS.find((candidate) => candidate.key === key);
           if (town) {
@@ -124,6 +146,7 @@ function App(): ReactElement {
     <TownPage
       address={state}
       homeLink={linkTo({ page: 'home', selection: state.selection })}
+      disclaimerLink={disclaimerLink}
       onSelect={(selection) => setState({ ...state, selection })}
       onChangeCostView={(costView) => setState({ ...state, costView })}
       onVisit={(address) => goTo({ page: 'town', ...address })}

@@ -114,6 +114,35 @@ section {
   color: var(--text-secondary);
 }
 
+/* The disclaimer, in the home page's project information. */
+.disclaimer {
+  max-width: 44rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--hairline);
+}
+
+.disclaimer h3 {
+  /* Space above the heading when a link scrolls to it. */
+  scroll-margin-top: 1rem;
+}
+
+/* The heading takes focus only when a link leads to it, so it needs no ring. */
+.disclaimer h3:focus {
+  outline: none;
+}
+
+.disclaimer p {
+  margin: 0;
+}
+
+.disclaimer p + p {
+  margin-top: 0.75rem;
+}
+
+.disclaimer a {
+  color: inherit;
+}
+
 /* The foot of every page, small and quiet. */
 .site-footer {
   margin-top: 2rem;
@@ -125,6 +154,10 @@ section {
 .site-footer p {
   margin: 0;
   font-size: 0.85rem;
+}
+
+.site-footer p + p {
+  margin-top: 0.35rem;
 }
 
 .site-footer a {
