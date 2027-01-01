@@ -100,6 +100,9 @@ type TownPageProps = {
   /** The link to the home page. */
   homeLink: PageLink;
 
+  /** The link to the disclaimer on the home page. */
+  disclaimerLink: PageLink;
+
   /** Called when the reader changes the towns in the chooser, which stays on the same entry of the browser's history. */
   onSelect: (selection: TownSelection) => void;
 
@@ -110,7 +113,14 @@ type TownPageProps = {
   onVisit: (address: TownAddress) => void;
 };
 
-export function TownPage({ address, homeLink, onSelect, onChangeCostView, onVisit }: TownPageProps): ReactElement {
+export function TownPage({
+  address,
+  homeLink,
+  disclaimerLink,
+  onSelect,
+  onChangeCostView,
+  onVisit,
+}: TownPageProps): ReactElement {
   const { selection, view, costView } = address;
   const { focal: facts, comparedKeys } = selection;
   const [selectedMetric, setSelectedMetric] = useState<MetricId | null>(null);
@@ -310,7 +320,7 @@ export function TownPage({ address, homeLink, onSelect, onChangeCostView, onVisi
           )}
         </div>
 
-        <SiteFooter />
+        <SiteFooter disclaimerLink={disclaimerLink} />
       </main>
       <MetricDrawer />
       {isChooserOpen && (

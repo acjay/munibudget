@@ -7,6 +7,7 @@
 import { z } from 'zod';
 
 import { costViewFrom, costViewQuery, type CostView } from './costView.ts';
+import { DISCLAIMER_ID } from './disclaimer.ts';
 import type { TownFacts } from './data/townFacts.ts';
 import { TOWNS } from './data/towns.ts';
 import { knownComparedKeys, nearbyKeys, type TownSelection } from './townSelection.ts';
@@ -28,6 +29,9 @@ export const HOME_ADDRESS = '/';
  * chose before (see `rememberedTowns.ts`).
  */
 export const ALWAYS_HOME_ADDRESS = '/about';
+
+/** The address of the disclaimer, which is on the home page. */
+export const DISCLAIMER_ADDRESS = `${ALWAYS_HOME_ADDRESS}#${DISCLAIMER_ID}`;
 
 /** The pages about a town. The address names only the numbers page, since a town opens on the overview. */
 export type TownView = 'overview' | 'numbers';
